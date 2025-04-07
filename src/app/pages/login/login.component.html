@@ -1,0 +1,76 @@
+
+Html
+Insert code
+
+<div class="login-container">
+  <div class="login-card">
+    <div class="login-header">
+      <h2>Logowanie</h2>
+      <p>Zaloguj się do swojego konta</p>
+    </div>
+
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+      <!-- Error message -->
+      <div *ngIf="errorMessage" class="error-message">
+        {{ errorMessage }}
+      </div>
+
+      <!-- Email field -->
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input
+          type="email"
+          id="email"
+          formControlName="email"
+          placeholder="Wprowadź email"
+          [ngClass]="{'invalid': email?.invalid && (email?.dirty || email?.touched)}"
+        />
+        <div *ngIf="email?.invalid && (email?.dirty || email?.touched)" class="validation-message">
+          <span *ngIf="email?.errors?.['required']">Email jest wymagany</span>
+          <span *ngIf="email?.errors?.['email']">Wprowadź poprawny adres email</span>
+        </div>
+      </div>
+
+      <!-- Password field -->
+      <div class="form-group">
+        <label for="password">Hasło</label>
+        <input
+          type="password"
+          id="password"
+          formControlName="password"
+          placeholder="Wprowadź hasło"
+          [ngClass]="{'invalid': password?.invalid && (password?.dirty || password?.touched)}"
+        />
+        <div *ngIf="password?.invalid && (password?.dirty || password?.touched)" class="validation-message">
+          <span *ngIf="password?.errors?.['required']">Hasło jest wymagane</span>
+          <span *ngIf="password?.errors?.['minlength']">Hasło musi mieć co najmniej 6 znaków</span>
+        </div>
+      </div>
+
+      <!-- Remember me checkbox -->
+      <div class="form-group checkbox-group">
+        <input type="checkbox" id="rememberMe" formControlName="rememberMe">
+        <label for="rememberMe">Zapamiętaj mnie</label>
+      </div>
+
+      <!-- Forgot password link -->
+      <div class="forgot-password">
+        <a routerLink="/forgot-password">Zapomniałeś hasła?</a>
+      </div>
+
+      <!-- Submit button -->
+      <button 
+        type="submit" 
+        class="login-button" 
+        [disabled]="loginForm.invalid || isSubmitting">
+        <span *ngIf="isSubmitting">Logowanie...</span>
+        <span *ngIf="!isSubmitting">Zaloguj się</span>
+      </button>
+    </form>
+
+    <!-- Register link -->
+    <div class="register-link">
+      Nie masz konta? <a routerLink="/register">Zarejestruj się</a>
+    </div>
+  </div>
+</div>

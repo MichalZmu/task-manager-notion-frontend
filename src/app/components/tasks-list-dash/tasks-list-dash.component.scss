@@ -1,0 +1,16 @@
+.task {
+    &-counter-number {
+        width: 100px;
+        height: 100px;
+        border-radius: 20px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    &-counter-container {
+        display: flex;
+        align-items: center;
+        width: 100%;
+    }
+}

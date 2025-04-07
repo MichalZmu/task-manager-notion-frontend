@@ -1,0 +1,28 @@
+<div *ngIf="isLoading">Loading...</div>
+
+<div *ngIf="errorMessage" class="error">{{ errorMessage }}</div>
+
+<div *ngIf="!isLoading && !errorMessage && tasks.length > 0; else noTasks">
+  <h1>{{title()}}</h1>
+  <table>
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Priority</th>
+        <th>Status</th>
+        <th>Last updated</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let task of tasks">
+        <td>{{ task.properties['Name'].title[0].plain_text }}</td>
+        <td>{{ task.properties['Priority'].select?.name }}</td>
+        <td>{{ task.properties['Status'].status?.name }}</td>
+        <td>{{ task.properties['Last edited time'].last_edited_time | timeUntilLastEdit }}</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<ng-template #noTasks>
+  <h3>No tasks</h3>
+</ng-template>
