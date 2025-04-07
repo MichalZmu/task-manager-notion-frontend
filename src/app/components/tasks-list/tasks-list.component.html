@@ -3,7 +3,7 @@
 <div *ngIf="errorMessage" class="error">{{ errorMessage }}</div>
 
 <div *ngIf="!isLoading && !errorMessage && tasks.length > 0; else noTasks">
-  <h1>{{title()}}</h1>
+  <h1>{{ title() }}</h1>
   <table>
     <thead>
       <tr>

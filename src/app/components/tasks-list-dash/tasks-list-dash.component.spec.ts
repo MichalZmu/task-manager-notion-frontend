@@ -8,9 +8,8 @@ describe('TasksListDashComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TasksListDashComponent]
-    })
-    .compileComponents();
+      imports: [TasksListDashComponent],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(TasksListDashComponent);
     component = fixture.componentInstance;

@@ -5,8 +5,6 @@ import { MatListModule } from '@angular/material/list';
   selector: 'app-side-navigation',
   imports: [MatListModule],
   templateUrl: './side-navigation.component.html',
-  styleUrl: './side-navigation.component.scss'
+  styleUrl: './side-navigation.component.scss',
 })
-export class SideNavigationComponent {
-
-}
+export class SideNavigationComponent {}
