@@ -1,42 +1,4 @@
-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 1rem;
-  background: #ffffff;
-  border-radius: 8px;
-  overflow: hidden;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
 
-  thead {
-    background: #007bff;
-    color: white;
-    text-transform: uppercase;
-
-    th {
-      padding: 12px;
-      text-align: left;
-    }
-  }
-
-  tbody {
-    tr {
-      border-bottom: 1px solid #ddd;
-      transition: background 0.2s ease-in-out;
-
-      &:hover {
-        background: #f1f1f1;
-      }
-
-      td {
-        padding: 12px;
-      }
-    }
-
-    tr:last-child {
-      border-bottom: none;
-    }
-  }
-}
 
 // Styl dla errora
 .error {

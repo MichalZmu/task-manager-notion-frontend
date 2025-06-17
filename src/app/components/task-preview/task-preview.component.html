@@ -1,0 +1,5 @@
+@if (task()) {
+    <p-dialog appendTo="body" header="Task" [modal]="true" [(visible)]="visible" [style]="{ width: '25rem' }">
+        <div>{{  task()!.properties['Name'].title[0].plain_text  }}</div>
+    </p-dialog>
+}
