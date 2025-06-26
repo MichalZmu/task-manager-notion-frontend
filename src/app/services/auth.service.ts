@@ -12,12 +12,12 @@ interface User {
 }
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class AuthService {
   private readonly TOKEN_KEY = 'auth_token';
   private readonly USER_KEY = 'user_data';
-  
+
   private currentUserSubject = new BehaviorSubject<User | null>(null);
   public currentUser$ = this.currentUserSubject.asObservable();
 
@@ -38,17 +38,19 @@ export class AuthService {
   }
 
   login(email: string, password: string, rememberMe: boolean): Observable<any> {
-    return this.http.post<{token: string, user: User}>(`${environment.apiUrl}/api/login`, {
-      email,
-      password
-    }).pipe(
-      tap(response => {
-        this.storeAuthData(response.token, response.user, rememberMe);
-      }),
-      catchError(error => {
-        return throwError(() => error);
+    return this.http
+      .post<{ token: string; user: User }>(`${environment.apiUrl}/api/login`, {
+        email,
+        password,
       })
-    );
+      .pipe(
+        tap((response) => {
+          this.storeAuthData(response.token, response.user, rememberMe);
+        }),
+        catchError((error) => {
+          return throwError(() => error);
+        }),
+      );
   }
 
   private storeAuthData(token: string, user: User, rememberMe: boolean): void {

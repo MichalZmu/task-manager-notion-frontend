@@ -5,8 +5,6 @@ import { TasksListComponent } from '../../components/tasks-list/tasks-list.compo
   selector: 'app-task-page',
   imports: [TasksListComponent],
   templateUrl: './task-page.component.html',
-  styleUrl: './task-page.component.scss'
+  styleUrl: './task-page.component.scss',
 })
-export class TaskPageComponent {
-
-}
+export class TaskPageComponent {}

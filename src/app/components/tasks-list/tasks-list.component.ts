@@ -14,7 +14,6 @@ import { TaskPreviewComponent } from '../task-preview/task-preview.component';
   styleUrl: './tasks-list.component.scss',
 })
 export class TasksListComponent {
-
   tasks: NotionPage[] = [];
   isLoading = true;
   errorMessage: string | null = null;
@@ -22,15 +21,16 @@ export class TasksListComponent {
   statuses = input<string[]>([]);
   priorities = input<string[]>([]);
   sortFields = input<SortField[]>([]);
-  dialog = viewChild.required<TaskPreviewComponent>('taskPreview')
+  dialog = viewChild.required<TaskPreviewComponent>('taskPreview');
 
   constructor(private taskService: TaskService) {}
 
   ngOnInit(): void {
     this.taskService.getTasks(this.statuses(), this.priorities(), this.sortFields()).subscribe(
       (data) => {
-        console.log('tasks: ', data);
-        this.tasks = data;
+        if (data) {
+          this.tasks = data;
+        }
         this.isLoading = false;
       },
       (error) => {

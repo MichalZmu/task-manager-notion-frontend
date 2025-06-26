@@ -11,7 +11,7 @@ import { Router } from '@angular/router';
 export class SideNavigationComponent {
   private router = inject(Router);
 
-navigation(link: string) {
-  this.router.navigate([link])
-}
+  navigation(link: string) {
+    this.router.navigate([link]);
+  }
 }

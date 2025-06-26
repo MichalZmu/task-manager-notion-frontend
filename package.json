@@ -7,7 +7,8 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "serve:ssr:task-manager-notion-frontend": "node dist/task-manager-notion-frontend/server/server.mjs"
+    "serve:ssr:task-manager-notion-frontend": "node dist/task-manager-notion-frontend/server/server.mjs",
+    "prettier": "prettier . --write"
   },
   "private": true,
   "dependencies": {

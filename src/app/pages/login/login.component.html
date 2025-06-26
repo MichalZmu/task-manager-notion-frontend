@@ -1,6 +1,4 @@
-
-Html
-Insert code
+Html Insert code
 
 <div class="login-container">
   <div class="login-card">
@@ -23,7 +21,7 @@ Insert code
           id="email"
           formControlName="email"
           placeholder="Wprowadź email"
-          [ngClass]="{'invalid': email?.invalid && (email?.dirty || email?.touched)}"
+          [ngClass]="{ invalid: email?.invalid && (email?.dirty || email?.touched) }"
         />
         <div *ngIf="email?.invalid && (email?.dirty || email?.touched)" class="validation-message">
           <span *ngIf="email?.errors?.['required']">Email jest wymagany</span>
@@ -39,9 +37,12 @@ Insert code
           id="password"
           formControlName="password"
           placeholder="Wprowadź hasło"
-          [ngClass]="{'invalid': password?.invalid && (password?.dirty || password?.touched)}"
+          [ngClass]="{ invalid: password?.invalid && (password?.dirty || password?.touched) }"
         />
-        <div *ngIf="password?.invalid && (password?.dirty || password?.touched)" class="validation-message">
+        <div
+          *ngIf="password?.invalid && (password?.dirty || password?.touched)"
+          class="validation-message"
+        >
           <span *ngIf="password?.errors?.['required']">Hasło jest wymagane</span>
           <span *ngIf="password?.errors?.['minlength']">Hasło musi mieć co najmniej 6 znaków</span>
         </div>
@@ -49,7 +50,7 @@ Insert code
 
       <!-- Remember me checkbox -->
       <div class="form-group checkbox-group">
-        <input type="checkbox" id="rememberMe" formControlName="rememberMe">
+        <input type="checkbox" id="rememberMe" formControlName="rememberMe" />
         <label for="rememberMe">Zapamiętaj mnie</label>
       </div>
 
@@ -59,18 +60,13 @@ Insert code
       </div>
 
       <!-- Submit button -->
-      <button 
-        type="submit" 
-        class="login-button" 
-        [disabled]="loginForm.invalid || isSubmitting">
+      <button type="submit" class="login-button" [disabled]="loginForm.invalid || isSubmitting">
         <span *ngIf="isSubmitting">Logowanie...</span>
         <span *ngIf="!isSubmitting">Zaloguj się</span>
       </button>
     </form>
 
     <!-- Register link -->
-    <div class="register-link">
-      Nie masz konta? <a routerLink="/register">Zarejestruj się</a>
-    </div>
+    <div class="register-link">Nie masz konta? <a routerLink="/register">Zarejestruj się</a></div>
   </div>
 </div>

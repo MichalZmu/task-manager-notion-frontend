@@ -16,11 +16,11 @@ import { log } from 'console';
 })
 export class TaskPreviewComponent {
   visible: boolean = false;
-  task = signal<NotionPage | undefined>(undefined)
+  task = signal<NotionPage | undefined>(undefined);
 
   showDialog(data: NotionPage) {
     console.log('task: ', data);
-      this.visible = true;
-      this.task.set(data)
+    this.visible = true;
+    this.task.set(data);
   }
 }

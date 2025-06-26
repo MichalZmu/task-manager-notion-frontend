@@ -19,12 +19,12 @@ export class LoginComponent implements OnInit {
   constructor(
     private formBuilder: FormBuilder,
     private authService: AuthService,
-    private router: Router
+    private router: Router,
   ) {
     this.loginForm = this.formBuilder.group({
       email: ['', [Validators.required, Validators.email]],
       password: ['', [Validators.required, Validators.minLength(6)]],
-      rememberMe: [false]
+      rememberMe: [false],
     });
   }
 
@@ -46,19 +46,22 @@ export class LoginComponent implements OnInit {
 
     const { email, password, rememberMe } = this.loginForm.value;
 
-    this.authService.login(email, password, rememberMe)
-      .subscribe({
-        next: () => {
-          this.router.navigate(['/tasks']);
-        },
-        error: (error) => {
-          this.isSubmitting = false;
-          this.errorMessage = error.message || 'Nieprawidłowy email lub hasło';
-        }
-      });
+    this.authService.login(email, password, rememberMe).subscribe({
+      next: () => {
+        this.router.navigate(['/tasks']);
+      },
+      error: (error) => {
+        this.isSubmitting = false;
+        this.errorMessage = error.message || 'Nieprawidłowy email lub hasło';
+      },
+    });
   }
 
   // Helper methods for template
-  get email() { return this.loginForm.get('email'); }
-  get password() { return this.loginForm.get('password'); }
+  get email() {
+    return this.loginForm.get('email');
+  }
+  get password() {
+    return this.loginForm.get('password');
+  }
 }
