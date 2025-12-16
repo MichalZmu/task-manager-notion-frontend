@@ -1,0 +1,42 @@
+<div class="card">
+    <div class="card-header">
+      <h2>{{title()}}</h2>
+    </div>
+  
+    <div class="card-body">
+      <div class="gauge-wrapper">
+        <div class="gauge">
+          <svg viewBox="0 0 200 110">
+            <defs>
+              <linearGradient id="gaugeGradient" x1="0%" y1="100%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#8bc34a" />
+                <stop offset="50%" stop-color="#ffeb3b" />
+                <stop offset="100%" stop-color="#f44336" />
+              </linearGradient>
+            </defs>
+  
+            <path
+              class="gauge-track"
+              d="M 20 100 A 80 80 0 0 1 180 100"
+              pathLength="100"
+            ></path>
+  
+            <path
+              class="gauge-value"
+              d="M 20 100 A 80 80 0 0 1 180 100"
+              pathLength="100"
+              [attr.stroke-dasharray]="100"
+              [attr.stroke-dashoffset]="100 - valueGraph() * 100"
+            ></path>
+          </svg>
+  
+          <div class="gauge-content">
+            <div class="amount">
+              {{ value() }}
+            </div>
+            <div class="subtitle">Total Amount</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
