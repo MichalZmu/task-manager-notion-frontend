@@ -1,32 +1,30 @@
-import { Component, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Component, inject, OnInit, signal } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { CommonModule } from '@angular/common';
+import { ApiError } from '../../interfaces/error.interface';
+import { RegistrationComponent } from '../registration/registration.component';
 
 @Component({
   selector: 'app-login',
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.scss'],
   standalone: true,
-  imports: [ReactiveFormsModule, CommonModule],
+  imports: [ReactiveFormsModule, CommonModule, RouterLink, RegistrationComponent],
 })
 export class LoginComponent implements OnInit {
-  loginForm: FormGroup;
-  isSubmitting = false;
-  errorMessage: string | null = null;
+  loginForm = new FormGroup({
+    email: new FormControl('', [Validators.required, Validators.email]),
+    password: new FormControl('', [Validators.required, Validators.minLength(6)]),
+    rememberMe: new FormControl(false),
+  });
+  isSubmitting = signal<boolean>(false);
+  errorMessage = signal<string | undefined>(undefined);
+  mode = signal<'login' | 'register'>('login');
 
-  constructor(
-    private formBuilder: FormBuilder,
-    private authService: AuthService,
-    private router: Router,
-  ) {
-    this.loginForm = this.formBuilder.group({
-      email: ['', [Validators.required, Validators.email]],
-      password: ['', [Validators.required, Validators.minLength(6)]],
-      rememberMe: [false],
-    });
-  }
+  authService = inject(AuthService);
+  router = inject(Router);
 
   ngOnInit(): void {
     if (this.authService.isAuthenticated()) {
@@ -41,23 +39,26 @@ export class LoginComponent implements OnInit {
       return;
     }
 
-    this.isSubmitting = true;
-    this.errorMessage = null;
+    this.isSubmitting.set(true);
+    this.errorMessage.set(undefined);
 
     const { email, password, rememberMe } = this.loginForm.value;
 
-    this.authService.login(email, password, rememberMe).subscribe({
+    this.authService.login(email!, password!, rememberMe!).subscribe({
       next: () => {
         this.router.navigate(['/tasks']);
       },
-      error: (error) => {
-        this.isSubmitting = false;
-        this.errorMessage = error.message || 'Nieprawidłowy email lub hasło';
+      error: (error: ApiError) => {
+        console.log('error: ', error);
+        if (error.status === 401) {
+          this.errorMessage.set('Nieprawidłowy email lub hasło');
+        } else {
+          this.errorMessage.set(error.message);
+        }
       },
     });
   }
 
-  // Helper methods for template
   get email() {
     return this.loginForm.get('email');
   }

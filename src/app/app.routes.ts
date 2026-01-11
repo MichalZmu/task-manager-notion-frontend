@@ -10,6 +10,11 @@ import { SettingsComponent } from './pages/settings/settings.component';
 
 export const routes: Routes = [
   {
+    path: 'auth',
+    component: AuthLayoutComponent,
+    children: [{ path: 'login', component: LoginComponent }],
+  },
+  {
     path: '',
     component: MainLayoutComponent,
     canActivate: [AuthGuard],
@@ -19,11 +24,6 @@ export const routes: Routes = [
       { path: 'statistics', component: StatisticsPageComponent },
       { path: 'settings', component: SettingsComponent },
     ],
-  },
-  {
-    path: '',
-    component: AuthLayoutComponent,
-    children: [{ path: 'login', component: LoginComponent }],
   },
   { path: '**', redirectTo: 'dashboard' },
 ];

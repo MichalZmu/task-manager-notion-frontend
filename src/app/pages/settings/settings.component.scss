@@ -1,0 +1,158 @@
+:host {
+  --bg-main: #f0f2f5;         /* Bardzo jasnoszare tło strony */
+  --bg-card: #ffffff;         /* Biała karta formularza */
+  --bg-input: #ffffff;        /* Białe tło inputów */
+
+  --text-primary: #1a1a1a;    /* Ciemny, prawie czarny tekst główny */
+  --text-secondary: #65676b;  /* Szary tekst dla etykiet */
+
+  --accent-color: #6c63ff;
+  --accent-hover: #534bd9;
+
+  --error-color: #d32f2f;     /* Czerwień */
+  --success-color: #388e3c;   /* Zieleń */
+  --border-color: #dfe1e5;    /* Delikatna szara ramka */
+  --shadow-color: rgba(0, 0, 0, 0.1); /* Miękki cień */
+
+  --border-radius: 12px;
+  --transition-speed: 0.2s;
+
+  display: block;
+  font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  background-color: var(--bg-main);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+
+.settings-container {
+  background-color: var(--bg-card);
+  padding: 2.5rem;
+  border-radius: var(--border-radius);
+  /* Subtelniejszy cień dla jasnego tła */
+  box-shadow: 0 4px 12px var(--shadow-color), 0 1px 2px rgba(0,0,0,0.05);
+  width: 100%;
+  max-width: 450px;
+  margin: 2rem;
+  /* Opcjonalnie: brak ramki w jasnym motywie wygląda czyściej,
+     ale można dodać border: 1px solid var(--border-color); */
+}
+
+h3 {
+  margin-top: 0;
+  margin-bottom: 2rem;
+  text-align: center;
+  color: var(--accent-color); /* Fioletowy nagłówek */
+  font-weight: 700;
+  font-size: 1.6rem;
+}
+
+
+.form-group {
+  margin-bottom: 1.5rem;
+}
+
+label {
+  display: block;
+  margin-bottom: 0.5rem;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  font-weight: 600; /* Nieco grubsza czcionka dla czytelności na białym */
+}
+
+
+input[type="text"],
+input[type="password"] {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.8rem 1rem;
+
+  background-color: var(--bg-input);
+  border: 1px solid var(--border-color); /* Cienka ramka */
+  border-radius: 8px;
+
+  color: var(--text-primary);
+  font-size: 1rem;
+  transition: all var(--transition-speed) ease;
+}
+
+::placeholder {
+  color: #b0b3b8;
+}
+
+input:focus {
+  outline: none;
+  border-color: var(--accent-color);
+  /* Fioletowa poświata */
+  box-shadow: 0 0 0 3px rgba(108, 99, 255, 0.15);
+}
+
+
+button {
+  width: 100%;
+  padding: 0.9rem;
+  margin-top: 1rem;
+
+  background-color: var(--accent-color);
+  color: white;
+  border: none;
+  border-radius: 8px;
+
+  font-size: 1.05rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--transition-speed), transform 0.1s;
+  box-shadow: 0 2px 5px rgba(108, 99, 255, 0.3); /* Cień pod przyciskiem */
+}
+
+button:hover:not([disabled]) {
+  background-color: var(--accent-hover);
+  box-shadow: 0 4px 8px rgba(108, 99, 255, 0.4);
+}
+
+button:active:not([disabled]) {
+  transform: translateY(1px);
+  box-shadow: 0 1px 3px rgba(108, 99, 255, 0.3);
+}
+
+button:disabled {
+  background-color: #e4e6eb; /* Jasnoszary */
+  color: #bcc0c4;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.success, .error {
+  margin-top: 1.5rem;
+  padding: 0.8rem;
+  border-radius: 8px;
+  text-align: center;
+  font-weight: 600;
+  font-size: 0.9rem;
+  animation: slideIn 0.3s ease-out;
+}
+
+.success {
+  background-color: #e8f5e9; /* Bardzo jasna zieleń */
+  color: #2e7d32;
+  border: 1px solid #c8e6c9;
+}
+
+.error {
+  background-color: #ffebee; /* Bardzo jasna czerwień */
+  color: #c62828;
+  border: 1px solid #ffcdd2;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

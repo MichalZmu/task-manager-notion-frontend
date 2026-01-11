@@ -1,3 +1,39 @@
 <div class="settings-container">
-  Settings
+  <h3>Integracja z Habitica (Signals)</h3>
+
+  <form (submit)="saveSettings(); $event.preventDefault()">
+
+    <div class="form-group">
+      <label>Habitica User ID</label>
+      <input
+        type="text"
+        [value]="habiticaUserId()"
+        (input)="updateUserId($event)"
+        placeholder="Wklej User ID"
+      />
+    </div>
+
+    <div class="form-group">
+      <label>Habitica API Key</label>
+      <input
+        type="text"
+        [value]="habiticaApiKey()"
+        (input)="updateApiKey($event)"
+        placeholder="Wklej API Key"
+      />
+    </div>
+
+    <button type="submit" [disabled]="!isValid() || isSaving()">
+      {{ isSaving() ? 'Zapisywanie...' : 'Zapisz ustawienia' }}
+    </button>
+
+    @if (saveStatus() === 'success') {
+      <p class="success">Zapisano pomyślnie!</p>
+    }
+
+    @if (saveStatus() === 'error') {
+      <p class="error">Wystąpił błąd podczas zapisu.</p>
+    }
+
+  </form>
 </div>
