@@ -5,6 +5,8 @@
     routerLink="/dashboard"
     routerLinkActive="active-link"
   >Dashboard</a>
-  <a mat-list-item (click)="navigation('tasks')" routerLink="/tasks" routerLinkActive="active-link">Tasks</a>
-  <a mat-list-item (click)="navigation('settings')" routerLink="/settings" routerLinkActive="active-link">Settings</a>
+  <a mat-list-item (click)="navigation('tasks')" routerLink="/tasks" routerLinkActive="tasks">Notion's tasks</a>
+  <a mat-list-item (click)="navigation('habitica-tasks')" routerLink="/habitica-tasks" routerLinkActive="habitica-tasks">Habitica's tasks</a>
+  <a mat-list-item (click)="navigation('habitica-stats')" routerLink="/habitica-stats" routerLinkActive="habitica-stats">Habitica's stats</a>
+  <a mat-list-item (click)="navigation('settings')" routerLink="/settings" routerLinkActive="settings">Settings</a>
 </mat-nav-list>

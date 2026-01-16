@@ -18,6 +18,7 @@ export class AuthGuard implements CanActivate {
     private router: Router,
   ) {}
   canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): MaybeAsync<GuardResult> {
+    console.log('this.authService.isAuthenticated(): ', this.authService.isAuthenticated());
     if (this.authService.isAuthenticated()) {
       return true;
     } else {

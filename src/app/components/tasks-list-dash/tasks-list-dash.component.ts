@@ -4,7 +4,7 @@ import { Component, input } from '@angular/core';
 type AvailablePriorities = 'high' | 'low';
 
 @Component({
-  selector: 'app-tasks-list-dash',
+  selector: 'app-notion-tasks-list-dash',
   imports: [CommonModule],
   templateUrl: './tasks-list-dash.component.html',
   styleUrl: './tasks-list-dash.component.scss',

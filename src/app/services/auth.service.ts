@@ -22,20 +22,20 @@ export class AuthService {
   public currentUser$ = this.currentUserSubject.asObservable();
 
   constructor(private http: HttpClient) {
-    this.loadStoredUserData();
+    // this.loadStoredUserData();
   }
 
-  private loadStoredUserData(): void {
-    const storedUser = localStorage.getItem(this.USER_KEY);
-    if (storedUser) {
-      try {
-        this.currentUserSubject.next(JSON.parse(storedUser));
-      } catch (e) {
-        localStorage.removeItem(this.USER_KEY);
-        localStorage.removeItem(this.TOKEN_KEY);
-      }
-    }
-  }
+  // private loadStoredUserData(): void {
+  //   const storedUser = localStorage.getItem(this.USER_KEY);
+  //   if (storedUser) {
+  //     try {
+  //       this.currentUserSubject.next(JSON.parse(storedUser));
+  //     } catch (e) {
+  //       localStorage.removeItem(this.USER_KEY);
+  //       localStorage.removeItem(this.TOKEN_KEY);
+  //     }
+  //   }
+  // }
 
   login(email: string, password: string, rememberMe: boolean): Observable<any> {
     return this.http
@@ -74,10 +74,12 @@ export class AuthService {
     const storage = rememberMe ? localStorage : sessionStorage;
     storage.setItem(this.TOKEN_KEY, token);
     storage.setItem(this.USER_KEY, JSON.stringify(user));
+    console.log('storage: ', storage);
     this.currentUserSubject.next(user);
   }
 
   logout(): void {
+    console.log('logout');
     localStorage.removeItem(this.TOKEN_KEY);
     localStorage.removeItem(this.USER_KEY);
     sessionStorage.removeItem(this.TOKEN_KEY);

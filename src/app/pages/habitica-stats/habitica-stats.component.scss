@@ -1,0 +1,184 @@
+// Zmienne kolorystyczne Habitica
+$color-bg: #edecee; // Szare tło aplikacji
+$color-header-bg: #4f2a93; // Główny fiolet Habitica
+$color-header-text: #ffffff;
+$color-card-bg: #ffffff;
+$color-text-main: #34313a;
+$color-text-muted: #878190;
+
+// Kolory sekcji
+$daily-color: #ff944c; // Pomarańczowy (częsty dla Dailies w Habitica)
+$daily-bg: rgba($daily-color, 0.1);
+$todo-color: #ff6150; // Czerwony/Różowy (częsty dla To-Dos)
+$todo-bg: rgba($todo-color, 0.1);
+
+.habitica-container {
+  font-family: 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+  background-color: $color-bg;
+  border-radius: 8px;
+  overflow: hidden;
+  max-width: 800px;
+  margin: 0 auto;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  color: $color-text-main;
+}
+
+.pixel-header {
+  background-color: $color-header-bg;
+  color: $color-header-text;
+  padding: 1rem 1.5rem;
+  display: flex;
+  align-items: center;
+  border-bottom: 4px solid darken($color-header-bg, 10%); // Efekt "wypukłości"
+
+  .logo-area {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .gryphon-icon {
+    width: 24px;
+    height: 24px;
+    stroke: #fff;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem;
+  padding: 2rem;
+}
+
+.stat-card {
+  background: $color-card-bg;
+  border-radius: 4px;
+  padding: 0;
+  box-shadow: 0 2px 2px rgba(0, 0, 0, 0.05);
+  border: 1px solid #d5d5d5;
+  transition: transform 0.2s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  }
+
+  .card-header {
+    padding: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-bottom: 2px solid $color-bg;
+
+    h2 {
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #4e4a57;
+    }
+
+    .icon {
+      font-size: 1.2rem;
+    }
+  }
+
+  .card-body {
+    padding: 1.5rem;
+    text-align: center;
+  }
+
+  .big-number {
+    font-size: 2.5rem;
+    font-weight: 900;
+    line-height: 1;
+    margin-bottom: 0.2rem;
+    color: $color-text-main;
+
+    .divider {
+      color: $color-text-muted;
+      font-size: 1.5rem;
+      margin: 0 5px;
+      font-weight: 400;
+    }
+  }
+
+  .subtitle {
+    margin: 0 0 1.5rem 0;
+    color: $color-text-muted;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 700;
+  }
+
+  .remaining-badge {
+    margin-top: 1.5rem;
+    display: inline-block;
+    padding: 0.4rem 1rem;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    background-color: #f3f3f3;
+    color: $color-text-muted;
+
+    strong {
+      color: $color-text-main;
+    }
+  }
+}
+
+// Specyficzne style dla Dailies
+.daily-card {
+  border-top: 4px solid $daily-color;
+
+  .big-number { color: darken($daily-color, 10%); }
+
+  .progress-container {
+    background-color: $daily-bg;
+    .daily-bar { background-color: $daily-color; }
+  }
+}
+
+// Specyficzne style dla To-Dos
+.todo-card {
+  border-top: 4px solid $todo-color;
+
+  .big-number { color: darken($todo-color, 10%); }
+
+  .progress-container {
+    background-color: $todo-bg;
+    .todo-bar { background-color: $todo-color; }
+  }
+}
+
+// Wspólne style paska postępu
+.progress-container {
+  height: 12px;
+  width: 100%;
+  border-radius: 6px;
+  overflow: hidden;
+  position: relative;
+  margin-bottom: 0.5rem;
+}
+
+.progress-bar {
+  height: 100%;
+  border-radius: 6px;
+  transition: width 0.5s ease-out;
+}
+
+.progress-text {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: $color-text-muted;
+  text-align: right;
+}

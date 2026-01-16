@@ -1,0 +1,24 @@
+// Styl dla errora
+.error {
+  color: #d9534f;
+  background: #f2dede;
+  padding: 10px;
+  border-radius: 4px;
+  margin-top: 10px;
+}
+
+// Styl dla sekcji "Loading..."
+[ngIf='isLoading'] {
+  font-size: 18px;
+  font-weight: bold;
+  color: #6c757d;
+  text-align: center;
+  padding: 20px;
+}
+
+// Styl dla sekcji "No tasks"
+h3 {
+  color: #6c757d;
+  text-align: center;
+  margin-top: 20px;
+}

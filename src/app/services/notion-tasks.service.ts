@@ -1,4 +1,4 @@
-import { inject, Injectable, Pipe } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { map, Observable, of, tap } from 'rxjs';
 import { AuthService } from './auth.service';
@@ -16,7 +16,7 @@ export interface Task {
 @Injectable({
   providedIn: 'root',
 })
-export class TaskService {
+export class NotionTasksService {
   private apiUrl = environment.apiUrl;
   private httpClient = inject(HttpClient);
   private authService = inject(AuthService);
