@@ -1,12 +1,7 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
-import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { map, of, switchMap, tap } from 'rxjs';
-import { catchError } from 'rxjs/operators';
-import { TableComponent } from '../../components/table/table.component';
-import { TableColumn } from '../../interfaces/table-clumn.interface';
+import { Component, computed, inject } from '@angular/core';
+import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { HabticiaTasksService } from '../../services/habitica-tasks.service';
-import { HabiticaStats, StatCategory } from '../../models/habitica.model';
-
+import { StatCategory } from '../../models/habitica.model';
 
 @Component({
   selector: 'app-habitica-stats',
@@ -14,16 +9,24 @@ import { HabiticaStats, StatCategory } from '../../models/habitica.model';
   styleUrl: './habitica-stats.component.scss',
 })
 export class HabiticaStatsComponent {
-  stats = input<HabiticaStats>({
-    daily: { done: 3, remaining: 2, total: 5 },
-    todos: { done: 8, remaining: 12, total: 20 },
+  habticiaTasksService = inject(HabticiaTasksService);
+  tasks = computed(() => toSignal(this.habticiaTasksService.getTasks()));
+
+  dailyPercentage = computed(() => this.calculatePercentage(this.stats()?.daily));
+
+  todoPercentage = computed(() => this.calculatePercentage(this.stats()?.todos));
+
+  userResource = rxResource({
+    loader: ({ request }) => this.habticiaTasksService.getTasks(),
   });
 
-  dailyPercentage = computed(() => this.calculatePercentage(this.stats().daily));
+  stats = computed(() => {
+    const data = this.userResource.value();
+    if (!data) return undefined;
+    return data;
+  });
 
-  todoPercentage = computed(() => this.calculatePercentage(this.stats().todos));
-
-  private calculatePercentage(category: StatCategory): number {
+  private calculatePercentage(category?: StatCategory): number {
     if (!category || category.total === 0) return 0;
     return Math.round((category.done / category.total) * 100);
   }

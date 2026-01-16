@@ -17,7 +17,7 @@
 
       <div class="card-body">
         <div class="big-number">
-          {{ stats().daily.done }}<span class="divider">/</span>{{ stats().daily.total }}
+          {{ stats()?.daily?.done }}<span class="divider">/</span>{{ stats()?.daily?.total }}
         </div>
         <p class="subtitle">Zadań ukończonych</p>
 
@@ -27,7 +27,7 @@
         <div class="progress-text">{{ dailyPercentage() }}% Ukończono</div>
 
         <div class="remaining-badge">
-          Do zrobienia: <strong>{{ stats().daily.remaining }}</strong>
+          Do zrobienia: <strong>{{ stats()?.daily?.remaining }}</strong>
         </div>
       </div>
     </div>
@@ -40,7 +40,7 @@
 
       <div class="card-body">
         <div class="big-number">
-          {{ stats().todos.done }}<span class="divider">/</span>{{ stats().todos.total }}
+          {{ stats()?.todos?.done }}<span class="divider">/</span>{{ stats()?.todos?.total }}
         </div>
         <p class="subtitle">Zadań odhaczonych</p>
 
@@ -50,7 +50,7 @@
         <div class="progress-text">{{ todoPercentage() }}% Ukończono</div>
 
         <div class="remaining-badge">
-          Pozostało: <strong>{{ stats().todos.remaining }}</strong>
+          Pozostało: <strong>{{ stats()?.todos?.remaining }}</strong>
         </div>
       </div>
     </div>
