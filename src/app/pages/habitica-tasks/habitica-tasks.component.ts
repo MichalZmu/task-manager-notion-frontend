@@ -4,18 +4,12 @@ import { map, of, switchMap, tap } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { TableColumn } from '../../interfaces/table-clumn.interface';
 import { HabticiaTasksService } from '../../services/habitica-tasks.service';
-
-export interface HabiticaTask {
-  id: string;
-  status: string;
-  lastEdited: Date;
-  link?: string;
-  name: string;
-}
+import { TableComponent } from '../../components/table/table.component';
+import { HabiticaTask } from '../../models/habitica.model';
 
 @Component({
   selector: 'app-habitica-tasks',
-  imports: [],
+  imports: [TableComponent],
   templateUrl: './habitica-tasks.component.html',
   styleUrl: './habitica-tasks.component.scss',
 })
@@ -52,7 +46,7 @@ export class HabiticaTasksComponent {
     // B. switchMap anuluje poprzednie zapytanie, jeśli filtry zmienią się szybko
     // i strzela do serwisu z nowymi parametrami
     switchMap((filters) =>
-      this.habticiaTasksService.getTasks([], [], []).pipe(
+      this.habticiaTasksService.getTasks([], []).pipe(
         // Obsługa błędów per zapytanie (żeby nie ubić głównego strumienia)
         catchError((err) => {
           this.errorMessage.set('Failed to load tasks');
@@ -87,19 +81,14 @@ export class HabiticaTasksComponent {
   // 5. Konfiguracja kolumn (bez zmian)
   readonly tableColumns: TableColumn<HabiticaTask>[] = [
     {
-      field: 'name', // Musi pasować do klucza w TaskViewModel
+      field: 'id', // Musi pasować do klucza w TaskViewModel
       header: 'Nazwa zadania',
       type: 'text',
     },
     {
-      field: 'status',
-      header: 'Status',
+      field: 'text',
+      header: 'Treść',
       type: 'text',
-    },
-    {
-      field: 'lastEdited',
-      header: 'Ostatnia aktualizacja',
-      type: 'date', // To uruchomi Twój pipe `timeUntilLastEdit`
     },
   ];
   openDialog(task: any) {}

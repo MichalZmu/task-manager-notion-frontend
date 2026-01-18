@@ -4,7 +4,7 @@ import { Observable, of, tap } from 'rxjs';
 import { AuthService } from './auth.service';
 import { environment } from '../../environments/environment';
 import { SortField } from '../models/notion-page.model';
-import { HabiticaDaily } from '../models/habitica.model';
+import { HabiticaDaily, HabiticaTask } from '../models/habitica.model';
 
 export interface Task {
   id: string;
@@ -21,10 +21,57 @@ export class HabticiaTasksService {
   private apiUrl = environment.apiUrl;
   private httpClient = inject(HttpClient);
   private authService = inject(AuthService);
-  tasks: HabiticaDaily | undefined = undefined;
-  private cache = new Map<string, Observable<HabiticaDaily>>();
+  tasks: HabiticaTask[] = [];
+  dailys: HabiticaDaily | undefined = undefined;
+  private cacheDailys = new Map<string, Observable<HabiticaDaily>>();
+  private cacheTasks = new Map<string, Observable<HabiticaTask[]>>();
 
-  fetchTasks(statuses: string[] = [], priorities: string[] = [], sortFields: SortField[] = []) {
+  getTasks(
+    priorities: string[] = [],
+    sortFields: SortField[] = [],
+  ): Observable<HabiticaTask[] | undefined> {
+    const types = ['todos'];
+    const queryKey = this.generateQueryKey([], priorities, sortFields, types);
+
+    if (this.cacheTasks.has(queryKey)) {
+      const cache = this.cacheTasks.get(queryKey);
+      return cache ? cache : of([]);
+    }
+
+    const httpOptions = {
+      headers: new HttpHeaders({
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${this.authService.getToken()}`,
+      }),
+      params: new HttpParams().set('priorities', priorities.join(',')).set('type', types.join(',')),
+    };
+
+    if (sortFields?.length) {
+      const sortParam = sortFields.map((s) => `${s.property}:${s.direction}`).join(',');
+      httpOptions.params = httpOptions.params.set('sort', sortParam);
+    }
+
+    console.log('httpOptions: ', httpOptions);
+    return this.httpClient
+      .get<HabiticaTask[]>(`${this.apiUrl}/api/habitica/tasks`, httpOptions)
+      .pipe(
+        tap((data) => (this.tasks = data)),
+        tap((data) => this.cacheTasks.set(queryKey, of(data))),
+      );
+  }
+
+  getDailys(
+    statuses: string[] = [],
+    priorities: string[] = [],
+    sortFields: SortField[] = [],
+  ): Observable<HabiticaDaily | undefined> {
+    const queryKey = this.generateQueryKey(statuses, priorities, sortFields);
+
+    if (this.cacheDailys.has(queryKey)) {
+      const cache = this.cacheDailys.get(queryKey);
+      return cache ? cache : of(undefined);
+    }
+
     const httpOptions = {
       headers: new HttpHeaders({
         'Content-Type': 'application/json',
@@ -40,37 +87,24 @@ export class HabticiaTasksService {
       httpOptions.params = httpOptions.params.set('sort', sortParam);
     }
 
-    console.log('httpOptions: ', httpOptions);
     return this.httpClient
       .get<HabiticaDaily>(`${this.apiUrl}/api/habitica/daily`, httpOptions)
-      .pipe(tap((data) => (this.tasks = data)));
-  }
-
-  getTasks(
-    statuses: string[] = [],
-    priorities: string[] = [],
-    sortFields: SortField[] = [],
-  ): Observable<HabiticaDaily | undefined> {
-    const queryKey = this.generateQueryKey(statuses, priorities, sortFields);
-
-    if (this.cache.has(queryKey)) {
-      const cache = this.cache.get(queryKey);
-      return cache ? cache : of(undefined);
-    }
-
-    return this.fetchTasks(statuses, priorities, sortFields).pipe(
-      tap((data) => this.cache.set(queryKey, of(data))),
-    );
+      .pipe(
+        tap((data) => (this.dailys = data)),
+        tap((data) => this.cacheDailys.set(queryKey, of(data))),
+      );
   }
 
   private generateQueryKey(
     statuses: string[],
     priorities: string[],
     sortFields: SortField[],
+    types: string[] = [],
   ): string {
     return JSON.stringify({
       statuses: [...statuses].sort(),
       priorities: [...priorities].sort(),
+      types: [...types].sort(),
       sortFields: sortFields.map((f) => `${f.property}-${f.direction}`).sort(),
     });
   }

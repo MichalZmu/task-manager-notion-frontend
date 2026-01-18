@@ -23,3 +23,22 @@ export interface HabiticaStats {
   daily: StatCategory;
   todos: StatCategory;
 }
+
+export type HabiticaTaskType = 'habit' | 'daily' | 'todo' | 'reward';
+
+export interface HabiticaTask {
+  id: string;
+  type: HabiticaTaskType;
+  text: string;
+  notes: string;
+  tags: string[];
+  value: number;
+
+  completed?: boolean;
+
+  isDue?: boolean;
+
+  date?: string | null;
+}
+
+export type HabiticaTasksResponse = HabiticaTask[];
