@@ -1,28 +1,46 @@
-<div *ngIf="isLoading()">Loading...</div> <div *ngIf="errorMessage()" class="error">{{ errorMessage() }}</div>
+<div [class]="containerClass()">
 
-<div *ngIf="!isLoading() && !errorMessage() && data().length > 0; else noData">
-  <h1>{{ title() }}</h1>
+  @if (isLoading()) {
+    <div class="loading-state">Ładowanie danych...</div>
+  }
 
-  <p-table [value]="data()">
-    <ng-template #header>
-      <tr>
-        <th *ngFor="let col of columns()"> {{ col.header }}
-        </th>
-      </tr>
-    </ng-template>
-    <ng-template #body let-item>
-      <tr (click)="onRowClick(item)" style="cursor: pointer;">
-        <td *ngFor="let col of columns()">
-          <ng-container [ngSwitch]="col.type">
-            <span *ngSwitchCase="'date'">{{ item[col.field] | timeUntilLastEdit }}</span>
-            <span *ngSwitchDefault>{{ item[col.field] }}</span>
-          </ng-container>
-        </td>
-      </tr>
-    </ng-template>
-  </p-table>
+  @if (!isLoading() && data().length > 0) {
+
+    @if (title()) {
+      <h2 class="table-title">
+        <i class="pi" [class.pi-check-square]="theme() === 'notion'"
+           [class.pi-star-fill]="theme() === 'habitica'"></i>
+        {{ title() }}
+      </h2>
+    }
+
+    <p-table [value]="data()" styleClass="generic-table" [rowHover]="true">
+      <ng-template pTemplate="header">
+        <tr>
+          @for (col of columns(); track col.field) {
+            <th>{{ col.header }}</th>
+          }
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-item>
+        <tr (click)="onRowClick(item)" tabindex="0">
+          @for (col of columns(); track col.field) {
+            <td>
+              @switch (col.type) {
+                @case ('date') {
+                  <span class="date-cell">{{ getCellValue(item, col.field) | timeUntilLastEdit }}</span>
+                }
+                @default {
+                  <span class="text-cell">{{ getCellValue(item, col.field) }}</span>
+                }
+              }s
+            </td>
+          }
+        </tr>
+      </ng-template>
+    </p-table>
+  } @else if (!isLoading()) {
+    <div class="empty-state">Brak zadań do wyświetlenia.</div>
+  }
 </div>
-<ng-template #noData>
-  <h3>Brak danych do wyświetlenia</h3>
-  <p>Dodaj nowe zadania, aby zobaczyć je na liście.</p>
-</ng-template>

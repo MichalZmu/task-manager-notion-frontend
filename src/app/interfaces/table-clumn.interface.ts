@@ -1,5 +1,6 @@
 export interface TableColumn<T> {
-  field: keyof T;
+  field: string;
   header: string;
-  type?: 'text' | 'date';
+  type: string;
+  resolve?: (item: any) => any;
 }

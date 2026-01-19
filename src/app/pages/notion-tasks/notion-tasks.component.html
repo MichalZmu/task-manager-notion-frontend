@@ -1,13 +1,17 @@
-<app-notion-tasks-list
+<app-table
   [title]="'Most important tasks'"
-  [statuses]="['To Do', 'In progress']"
-  [priorities]="['Ważne/pilne']"
-></app-notion-tasks-list>
-<app-notion-tasks-list
-  [title]="'Tasks'"
-  [statuses]="['To Do', 'In progress']"
-  [sortFields]="[
-    { property: 'Status', direction: 'asc' },
-    { property: 'Last edited time', direction: 'asc' },
-  ]"
-></app-notion-tasks-list>
+  [data]="importantTasks().data ?? []"
+  [columns]="columns"
+  [isLoading]="importantTasks().loading"
+  (rowClick)="openTask($event)"
+  [theme]="'notion'"
+></app-table>
+
+<app-table
+  [title]="'All Tasks'"
+  [data]="regularTasks().data ?? []"
+  [columns]="columns"
+  [theme]="'notion'"
+  [isLoading]="regularTasks().loading"
+  (rowClick)="openTask($event)"
+></app-table>

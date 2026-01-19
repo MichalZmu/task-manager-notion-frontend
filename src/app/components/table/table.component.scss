@@ -1,24 +1,167 @@
-// Styl dla errora
-.error {
-  color: #d9534f;
-  background: #f2dede;
-  padding: 10px;
-  border-radius: 4px;
-  margin-top: 10px;
+/* =========================================
+   1. ZMIENNE BAZOWE (Fallback)
+   ========================================= */
+.theme-container {
+  /* Kolory i Tła */
+  --bg-table: #fff;
+  --bg-header: #f4f4f4;
+  --text-header: #333;
+  --text-body: #444;
+  --border-color: #e0e0e0;
+
+  /* Typografia */
+  --font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-size-header: 0.85rem;
+  --font-size-body: 0.95rem;
+
+  /* Kształty i Cienie */
+  --radius: 8px;
+  --shadow: 0 2px 4px rgba(0,0,0,0.05);
+  --row-padding: 1rem;
+  --header-transform: none;
+
+  /* Badge Colors (Domyślne) */
+  --badge-bg: #eee;
+  --badge-text: #333;
+
+  padding: 1rem;
+  font-family: var(--font-family), serif;
 }
 
-// Styl dla sekcji "Loading..."
-[ngIf='isLoading'] {
-  font-size: 18px;
+/* =========================================
+   2. MOTYW: HABITICA (Gamifikacja)
+   ========================================= */
+.theme-habitica {
+  --bg-table: #ffffff;
+  --bg-header: #4f2a93;       /* Habitica Purple */
+  --text-header: #ffffff;
+  --text-body: #34313a;
+  --border-color: #edecee;
+
+  --font-family: 'Roboto', sans-serif;
+  --font-size-header: 0.8rem;
+  --font-size-body: 0.9rem;
+
+  --radius: 12px;
+  --shadow: 0 4px 12px rgba(79, 42, 147, 0.15); /* Fioletowa poświata */
+  --row-padding: 1.2rem 1rem;
+  --header-transform: uppercase;
+
+  /* Specyficzne dla Habitici */
+  .table-title {
+    color: #4f2a93;
+    font-weight: 800;
+    border-bottom: 2px solid #4f2a93;
+    padding-bottom: 0.5rem;
+    margin-bottom: 1rem;
+
+    i { margin-right: 0.5rem; }
+  }
+
+  /* Badge w stylu Habitici (solidne kolory) */
+  .badge-value-todo { background: #ff6150; color: white; }
+  .badge-value-daily { background: #ff944c; color: white; }
+  .badge-value-habit { background: #6c63ff; color: white; }
+}
+
+/* =========================================
+   3. MOTYW: NOTION (Minimalizm)
+   ========================================= */
+.theme-notion {
+  --bg-table: transparent;
+  --bg-header: transparent;
+  --text-header: #9b9a97;     /* Notion Gray */
+  --text-body: #37352f;       /* Notion Black */
+  --border-color: #e9e9e7;    /* Bardzo subtelne linie */
+
+  --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, sans-serif;
+  --font-size-header: 0.75rem;
+  --font-size-body: 0.9rem;
+
+  --radius: 0px;
+  --shadow: none;             /* Notion jest płaski */
+  --row-padding: 0.6rem 0.5rem;
+  --header-transform: none;
+
+  /* Specyficzne dla Notion */
+  .table-title {
+    color: #37352f;
+    font-weight: 600;
+    font-size: 1.2rem;
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+
+    i { color: #9b9a97; margin-right: 0.5rem; font-size: 0.9rem; }
+  }
+
+  /* Badge w stylu Notion (Pastele) */
+  .badge {
+    font-weight: 500;
+    font-size: 0.8rem;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  /* Przykładowe kolory Notion */
+  .badge-value-todo { background: #ffe2dd; color: #d44c47; } /* Red background */
+  .badge-value-daily { background: #fadec9; color: #d9730d; } /* Orange background */
+  .badge-value-habit { background: #e8deee; color: #6940a5; } /* Purple background */
+  .badge-value-reward { background: #fdecc8; color: #cb912f; } /* Yellow background */
+}
+
+/* =========================================
+   4. IMPLEMENTACJA PRIME-NG (::ng-deep)
+   ========================================= */
+:host ::ng-deep {
+  .p-datatable {
+    background: var(--bg-table);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border-color);
+
+    /* Ukrywamy border w Notion jeśli chcemy super płasko,
+       ale zostawmy subtelny dla czytelności */
+    .p-datatable-thead > tr > th {
+      background: var(--bg-header);
+      color: var(--text-header);
+      padding: var(--row-padding);
+      font-size: var(--font-size-header);
+      text-transform: var(--header-transform);
+      border-bottom: 1px solid var(--border-color);
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    .p-datatable-tbody > tr {
+      background: var(--bg-table);
+      color: var(--text-body);
+      border-bottom: 1px solid var(--border-color);
+      transition: background 0.2s ease;
+      font-size: var(--font-size-body);
+
+      > td {
+        padding: var(--row-padding);
+        border: none;
+      }
+
+      &:last-child {
+        border-bottom: none;
+      }
+
+      &:hover {
+        background: rgba(0, 0, 0, 0.02); /* Uniwersalny hover */
+      }
+    }
+  }
+}
+
+/* --- Elementy wspólne --- */
+.badge {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 4px; /* Domyślny radius, Notion nadpisuje */
+  font-size: 0.75rem;
   font-weight: bold;
-  color: #6c757d;
-  text-align: center;
-  padding: 20px;
-}
-
-// Styl dla sekcji "No tasks"
-h3 {
-  color: #6c757d;
-  text-align: center;
-  margin-top: 20px;
+  text-transform: uppercase;
 }

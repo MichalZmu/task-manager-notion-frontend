@@ -8,7 +8,7 @@ export interface Parent {
   id: string;
 }
 
-export interface Properties {
+export interface NotionProperties {
   [key: string]: any; // Możesz dostosować do konkretnych właściwości
 }
 
@@ -24,7 +24,7 @@ export interface NotionPage {
   parent: Parent;
   archived: boolean;
   in_trash: boolean;
-  properties: Properties;
+  properties: NotionProperties;
   url: string;
   public_url: string | null;
 }
