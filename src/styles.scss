@@ -1,6 +1,12 @@
 /* Import zmiennych (jeśli używasz ich też jako SCSS $var, ale tutaj mamy :root) */
 @use 'assets/scss/variables';
 
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
 body {
   margin: 0;
   font-family: var(--font-family), serif;
