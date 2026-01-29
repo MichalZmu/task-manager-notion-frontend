@@ -17,7 +17,7 @@ export class HabiticaStatsComponent {
   todoPercentage = computed(() => this.calculatePercentage(this.stats()?.todos));
 
   userResource = rxResource({
-    loader: ({ request }) => this.habticiaTasksService.getDailys(),
+    stream: ({ params }) => this.habticiaTasksService.getDailys(),
   });
 
   stats = computed(() => {
