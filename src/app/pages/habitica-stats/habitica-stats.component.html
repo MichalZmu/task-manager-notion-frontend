@@ -2,7 +2,8 @@
   <header class="pixel-header">
     <div class="logo-area">
       <svg class="gryphon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke-linecap="round"
+              stroke-linejoin="round" />
       </svg>
       <h1>Statystyki Postaci</h1>
     </div>
@@ -55,4 +56,26 @@
       </div>
     </div>
   </div>
+  <div class="stats-grid">
+    <div class="stat-card todo-card">
+      <div class="card-header">
+        <span class="icon">✅</span>
+        <h2>Ukończone</h2>
+      </div>
+
+      <div class="card-body">
+        <div id="chart">
+          <apx-chart
+            [series]="activityChartOptions().series!"
+            [chart]="activityChartOptions().chart!"
+            [xaxis]="activityChartOptions().xaxis!"
+            [title]="activityChartOptions().title!"
+            [colors]="activityChartOptions().colors!"
+            [plotOptions]="activityChartOptions().plotOptions!"
+          ></apx-chart>
+        </div>
+      </div>
+    </div>
+  </div>
+  {{ history() }}
 </div>
