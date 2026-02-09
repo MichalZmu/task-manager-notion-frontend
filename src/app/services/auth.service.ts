@@ -69,26 +69,47 @@ export class AuthService {
       );
   }
 
-
   private storeAuthData(token: string, user: User, rememberMe: boolean): void {
     const storage = rememberMe ? localStorage : sessionStorage;
-    storage.setItem(this.TOKEN_KEY, token);
+    const expiresInMs = 24 * 60 * 60 * 1000;
+    const tokenWithExpirationDate = { token, expirationTime: new Date(Date.now() + expiresInMs)};
+    storage.setItem(this.TOKEN_KEY, JSON.stringify(tokenWithExpirationDate));
     storage.setItem(this.USER_KEY, JSON.stringify(user));
     console.log('storage: ', storage);
     this.currentUserSubject.next(user);
   }
 
   logout(): void {
-    console.log('logout');
-    localStorage.removeItem(this.TOKEN_KEY);
-    localStorage.removeItem(this.USER_KEY);
-    sessionStorage.removeItem(this.TOKEN_KEY);
-    sessionStorage.removeItem(this.USER_KEY);
+    this.removeToken();
     this.currentUserSubject.next(null);
   }
 
   getToken(): string | null {
-    return localStorage.getItem(this.TOKEN_KEY) || sessionStorage.getItem(this.TOKEN_KEY);
+    const rawToken = localStorage.getItem(this.TOKEN_KEY) || sessionStorage.getItem(this.TOKEN_KEY);
+
+    if (!rawToken) return null;
+
+    try {
+      const tokenData = JSON.parse(rawToken);
+      const expirationTime = new Date(tokenData.expirationTime);
+      const now = new Date();
+
+      if (now > expirationTime) {
+        this.removeToken();
+        return null;
+      }
+      return tokenData.token;
+    } catch (e) {
+      console.error('Toke parser error:', e);
+      return null;
+    }
+  }
+
+  private removeToken(): void {
+    localStorage.removeItem(this.TOKEN_KEY);
+    localStorage.removeItem(this.USER_KEY);
+    sessionStorage.removeItem(this.TOKEN_KEY);
+    sessionStorage.removeItem(this.USER_KEY);
   }
 
   isAuthenticated(): boolean {
