@@ -1,18 +1,16 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { MatGridListModule } from '@angular/material/grid-list';
 import { ButtonModule } from 'primeng/button';
 import { UserService } from '../../services/user.service';
 
 @Component({
   selector: 'app-settings',
-  imports: [MatGridListModule, ButtonModule],
+  imports: [ButtonModule],
   templateUrl: './settings.component.html',
   styleUrl: './settings.component.scss',
 })
 export class SettingsComponent {
   private userService = inject(UserService);
 
-  // 1. Definicja Stanu (Sygnały)
   habiticaUserId = signal<string>('');
   habiticaApiKey = signal<string>('');
 
@@ -23,8 +21,6 @@ export class SettingsComponent {
     return this.habiticaUserId().length > 0 && this.habiticaApiKey().length > 0;
   });
 
-  // Metody pomocnicze do aktualizacji sygnałów z poziomu template'u
-  // (Potrzebne, bo event.target.value w HTML bywa problematyczny z typami)
   updateUserId(event: Event) {
     this.habiticaUserId.set((event.target as HTMLInputElement).value);
   }
@@ -34,7 +30,6 @@ export class SettingsComponent {
   }
 
   saveSettings() {
-    // Odczytujemy wartości sygnałów nawiasami ()
     if (!this.isValid()) return;
 
     this.isSaving.set(true);

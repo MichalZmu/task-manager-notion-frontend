@@ -1,15 +1,51 @@
-import { Component, inject } from '@angular/core';
-import { MatListModule } from '@angular/material/list';
-import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { Component, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
+import { Menu } from 'primeng/menu';
+import { MenuItem } from 'primeng/api';
 
 @Component({
   selector: 'app-side-navigation',
-  imports: [MatListModule, RouterLink, RouterLinkActive],
+  imports: [Menu],
   templateUrl: './side-navigation.component.html',
   styleUrl: './side-navigation.component.scss',
 })
 export class SideNavigationComponent {
   private router = inject(Router);
+  items = signal<MenuItem[]>([
+    {
+      label: 'Dashboard',
+      icon: 'pi pi-home',
+      routerLink: '/dashboard',
+      command: () => this.navigation('dashboard'),
+    },
+    {
+      label: "Notion's tasks",
+      icon: 'pi pi-list',
+      routerLink: '/tasks',
+      command: () => this.navigation('tasks'),
+    },
+    {
+      label: "Habitica's tasks",
+      icon: 'pi pi-check-square',
+      routerLink: '/habitica-tasks',
+      command: () => this.navigation('habitica-tasks'),
+    },
+    {
+      label: "Habitica's stats",
+      icon: 'pi pi-chart-bar',
+      routerLink: '/habitica-stats',
+      command: () => this.navigation('habitica-stats'),
+    },
+    {
+      separator: true,
+    },
+    {
+      label: 'Settings',
+      icon: 'pi pi-cog',
+      routerLink: '/settings',
+      command: () => this.navigation('settings'),
+    },
+  ]);
 
   navigation(link: string) {
     this.router.navigate([link]);

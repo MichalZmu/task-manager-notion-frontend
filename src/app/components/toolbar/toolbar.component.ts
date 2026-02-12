@@ -1,12 +1,12 @@
 import { Component, inject, output } from '@angular/core';
-import { MatIconModule } from '@angular/material/icon';
-import { MatToolbarModule } from '@angular/material/toolbar';
 import { AuthService } from '../../services/auth.service';
 import { Router } from '@angular/router';
+import { Button } from 'primeng/button';
+import { Toolbar } from 'primeng/toolbar';
 
 @Component({
   selector: 'app-toolbar',
-  imports: [MatToolbarModule, MatIconModule],
+  imports: [Button, Toolbar],
   templateUrl: './toolbar.component.html',
   styleUrl: './toolbar.component.scss',
 })

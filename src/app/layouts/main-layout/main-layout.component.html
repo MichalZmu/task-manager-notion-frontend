@@ -1,10 +1,20 @@
-<mat-sidenav-container class="sidenav-container">
-  <mat-sidenav mode="side" [opened]="isSidenavOpened">
-    <app-side-navigation></app-side-navigation>
-  </mat-sidenav>
+<div class="layout-wrapper">
 
-  <mat-sidenav-content>
+  <p-drawer
+    [(visible)]="isSidenavOpened"
+    (click)="toggleSidenav()"
+    styleClass="custom-drawer"
+    header="Drawer"
+    position="left">
+    <ng-template #headless>
+      <app-side-navigation></app-side-navigation>
+    </ng-template>
+
+  </p-drawer>
+
+  <div class="layout-content" [class.content-shifted]="isSidenavOpened">
     <app-toolbar (onSideMenuToggle)="isSidenavOpened = !isSidenavOpened"></app-toolbar>
     <router-outlet></router-outlet>
-  </mat-sidenav-content>
-</mat-sidenav-container>
+  </div>
+
+</div>
