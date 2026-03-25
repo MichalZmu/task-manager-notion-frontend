@@ -46,6 +46,11 @@ const MyPreset = definePreset(Aura, {
           },
         },
       },
+      css: `
+      .p-menu-separator {
+        margin: 10px 0;
+        border-color: var(--border-color);
+      }`
     },
     toolbar: {
       root: {
@@ -64,15 +69,17 @@ const MyPreset = definePreset(Aura, {
       },
     },
     button: {
-      colorScheme: {
-        light: {
-          root: {
-            primary: {
-              background: 'var(--bg-surface)',
-            },
-          },
-        },
-      },
+      css: `
+        .p-button {
+          background: var(--bg-surface);
+          border-color: var(--color-primary);
+        }
+
+        .p-button:not(:disabled):hover {
+          background: var(--bg-app);
+          border-color: var(--color-primary);
+        }
+      `,
     },
   },
 });
