@@ -16,17 +16,13 @@ import { HabiticaTask } from '../../models/habitica.model';
 export class HabiticaTasksComponent {
   private habticiaTasksService = inject(HabticiaTasksService);
 
-  // 1. Sygnały sterujące (Twoje filtry)
   statuses = signal<string[]>([]);
   priorities = signal<string[]>([]);
   sortFields = signal<string[]>([]);
 
-  // Sygnały stanu UI
   isLoading = signal<boolean>(false);
   errorMessage = signal<string | null>(null);
 
-  // 2. Łączymy filtry w jeden strumień zmian
-  // Kiedy którykolwiek z tych sygnałów się zmieni, ten Observable wyemituje nową wartość
   private filters$ = toObservable(
     computed(() => ({
       statuses: this.statuses(),
@@ -35,19 +31,19 @@ export class HabiticaTasksComponent {
     })),
   );
 
-  // 3. Główna logika (The Pipeline)
+
   private tasksSource$ = this.filters$.pipe(
-    // A. Resetujemy stan przed nowym zapytaniem
+
     tap(() => {
       this.isLoading.set(true);
       this.errorMessage.set(null);
     }),
 
-    // B. switchMap anuluje poprzednie zapytanie, jeśli filtry zmienią się szybko
-    // i strzela do serwisu z nowymi parametrami
+
+
     switchMap((filters) =>
       this.habticiaTasksService.getTasks([], []).pipe(
-        // Obsługa błędów per zapytanie (żeby nie ubić głównego strumienia)
+
         catchError((err) => {
           this.errorMessage.set('Failed to load tasks');
           return of([]); // Zwracamy pustą tablicę w razie błędu
@@ -55,9 +51,7 @@ export class HabiticaTasksComponent {
       ),
     ),
 
-    // C. ADAPTER: Tutaj mapujemy dane z Notion na nasz TaskViewModel
     map((rawTasks) => {
-      // Jeśli rawTasks jest null/undefined (np. po błędzie), zwróć pustą tablicę
       if (!rawTasks) return [];
 
       return rawTasks;
