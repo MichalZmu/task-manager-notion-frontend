@@ -29,12 +29,12 @@
             <td>
               @switch (col.type) {
                 @case ('date') {
-                  <span class="date-cell">{{ getCellValue(item, col.field) | timeUntilLastEdit }}</span>
+                  <span class="date-cell">{{ getCellValue(item, col.field, col.resolve) | timeUntilLastEdit }}</span>
                 }
                 @default {
-                  <span class="text-cell">{{ getCellValue(item, col.field) }}</span>
+                  <span class="text-cell">{{ getCellValue(item, col.field, col.resolve) }}</span>
                 }
-              }s
+              }
             </td>
           }
         </tr>

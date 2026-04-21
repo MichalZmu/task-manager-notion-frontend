@@ -1,8 +1,36 @@
-<app-table
-  [title]="'Lista zadań habitica'"
-  [data]="tableData()"
-  [columns]="tableColumns"
-  [isLoading]="isLoading()"
-  [errorMessage]="errorMessage()"
-  (rowClick)="openDialog($event)">
-</app-table>
+<section class="habitica-page">
+  <header class="page-head">
+    <div>
+      <p class="eyebrow">Habitica</p>
+      <h1>Tasks</h1>
+      <p>Filtruj taski po tresci, terminie i statusie wykonania.</p>
+    </div>
+  </header>
+
+  <section class="filter-shell">
+    <label class="search-field">
+      <span>Search</span>
+      <input type="text" [value]="query()" (input)="updateQuery($event)" placeholder="Szukaj po tasku lub notatce" />
+    </label>
+
+    <div class="quick-filters">
+      <span>Status</span>
+      <div class="chip-row">
+        <button type="button" [class.active]="onlyCompleted() === 'all'" (click)="setCompletionFilter('all')">All</button>
+        <button type="button" [class.active]="onlyCompleted() === 'open'" (click)="setCompletionFilter('open')">Open</button>
+        <button type="button" [class.active]="onlyCompleted() === 'done'" (click)="setCompletionFilter('done')">Done</button>
+        <button type="button" [class.active]="onlyDue()" (click)="toggleDueFilter()">Due only</button>
+      </div>
+    </div>
+  </section>
+
+  <app-table
+    [title]="'Habitica tasks'"
+    [data]="filteredTasks()"
+    [columns]="tableColumns"
+    [isLoading]="tasksState().loading"
+    [errorMessage]="tasksState().error"
+    [theme]="'habitica'"
+    (rowClick)="openDialog($event)"
+  ></app-table>
+</section>

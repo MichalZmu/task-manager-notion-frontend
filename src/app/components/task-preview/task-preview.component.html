@@ -1,11 +1,33 @@
 @if (task()) {
   <p-dialog
     appendTo="body"
-    header="Task"
+    [header]="taskName()"
     [modal]="true"
     [(visible)]="visible"
-    [style]="{ width: '25rem' }"
+    [style]="{ width: '32rem', maxWidth: '95vw' }"
   >
-    <div>{{ task()!.properties['Name'].title[0].plain_text }}</div>
+    <div class="preview-shell">
+      <div class="meta-row">
+        <div class="meta-card">
+          <span>Status</span>
+          <strong>{{ taskStatus() }}</strong>
+        </div>
+
+        <div class="meta-card">
+          <span>Priority</span>
+          <strong>{{ taskPriority() }}</strong>
+        </div>
+      </div>
+
+      <div class="content-card">
+        <span>Description</span>
+        <p>{{ taskDescription() }}</p>
+      </div>
+
+      <div class="content-card">
+        <span>Task link</span>
+        <a [href]="task()!.url" target="_blank" rel="noreferrer">Open in Notion</a>
+      </div>
+    </div>
   </p-dialog>
 }

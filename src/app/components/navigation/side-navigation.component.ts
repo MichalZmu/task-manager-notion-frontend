@@ -37,6 +37,12 @@ export class SideNavigationComponent {
       command: () => this.navigation('habitica-stats'),
     },
     {
+      label: 'Statistics',
+      icon: 'pi pi-chart-line',
+      routerLink: '/statistics',
+      command: () => this.navigation('statistics'),
+    },
+    {
       separator: true,
     },
     {

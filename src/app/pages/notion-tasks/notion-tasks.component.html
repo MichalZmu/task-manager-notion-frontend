@@ -1,17 +1,57 @@
-<app-table
-  [title]="'Most important tasks'"
-  [data]="importantTasks().data ?? []"
-  [columns]="columns"
-  [isLoading]="importantTasks().loading"
-  (rowClick)="openTask($event)"
-  [theme]="'notion'"
-></app-table>
+<section class="tasks-page">
+  <header class="tasks-head">
+    <div>
+      <p class="eyebrow">Notion</p>
+      <h1>Tasks</h1>
+      <p>Przegladaj, filtruj i otwieraj taski bez skakania po calej tablicy.</p>
+    </div>
+  </header>
 
-<app-table
-  [title]="'All Tasks'"
-  [data]="regularTasks().data ?? []"
-  [columns]="columns"
-  [theme]="'notion'"
-  [isLoading]="regularTasks().loading"
-  (rowClick)="openTask($event)"
-></app-table>
+  <section class="filter-bar">
+    <label class="search-field">
+      <span>Search</span>
+      <input type="text" [value]="query()" (input)="updateQuery($event)" placeholder="Szukaj po nazwie lub statusie" />
+    </label>
+
+    <div class="filter-group">
+      <span>Status</span>
+      <div class="chip-row">
+        <button type="button" [class.active]="selectedStatus() === 'all'" (click)="setStatusFilter('all')">All</button>
+        <button type="button" [class.active]="selectedStatus() === 'To Do'" (click)="setStatusFilter('To Do')">To Do</button>
+        <button type="button" [class.active]="selectedStatus() === 'In progress'" (click)="setStatusFilter('In progress')">In progress</button>
+        <button type="button" [class.active]="selectedStatus() === 'Done'" (click)="setStatusFilter('Done')">Done</button>
+      </div>
+    </div>
+
+    <div class="filter-group">
+      <span>Priority</span>
+      <div class="chip-row">
+        <button type="button" [class.active]="selectedPriority() === 'all'" (click)="setPriorityFilter('all')">All</button>
+        <button type="button" [class.active]="selectedPriority() === 'important'" (click)="setPriorityFilter('important')">Important</button>
+        <button type="button" [class.active]="selectedPriority() === 'other'" (click)="setPriorityFilter('other')">Other</button>
+      </div>
+    </div>
+  </section>
+
+  <app-table
+    [title]="'Spotlight'"
+    [data]="spotlightTasks()"
+    [columns]="columns"
+    [isLoading]="tasksState().loading"
+    [errorMessage]="tasksState().error"
+    [theme]="'notion'"
+    (rowClick)="openTask($event)"
+  ></app-table>
+
+  <app-table
+    [title]="'All tasks'"
+    [data]="filteredTasks()"
+    [columns]="columns"
+    [theme]="'notion'"
+    [isLoading]="tasksState().loading"
+    [errorMessage]="tasksState().error"
+    (rowClick)="openTask($event)"
+  ></app-table>
+
+  <app-task-preview #taskPreview></app-task-preview>
+</section>
