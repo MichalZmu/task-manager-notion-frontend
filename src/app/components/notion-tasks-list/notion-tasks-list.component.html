@@ -1,9 +1,10 @@
-<div *ngIf="isLoading">Loading...</div>
-
-<div *ngIf="errorMessage" class="error">{{ errorMessage }}</div>
-
-<div *ngIf="!isLoading && !errorMessage && tasks.length > 0; else noTasks">
+@if (isLoading) {
+  <div>Loading...</div>
+} @else if (errorMessage) {
+  <div class="error">{{ errorMessage }}</div>
+} @else if (tasks.length > 0) {
   <h1>{{ title() }}</h1>
+
   <p-table [value]="tasks">
     <ng-template #header>
       <tr>
@@ -22,8 +23,8 @@
       </tr>
     </ng-template>
   </p-table>
-</div>
-<ng-template #noTasks>
+} @else {
   <h3>No tasks</h3>
-</ng-template>
-<app-task-preview #taskPreview></app-task-preview>
+}
+
+<app-task-preview #taskPreview />

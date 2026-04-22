@@ -24,7 +24,7 @@ export class NotionTasksComponent {
   private notionService = inject(NotionTasksService);
 
   query = signal('');
-  selectedStatus = signal<'all' | 'To Do' | 'In progress' | 'Done'>('all');
+  selectedStatus = signal<'all' | 'To Do' | 'In progress' | 'Done'>('In progress');
   selectedPriority = signal<'all' | 'important' | 'other'>('all');
 
   readonly columns: TableColumn<NotionPage>[] = [
