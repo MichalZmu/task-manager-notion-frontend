@@ -30,7 +30,8 @@ export class TableComponent<T> {
     this.rowClick.emit(item);
   }
 
-  getCellValue(item: any, field: string): any {
+  getCellValue(item: any, field: string, resolve?: (item: T) => any): any {
+    if (resolve) return resolve(item);
     if (!field) return null;
     return field.split('.').reduce((obj, key) => {
       return obj ? obj[key] : null;

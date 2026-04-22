@@ -1,11 +1,17 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { map, of, switchMap, tap } from 'rxjs';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { map, of, startWith } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { TableColumn } from '../../interfaces/table-clumn.interface';
 import { HabticiaTasksService } from '../../services/habitica-tasks.service';
 import { TableComponent } from '../../components/table/table.component';
 import { HabiticaTask } from '../../models/habitica.model';
+
+interface ViewState<T> {
+  data: T;
+  loading: boolean;
+  error: string | null;
+}
 
 @Component({
   selector: 'app-habitica-tasks',
@@ -16,74 +22,90 @@ import { HabiticaTask } from '../../models/habitica.model';
 export class HabiticaTasksComponent {
   private habticiaTasksService = inject(HabticiaTasksService);
 
-  statuses = signal<string[]>([]);
-  priorities = signal<string[]>([]);
-  sortFields = signal<string[]>([]);
+  query = signal('');
+  onlyDue = signal(false);
+  onlyCompleted = signal<'all' | 'open' | 'done'>('all');
 
-  isLoading = signal<boolean>(false);
-  errorMessage = signal<string | null>(null);
-
-  private filters$ = toObservable(
-    computed(() => ({
-      statuses: this.statuses(),
-      priorities: this.priorities(),
-      sortFields: this.sortFields(),
-    })),
-  );
-
-
-  private tasksSource$ = this.filters$.pipe(
-
-    tap(() => {
-      this.isLoading.set(true);
-      this.errorMessage.set(null);
-    }),
-
-
-
-    switchMap((filters) =>
-      this.habticiaTasksService.getTasks([], []).pipe(
-
-        catchError((err) => {
-          this.errorMessage.set('Failed to load tasks');
-          return of([]); // Zwracamy pustą tablicę w razie błędu
+  tasksState = toSignal(
+    this.habticiaTasksService.getTasks([], []).pipe(
+      map((data) => ({ data: data ?? [], loading: false, error: null })),
+      catchError(() =>
+        of({
+          data: [] as HabiticaTask[],
+          loading: false,
+          error: 'Failed to load tasks',
         }),
       ),
+      startWith({
+        data: [] as HabiticaTask[],
+        loading: true,
+        error: null,
+      }),
     ),
-
-    map((rawTasks) => {
-      if (!rawTasks) return [];
-
-      return rawTasks;
-      // return rawTasks.map((t) => ({
-      //   id: t.id,
-      //   name: t.properties['Name'].title[0]?.plain_text,
-      //   priority: t.properties['Priority'].select?.name,
-      //   status: t.properties['Status'].status?.name,
-      //   lastEdited: t.properties['Last edited time'].last_edited_time,
-      // }));
-    }),
-
-    // D. Wyłączamy loading po zakończeniu (sukces lub błąd)
-    tap(() => this.isLoading.set(false)),
+    {
+      initialValue: {
+        data: [] as HabiticaTask[],
+        loading: true,
+        error: null,
+      } satisfies ViewState<HabiticaTask[]>,
+    },
   );
 
-  // 4. Konwersja na Sygnał dla widoku
-  // initialValue jest ważne, żeby sygnał miał co wyświetlić zanim przyjdą dane
-  tableData = toSignal(this.tasksSource$, { initialValue: [] });
+  filteredTasks = computed(() => {
+    const phrase = this.query().trim().toLowerCase();
 
-  // 5. Konfiguracja kolumn (bez zmian)
+    return this.tasksState().data.filter((task) => {
+      const matchesQuery =
+        !phrase ||
+        task.text.toLowerCase().includes(phrase) ||
+        (task.notes ?? '').toLowerCase().includes(phrase);
+
+      const matchesDue = !this.onlyDue() || !!task.isDue;
+      const matchesCompleted =
+        this.onlyCompleted() === 'all' ||
+        (this.onlyCompleted() === 'open' ? !task.completed : !!task.completed);
+
+      return matchesQuery && matchesDue && matchesCompleted;
+    });
+  });
+
   readonly tableColumns: TableColumn<HabiticaTask>[] = [
     {
-      field: 'id', // Musi pasować do klucza w TaskViewModel
-      header: 'Nazwa zadania',
+      field: 'text',
+      header: 'Task',
       type: 'text',
     },
     {
-      field: 'text',
-      header: 'Treść',
+      field: 'type',
+      header: 'Type',
       type: 'text',
     },
+    {
+      field: 'value',
+      header: 'Value',
+      type: 'text',
+    },
+    {
+      field: 'status',
+      header: 'Status',
+      type: 'text',
+      resolve: (task) => (task.completed ? 'Done' : task.isDue ? 'Due' : 'Open'),
+    },
   ];
-  openDialog(task: any) {}
+
+  updateQuery(event: Event) {
+    this.query.set((event.target as HTMLInputElement).value);
+  }
+
+  toggleDueFilter() {
+    this.onlyDue.update((value) => !value);
+  }
+
+  setCompletionFilter(filter: 'all' | 'open' | 'done') {
+    this.onlyCompleted.set(filter);
+  }
+
+  openDialog(task: HabiticaTask) {
+    console.log('Habitica task selected:', task);
+  }
 }
