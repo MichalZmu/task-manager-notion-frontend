@@ -1,22 +1,18 @@
-// dashboard.component.scss
 
 .habitica-container {
-  /* font-family dziedziczy z body, nie musimy powtarzać */
   max-width: 800px;
   margin: 0 auto;
-  /* background-color jest już na body, ale jeśli to kontener wewnątrz: */
   background-color: transparent;
 }
 
 .pixel-header {
-  background-color: var(--color-primary); /* Ujednolicony fiolet */
+  background-color: var(--color-primary);
   color: var(--text-inverse);
   padding: 1rem 1.5rem;
   display: flex;
   align-items: center;
   border-bottom: 4px solid var(--color-primary-dark);
-  border-radius: var(--border-radius) var(--border-radius) 0 0; /* Zaokrąglenie góry */
-
+  border-radius: var(--border-radius) var(--border-radius) 0 0;
   .logo-area {
     display: flex;
     align-items: center;
@@ -45,7 +41,6 @@
 }
 
 .stat-card {
-  /* Używamy globalnej klasy .card lub mixinów, ale tutaj lokalnie: */
   background: var(--bg-surface);
   border-radius: var(--border-radius);
   box-shadow: var(--shadow-sm);
@@ -117,17 +112,16 @@
   }
 }
 
-// Dailies - używamy var() z opacity
 .daily-card {
   border-top: 4px solid var(--color-daily);
-  .big-number { color: var(--color-daily); } // Uprościłem darken dla CSS
+  .big-number { color: var(--color-daily); }
   .progress-container {
-    background-color: rgba(255, 148, 76, 0.1); // Fallback lub użycie color-mix w nowym CSS
+    background-color: rgba(255, 148, 76, 0.1);
     .daily-bar { background-color: var(--color-daily); }
   }
 }
 
-// To-Dos
+
 .todo-card {
   border-top: 4px solid var(--color-todo);
   .big-number { color: var(--color-todo); }

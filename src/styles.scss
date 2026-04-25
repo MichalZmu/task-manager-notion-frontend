@@ -1,4 +1,3 @@
-/* Import zmiennych (jeśli używasz ich też jako SCSS $var, ale tutaj mamy :root) */
 @use 'assets/scss/variables';
 
 html, body {
@@ -15,15 +14,13 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Globalny reset dla pudełek */
 *, *::before, *::after {
   box-sizing: border-box;
 }
 
-/* Globalne style dla kart (wspólne dla obu plików) */
 .card {
   background: var(--bg-surface);
   border-radius: var(--border-radius);
   box-shadow: var(--shadow-sm);
-  overflow: hidden; /* Żeby border-radius działał z nagłówkami */
+  overflow: hidden;
 }

@@ -1,10 +1,8 @@
 :host {
-  /* Usuwamy definicje zmiennych, bo są w globalnym pliku */
   display: flex;
   align-items: center;
   justify-content: center;
   min-height: 100vh;
-  /* background jest na body, więc tu opcjonalnie */
 }
 
 .settings-container {
@@ -15,7 +13,6 @@
   width: 100%;
   max-width: 450px;
   margin: 2rem;
-  /* Opcjonalnie border dla spójności z kartami Habitica */
   border: 1px solid var(--border-color);
 }
 
@@ -23,7 +20,7 @@ h3 {
   margin-top: 0;
   margin-bottom: 2rem;
   text-align: center;
-  color: var(--color-primary); /* Używamy głównego fioletu Habitica dla spójności */
+  color: var(--color-primary);
   font-weight: 700;
   font-size: 1.6rem;
 }
@@ -46,7 +43,7 @@ input[type="password"] {
   padding: 0.8rem 1rem;
   background-color: var(--bg-surface);
   border: 1px solid var(--border-color);
-  border-radius: 8px; /* Można użyć var(--border-radius), ale inputy często mają mniejszy */
+  border-radius: 8px;
   color: var(--text-main);
   font-size: 1rem;
   transition: all 0.2s ease;
@@ -58,7 +55,6 @@ input[type="password"] {
   &:focus {
     outline: none;
     border-color: var(--color-accent);
-    /* Fioletowa poświata używająca koloru accent */
     box-shadow: 0 0 0 3px rgba(108, 99, 255, 0.15);
   }
 }
@@ -68,7 +64,7 @@ button {
   padding: 0.9rem;
   margin-top: 1rem;
 
-  background-color: var(--color-accent); /* Tutaj accent pasuje idealnie do akcji */
+  background-color: var(--color-accent);
   color: var(--text-inverse);
   border: none;
   border-radius: 8px;
@@ -109,13 +105,13 @@ button {
 
 .success {
   background-color: #e8f5e9;
-  color: var(--color-success); /* Użycie zmiennej globalnej */
+  color: var(--color-success);
   border: 1px solid #c8e6c9;
 }
 
 .error {
   background-color: #ffebee;
-  color: var(--color-error); /* Użycie zmiennej globalnej */
+  color: var(--color-error);
   border: 1px solid #ffcdd2;
 }
 

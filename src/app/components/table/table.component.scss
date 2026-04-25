@@ -1,8 +1,4 @@
-/* =========================================
-   1. ZMIENNE BAZOWE (Fallback)
-   ========================================= */
 .theme-container {
-  /* Kolory i Tła */
   --bg-table: #fff;
   --bg-header: #f4f4f4;
   --bg-hover: #f9f9f9;
@@ -10,18 +6,15 @@
   --text-body: #444;
   --border-color: #e0e0e0;
 
-  /* Typografia */
   --font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   --font-size-header: 0.85rem;
   --font-size-body: 0.95rem;
 
-  /* Kształty i Cienie */
   --radius: 8px;
   --shadow: 0 2px 4px rgba(0,0,0,0.05);
   --row-padding: 1rem;
   --header-transform: none;
 
-  /* Badge Colors (Domyślne) */
   --badge-bg: #eee;
   --badge-text: #333;
 
@@ -94,10 +87,10 @@
     border-radius: 4px;
   }
 
-  .badge-value-todo { background: #ffe2dd; color: #d44c47; } /* Red background */
-  .badge-value-daily { background: #fadec9; color: #d9730d; } /* Orange background */
-  .badge-value-habit { background: #e8deee; color: #6940a5; } /* Purple background */
-  .badge-value-reward { background: #fdecc8; color: #cb912f; } /* Yellow background */
+  .badge-value-todo { background: #ffe2dd; color: #d44c47; }
+  .badge-value-daily { background: #fadec9; color: #d9730d; }
+  .badge-value-habit { background: #e8deee; color: #6940a5; }
+  .badge-value-reward { background: #fdecc8; color: #cb912f; }
 }
 
 :host ::ng-deep {
@@ -142,11 +135,10 @@
   }
 }
 
-/* --- Elementy wspólne --- */
 .badge {
   display: inline-block;
   padding: 4px 8px;
-  border-radius: 4px; /* Domyślny radius, Notion nadpisuje */
+  border-radius: 4px;
   font-size: 0.75rem;
   font-weight: bold;
   text-transform: uppercase;

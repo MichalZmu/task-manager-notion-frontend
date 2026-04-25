@@ -1,32 +1,26 @@
 :root {
-  /* --- PALETA GŁÓWNA (BRAND) --- */
-  --color-primary: #4f2a93;       /* Główny fiolet (Header) */
-  --color-primary-dark: #3a1f6e;  /* Ciemniejszy fiolet (Hover/Border) */
-  --color-accent: #6c63ff;        /* Jaśniejszy fiolet (Przyciski/Akcenty) */
+  --color-primary: #4f2a93;
+  --color-primary-dark: #3a1f6e;
+  --color-accent: #6c63ff;
   --color-accent-hover: #534bd9;
 
-  /* --- TŁA I POWIERZCHNIE --- */
-  --bg-app: #f0f2f5;              /* Ujednolicone jasnoszare tło (z drugiego pliku - nowocześniejsze) */
-  --bg-surface: #ffffff;          /* Karty, Inputy */
+  --bg-app: #f0f2f5;
+  --bg-surface: #ffffff;
   --bg-header: var(--color-primary);
 
-  /* --- TYPOGRAFIA I TEKST --- */
-  --text-main: #34313a;           /* Ciemny tekst główny */
-  --text-muted: #65676b;          /* Szary tekst pomocniczy */
-  --text-inverse: #ffffff;        /* Tekst na ciemnym tle */
+  --text-main: #34313a;
+  --text-muted: #65676b;
+  --text-inverse: #ffffff;
 
-  /* --- KOLORY FUNKCYJNE (Statusy) --- */
-  --color-daily: #ff944c;         /* Pomarańczowy */
-  --color-todo: #ff6150;          /* Czerwony/Różowy */
-  --color-success: #388e3c;       /* Zieleń */
-  --color-error: #d32f2f;         /* Czerwień błędu */
+  --color-daily: #ff944c;
+  --color-todo: #ff6150;
+  --color-success: #388e3c;
+  --color-error: #d32f2f;
 
-  /* --- UI HELPERS --- */
   --border-radius: 12px;
   --border-color: #dfe1e5;
   --shadow-sm: 0 2px 2px rgba(0, 0, 0, 0.05);
   --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
 
-  /* --- FONTS --- */
   --font-family: 'Roboto', 'Segoe UI', Helvetica, Arial, sans-serif;
 }

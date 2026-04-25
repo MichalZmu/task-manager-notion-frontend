@@ -32,7 +32,7 @@ export class HabiticaStatsComponent {
 
     const series = types.map((type) => {
       return {
-        name: type, // np. 'daily'
+        name: type,
         data: uniqueDates.map((date) => {
           return items.filter((item) => item.createdAt.startsWith(date) && item.type === type)
             .length;
@@ -87,7 +87,7 @@ export class HabiticaStatsComponent {
   todoPercentage = computed(() => this.calculatePercentage(this.stats()?.todos));
 
   statsResource = rxResource({
-    stream: ({ params }) => this.habticiaTasksService.getDailys(),
+    stream: () => this.habticiaTasksService.getDailys(),
   });
 
   stats = computed(() => {

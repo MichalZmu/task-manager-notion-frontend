@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable, throwError } from 'rxjs';
 import { catchError, tap } from 'rxjs/operators';
@@ -8,7 +8,6 @@ interface User {
   id: string;
   email: string;
   name: string;
-  // Add other user properties as needed
 }
 
 @Injectable({
@@ -19,23 +18,7 @@ export class AuthService {
   private readonly USER_KEY = 'user_data';
 
   private currentUserSubject = new BehaviorSubject<User | null>(null);
-  public currentUser$ = this.currentUserSubject.asObservable();
-
-  constructor(private http: HttpClient) {
-    // this.loadStoredUserData();
-  }
-
-  // private loadStoredUserData(): void {
-  //   const storedUser = localStorage.getItem(this.USER_KEY);
-  //   if (storedUser) {
-  //     try {
-  //       this.currentUserSubject.next(JSON.parse(storedUser));
-  //     } catch (e) {
-  //       localStorage.removeItem(this.USER_KEY);
-  //       localStorage.removeItem(this.TOKEN_KEY);
-  //     }
-  //   }
-  // }
+  private http = inject(HttpClient);
 
   login(email: string, password: string, rememberMe: boolean): Observable<any> {
     return this.http
