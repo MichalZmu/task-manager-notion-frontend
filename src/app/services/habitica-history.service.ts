@@ -28,7 +28,7 @@ export class HabiticaHistoryService {
   private cacheHistory = new Map<string, Observable<HabiticaHistoryDto>>();
 
   getHistory(types: string[] = [], limit: number = 50): Observable<HabiticaHistoryDto> {
-    const queryKey = this.generateQueryKey([], [], [], types);
+    const queryKey = this.generateQueryKey([], [], [], types, limit);
 
     if (!this.cacheHistory.has(queryKey)) {
       const httpOptions = {
@@ -36,14 +36,14 @@ export class HabiticaHistoryService {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${this.authService.getToken()}`,
         }),
-        params: new HttpParams().set('type', types.join(',')),
+        params: new HttpParams().set('type', types.join(',')).set('limit', limit),
       };
 
       const request$ = this.httpClient
         .get<HabiticaHistoryDto>(`${this.apiUrl}/api/habitica/history`, httpOptions)
         .pipe(
           tap((data) => (this.history = data.data)),
-          shareReplay({bufferSize: 1, refCount: false})
+          shareReplay({ bufferSize: 1, refCount: false }),
         );
       this.cacheHistory.set(queryKey, request$);
     }
@@ -55,11 +55,13 @@ export class HabiticaHistoryService {
     priorities: string[],
     sortFields: SortField[],
     types: string[] = [],
+    limit: number = 50,
   ): string {
     return JSON.stringify({
       statuses: [...statuses].sort(),
       priorities: [...priorities].sort(),
       types: [...types].sort(),
+      limit,
       sortFields: sortFields.map((f) => `${f.property}-${f.direction}`).sort(),
     });
   }
