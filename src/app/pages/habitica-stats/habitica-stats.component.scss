@@ -164,7 +164,7 @@
 }
 
 .calendar-card {
-  border-top: 4px solid #7c3aed;
+  border-top: 4px solid var(--color-highlight);
 }
 
 .calendar-header {
@@ -239,7 +239,7 @@
   padding: 0.75rem;
   border: 1px solid var(--border-color);
   border-radius: 1rem;
-  background: #ffffff;
+  background: var(--bg-surface);
   display: flex;
   flex-direction: column;
   gap: 0.55rem;
@@ -263,12 +263,12 @@
 }
 
 .calendar-day.is-active {
-  border-color: #7c3aed;
-  box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.16);
+  border-color: var(--color-highlight);
+  box-shadow: var(--shadow-highlight-ring);
 }
 
 .calendar-day.is-today .day-number {
-  color: #7c3aed;
+  color: var(--color-highlight);
 }
 
 .calendar-day.is-outside {
@@ -286,8 +286,8 @@
   align-self: flex-start;
   padding: 0.2rem 0.55rem;
   border-radius: 999px;
-  background: #ede9fe;
-  color: #6d28d9;
+  background: var(--bg-highlight-soft);
+  color: var(--text-highlight);
   font-size: 0.75rem;
   font-weight: 700;
 }

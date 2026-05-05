@@ -8,6 +8,7 @@ import { HabiticaHistoryItemDto } from '../../interfaces/habitica-history.interf
 import { NotionTasksService } from '../../services/notion-tasks.service';
 import { HabticiaTasksService } from '../../services/habitica-tasks.service';
 import { HabiticaHistoryService } from '../../services/habitica-history.service';
+import { ProductivityGoals, UserService } from '../../services/user.service';
 
 interface ResourceState<T> {
   data: T;
@@ -22,6 +23,18 @@ interface DashboardMetric {
   tone: 'amber' | 'blue' | 'green' | 'slate';
 }
 
+interface GoalProgressCard {
+  id: string;
+  label: string;
+  current: number | null;
+  target: number | null;
+  unit: string;
+  progress: number;
+  deltaText: string;
+  status: 'ahead' | 'behind' | 'idle' | 'untracked';
+  tracked: boolean;
+}
+
 @Component({
   selector: 'app-dashboard',
   imports: [],
@@ -32,6 +45,7 @@ export class DashboardComponent {
   private notionTasksService = inject(NotionTasksService);
   private habiticaTasksService = inject(HabticiaTasksService);
   private habiticaHistoryService = inject(HabiticaHistoryService);
+  private userService = inject(UserService);
 
   notionState = toSignal(
     this.notionTasksService.getTasks([], [], []).pipe(
@@ -133,12 +147,53 @@ export class DashboardComponent {
     },
   );
 
+  goalsState = toSignal(
+    this.userService.getProductivityGoals().pipe(
+      map((response) => ({ data: response.goals, loading: false, error: null })),
+      catchError(() =>
+        of({
+          data: {
+            dailyTarget: null,
+            todoTarget: null,
+            focusMinutesTarget: null,
+            consistencyDaysTarget: null,
+          } as ProductivityGoals,
+          loading: false,
+          error: 'Nie udalo sie pobrac zapisanych celow.',
+        }),
+      ),
+      startWith({
+        data: {
+          dailyTarget: null,
+          todoTarget: null,
+          focusMinutesTarget: null,
+          consistencyDaysTarget: null,
+        } as ProductivityGoals,
+        loading: true,
+        error: null,
+      }),
+    ),
+    {
+      initialValue: {
+        data: {
+          dailyTarget: null,
+          todoTarget: null,
+          focusMinutesTarget: null,
+          consistencyDaysTarget: null,
+        } as ProductivityGoals,
+        loading: true,
+        error: null,
+      } satisfies ResourceState<ProductivityGoals>,
+    },
+  );
+
   isLoading = computed(() => {
     return (
       this.notionState().loading ||
       this.habiticaTasksState().loading ||
       this.habiticaDailyState().loading ||
-      this.historyState().loading
+      this.historyState().loading ||
+      this.goalsState().loading
     );
   });
 
@@ -148,6 +203,7 @@ export class DashboardComponent {
       this.habiticaTasksState().error,
       this.habiticaDailyState().error,
       this.historyState().error,
+      this.goalsState().error,
     ].filter(Boolean),
   );
 
@@ -243,6 +299,63 @@ export class DashboardComponent {
     return Math.round((counts.done / counts.total) * 100);
   });
 
+  activeDaysThisWeek = computed(() => {
+    const today = new Date();
+    const validDates = new Set<string>();
+
+    for (let offset = 0; offset < 7; offset += 1) {
+      const date = new Date(today);
+      date.setDate(today.getDate() - offset);
+      validDates.add(this.toIsoDate(date));
+    }
+
+    const activeDates = new Set(
+      this.historyState()
+        .data.filter((item) => item.direction === 'up' && validDates.has(this.toIsoDate(item.createdAt)))
+        .map((item) => this.toIsoDate(item.createdAt)),
+    );
+
+    return activeDates.size;
+  });
+
+  goalsOverview = computed<GoalProgressCard[]>(() => {
+    const goals = this.goalsState().data;
+    const dailyDone = this.habiticaDailyState().data?.daily?.done ?? 0;
+    const todoDone = this.habiticaDailyState().data?.todos?.done ?? 0;
+    const activeDays = this.activeDaysThisWeek();
+
+    return [
+      this.createGoalCard('daily', 'Daily done today', dailyDone, goals.dailyTarget, 'daily', true),
+      this.createGoalCard('todo', 'Todo done today', todoDone, goals.todoTarget, 'todo', true),
+      this.createGoalCard(
+        'consistency',
+        'Active days this week',
+        activeDays,
+        goals.consistencyDaysTarget,
+        'days',
+        true,
+      ),
+      this.createGoalCard(
+        'focus',
+        'Focus minutes today',
+        null,
+        goals.focusMinutesTarget,
+        'min',
+        false,
+      ),
+    ];
+  });
+
+  trackedGoalsSummary = computed(() => {
+    const trackedGoals = this.goalsOverview().filter((goal) => goal.tracked && goal.target);
+    const completedGoals = trackedGoals.filter((goal) => goal.status === 'ahead').length;
+
+    return {
+      completed: completedGoals,
+      total: trackedGoals.length,
+    };
+  });
+
   private getNotionTitle(task: NotionPage): string {
     return task.properties?.['Name']?.title?.[0]?.plain_text ?? 'Untitled task';
   }
@@ -281,5 +394,69 @@ export class DashboardComponent {
     if (diffDays < 7) return `${diffDays} d temu`;
 
     return date.toLocaleDateString();
+  }
+
+  private createGoalCard(
+    id: string,
+    label: string,
+    current: number | null,
+    target: number | null,
+    unit: string,
+    tracked: boolean,
+  ): GoalProgressCard {
+    if (!tracked) {
+      return {
+        id,
+        label,
+        current,
+        target,
+        unit,
+        progress: 0,
+        deltaText: target ? 'Potrzebne osobne zrodlo danych' : 'Cel nieustawiony',
+        status: 'untracked',
+        tracked,
+      };
+    }
+
+    if (!target) {
+      return {
+        id,
+        label,
+        current,
+        target,
+        unit,
+        progress: 0,
+        deltaText: 'Cel nieustawiony',
+        status: 'idle',
+        tracked,
+      };
+    }
+
+    const safeCurrent = current ?? 0;
+    const progress = Math.min(100, Math.round((safeCurrent / target) * 100));
+    const remaining = target - safeCurrent;
+
+    return {
+      id,
+      label,
+      current: safeCurrent,
+      target,
+      unit,
+      progress,
+      deltaText:
+        remaining <= 0
+          ? `Plan dowieziony, +${Math.abs(remaining)} ${unit}`
+          : `Brakuje ${remaining} ${unit}`,
+      status: remaining <= 0 ? 'ahead' : 'behind',
+      tracked,
+    };
+  }
+
+  private toIsoDate(value: string | Date): string {
+    const date = value instanceof Date ? value : new Date(value);
+    const year = date.getFullYear();
+    const month = `${date.getMonth() + 1}`.padStart(2, '0');
+    const day = `${date.getDate()}`.padStart(2, '0');
+    return `${year}-${month}-${day}`;
   }
 }

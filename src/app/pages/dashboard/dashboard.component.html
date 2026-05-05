@@ -120,6 +120,40 @@
       </div>
     </article>
 
+    <article class="panel goals-panel">
+      <div class="panel-head">
+        <div>
+          <p class="panel-kicker">Goals</p>
+          <h2>Plan vs wynik</h2>
+        </div>
+
+        <div class="goal-summary-chip">
+          {{ trackedGoalsSummary().completed }}/{{ trackedGoalsSummary().total }} celow dowiezionych
+        </div>
+      </div>
+
+      <div class="goals-grid">
+        @for (goal of goalsOverview(); track goal.id) {
+          <article class="goal-card" [class]="'goal-card status-' + goal.status">
+            <div class="goal-topline">
+              <span>{{ goal.label }}</span>
+              @if (goal.target) {
+                <strong>{{ goal.current ?? 0 }}/{{ goal.target }} {{ goal.unit }}</strong>
+              } @else {
+                <strong>Brak celu</strong>
+              }
+            </div>
+
+            <div class="goal-progress">
+              <span [style.width.%]="goal.progress"></span>
+            </div>
+
+            <p class="goal-delta">{{ goal.deltaText }}</p>
+          </article>
+        }
+      </div>
+    </article>
+
     <article class="panel">
       <div class="panel-head">
         <div>

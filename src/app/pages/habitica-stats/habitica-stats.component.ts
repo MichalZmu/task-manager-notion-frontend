@@ -67,7 +67,11 @@ export class HabiticaStatsComponent {
         categories: uniqueDates,
         type: 'datetime',
       },
-      colors: ['#ffbe5d', '#ff944c', '#2995cd'],
+      colors: [
+        this.getCssColor('--color-chart-daily', '#ffbe5d'),
+        this.getCssColor('--color-chart-todo', '#ff944c'),
+        this.getCssColor('--color-chart-habit', '#2995cd'),
+      ],
       plotOptions: {
         bar: {
           borderRadius: 4,
@@ -241,5 +245,12 @@ export class HabiticaStatsComponent {
     const month = `${date.getMonth() + 1}`.padStart(2, '0');
     const day = `${date.getDate()}`.padStart(2, '0');
     return `${year}-${month}-${day}`;
+  }
+
+  private getCssColor(variableName: string, fallback: string): string {
+    if (typeof document === 'undefined') return fallback;
+
+    const value = getComputedStyle(document.documentElement).getPropertyValue(variableName).trim();
+    return value || fallback;
   }
 }
