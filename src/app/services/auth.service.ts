@@ -10,6 +10,11 @@ interface User {
   name: string;
 }
 
+interface StoredToken {
+  token: string;
+  expirationTime: string;
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -55,10 +60,12 @@ export class AuthService {
   private storeAuthData(token: string, user: User, rememberMe: boolean): void {
     const storage = rememberMe ? localStorage : sessionStorage;
     const expiresInMs = 24 * 60 * 60 * 1000;
-    const tokenWithExpirationDate = { token, expirationTime: new Date(Date.now() + expiresInMs)};
+    const tokenWithExpirationDate: StoredToken = {
+      token,
+      expirationTime: new Date(Date.now() + expiresInMs).toISOString(),
+    };
     storage.setItem(this.TOKEN_KEY, JSON.stringify(tokenWithExpirationDate));
     storage.setItem(this.USER_KEY, JSON.stringify(user));
-    console.log('storage: ', storage);
     this.currentUserSubject.next(user);
   }
 
@@ -72,18 +79,68 @@ export class AuthService {
 
     if (!rawToken) return null;
 
-    try {
-      const tokenData = JSON.parse(rawToken);
-      const expirationTime = new Date(tokenData.expirationTime);
-      const now = new Date();
+    const tokenData = this.parseStoredToken(rawToken);
 
-      if (now > expirationTime) {
-        this.removeToken();
+    if (!tokenData) {
+      this.removeToken();
+      return null;
+    }
+
+    const expirationTime = new Date(tokenData.expirationTime);
+    const now = new Date();
+
+    if (now > expirationTime) {
+      this.removeToken();
+      return null;
+    }
+
+    return tokenData.token;
+  }
+
+  private parseStoredToken(rawToken: string): StoredToken | null {
+    try {
+      const tokenData = JSON.parse(rawToken) as Partial<StoredToken>;
+
+      if (!tokenData.token || !tokenData.expirationTime) {
         return null;
       }
-      return tokenData.token;
-    } catch (e) {
-      console.error('Toke parser error:', e);
+
+      return {
+        token: tokenData.token,
+        expirationTime: tokenData.expirationTime,
+      };
+    } catch {
+      return this.parseLegacyToken(rawToken);
+    }
+  }
+
+  private parseLegacyToken(rawToken: string): StoredToken | null {
+    const isLikelyJwt = rawToken.split('.').length === 3;
+
+    if (!isLikelyJwt) {
+      return null;
+    }
+
+    return {
+      token: rawToken,
+      expirationTime:
+        this.getJwtExpirationTime(rawToken) ??
+        new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+    };
+  }
+
+  private getJwtExpirationTime(token: string): string | null {
+    try {
+      const payload = token.split('.')[1];
+      const base64 = payload.replace(/-/g, '+').replace(/_/g, '/');
+      const decodedPayload = JSON.parse(atob(base64)) as { exp?: number };
+
+      if (!decodedPayload.exp) {
+        return null;
+      }
+
+      return new Date(decodedPayload.exp * 1000).toISOString();
+    } catch {
       return null;
     }
   }
