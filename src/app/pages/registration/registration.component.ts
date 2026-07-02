@@ -4,6 +4,8 @@ import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { NgClass } from '@angular/common';
 import { ApiError } from '../../interfaces/error.interface';
+import { DEFAULT_APP_ROUTE } from '../../config/app-modules.config';
+import { finalize } from 'rxjs/operators';
 
 @Component({
   selector: 'app-registration',
@@ -33,9 +35,9 @@ export class RegistrationComponent implements OnInit {
 
   ngOnInit(): void {
     if (this.authService.isAuthenticated()) {
-      this.router.navigate(['/tasks']);
+      this.router.navigate([DEFAULT_APP_ROUTE]);
     } else {
-      this.router.navigate(['/login']);
+      this.router.navigate(['/auth/login']);
     }
   }
 
@@ -48,19 +50,22 @@ export class RegistrationComponent implements OnInit {
 
     const { email, password, acceptTerms } = this.registerForm.value;
 
-    this.authService.register(email, password, acceptTerms).subscribe({
-      next: () => {
-        this.router.navigate(['/tasks']);
-      },
-      error: (error: ApiError) => {
-        console.log('error: ', error);
-        if (error.status === 401) {
-          this.errorMessage = 'Nieprawidłowy email lub hasło';
-        } else {
-          this.errorMessage = error.message;
-        }
-      },
-    });
+    this.authService
+      .register(email, password, acceptTerms)
+      .pipe(finalize(() => (this.isSubmitting = false)))
+      .subscribe({
+        next: () => {
+          this.router.navigate([DEFAULT_APP_ROUTE]);
+        },
+        error: (error: ApiError) => {
+          console.log('error: ', error);
+          if (error.status === 401) {
+            this.errorMessage = 'Nieprawidłowy email lub hasło';
+          } else {
+            this.errorMessage = error.message;
+          }
+        },
+      });
   }
 
   get email() {

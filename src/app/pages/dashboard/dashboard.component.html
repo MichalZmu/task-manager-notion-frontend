@@ -4,14 +4,20 @@
       <p class="eyebrow">Productivity cockpit</p>
       <h1>Dashboard</h1>
       <p class="hero-copy">
-        Jedno miejsce do szybkiego sprawdzenia, co dzieje sie w Notion i Habitica.
+        @if (isNotionEnabled) {
+          Jedno miejsce do szybkiego sprawdzenia, co dzieje sie w Notion i Habitica.
+        } @else {
+          Centrum kontroli Habitica: zadania, daily progress, cele i ostatnia aktywność.
+        }
       </p>
     </div>
 
-    <div class="hero-score">
-      <span class="hero-score-label">Notion completion</span>
-      <strong>{{ completionRatio() }}%</strong>
-    </div>
+    @if (isNotionEnabled) {
+      <div class="hero-score">
+        <span class="hero-score-label">Notion completion</span>
+        <strong>{{ completionRatio() }}%</strong>
+      </div>
+    }
   </header>
 
   @if (errors().length) {
@@ -33,58 +39,60 @@
   </section>
 
   <section class="dashboard-grid">
-    <article class="panel overview-panel">
-      <div class="panel-head">
-        <div>
-          <p class="panel-kicker">Notion board</p>
-          <h2>Status overview</h2>
+    @if (isNotionEnabled) {
+      <article class="panel overview-panel">
+        <div class="panel-head">
+          <div>
+            <p class="panel-kicker">Notion board</p>
+            <h2>Status overview</h2>
+          </div>
         </div>
-      </div>
 
-      <div class="status-stack">
-        <div class="status-row">
-          <span>To Do</span>
-          <strong>{{ notionCounts().todo }}</strong>
+        <div class="status-stack">
+          <div class="status-row">
+            <span>To Do</span>
+            <strong>{{ notionCounts().todo }}</strong>
+          </div>
+          <div class="status-row">
+            <span>In progress</span>
+            <strong>{{ notionCounts().inProgress }}</strong>
+          </div>
+          <div class="status-row">
+            <span>Done</span>
+            <strong>{{ notionCounts().done }}</strong>
+          </div>
+          <div class="status-row total">
+            <span>Total</span>
+            <strong>{{ notionCounts().total }}</strong>
+          </div>
         </div>
-        <div class="status-row">
-          <span>In progress</span>
-          <strong>{{ notionCounts().inProgress }}</strong>
-        </div>
-        <div class="status-row">
-          <span>Done</span>
-          <strong>{{ notionCounts().done }}</strong>
-        </div>
-        <div class="status-row total">
-          <span>Total</span>
-          <strong>{{ notionCounts().total }}</strong>
-        </div>
-      </div>
-    </article>
+      </article>
 
-    <article class="panel">
-      <div class="panel-head">
-        <div>
-          <p class="panel-kicker">Focus list</p>
-          <h2>Spotlight tasks</h2>
+      <article class="panel">
+        <div class="panel-head">
+          <div>
+            <p class="panel-kicker">Focus list</p>
+            <h2>Spotlight tasks</h2>
+          </div>
         </div>
-      </div>
 
-      @if (spotlightTasks().length) {
-        <div class="list">
-          @for (task of spotlightTasks(); track task.id) {
-            <div class="list-item">
-              <div>
-                <strong>{{ task.title }}</strong>
-                <p>{{ task.status }} • {{ task.priority }}</p>
+        @if (spotlightTasks().length) {
+          <div class="list">
+            @for (task of spotlightTasks(); track task.id) {
+              <div class="list-item">
+                <div>
+                  <strong>{{ task.title }}</strong>
+                  <p>{{ task.status }} • {{ task.priority }}</p>
+                </div>
+                <span>{{ task.updatedAt }}</span>
               </div>
-              <span>{{ task.updatedAt }}</span>
-            </div>
-          }
-        </div>
-      } @else {
-        <p class="empty-copy">Brak aktywnych taskow do pokazania.</p>
-      }
-    </article>
+            }
+          </div>
+        } @else {
+          <p class="empty-copy">Brak aktywnych taskow do pokazania.</p>
+        }
+      </article>
+    }
 
     <article class="panel">
       <div class="panel-head">
@@ -95,15 +103,20 @@
       </div>
 
       <div class="progress-copy">
-        <strong>{{ habiticaDailyState().data?.daily?.done ?? 0 }}/{{ habiticaDailyState().data?.daily?.total ?? 0 }}</strong>
+        <strong
+          >{{ habiticaDailyState().data?.daily?.done ?? 0 }}/{{
+            habiticaDailyState().data?.daily?.total ?? 0
+          }}</strong
+        >
         <span>daily tasks completed today</span>
       </div>
 
       <div class="progress-bar">
         <span
           [style.width.%]="
-            (habiticaDailyState().data?.daily?.done ?? 0) /
-            ((habiticaDailyState().data?.daily?.total ?? 1) || 1) * 100
+            ((habiticaDailyState().data?.daily?.done ?? 0) /
+              ((habiticaDailyState().data?.daily?.total ?? 1) || 1)) *
+            100
           "
         ></span>
       </div>

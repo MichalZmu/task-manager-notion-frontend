@@ -9,6 +9,7 @@ import { NotionTasksService } from '../../services/notion-tasks.service';
 import { HabticiaTasksService } from '../../services/habitica-tasks.service';
 import { HabiticaHistoryService } from '../../services/habitica-history.service';
 import { ProductivityGoals, UserService } from '../../services/user.service';
+import { isAppModuleEnabled } from '../../config/app-modules.config';
 
 interface ResourceState<T> {
   data: T;
@@ -46,27 +47,34 @@ export class DashboardComponent {
   private habiticaTasksService = inject(HabticiaTasksService);
   private habiticaHistoryService = inject(HabiticaHistoryService);
   private userService = inject(UserService);
+  readonly isNotionEnabled = isAppModuleEnabled('notion');
 
   notionState = toSignal(
-    this.notionTasksService.getTasks([], [], []).pipe(
-      map((data) => ({ data: data ?? [], loading: false, error: null })),
-      catchError(() =>
-        of({
+    this.isNotionEnabled
+      ? this.notionTasksService.getTasks([], [], []).pipe(
+          map((data) => ({ data: data ?? [], loading: false, error: null })),
+          catchError(() =>
+            of({
+              data: [] as NotionPage[],
+              loading: false,
+              error: 'Nie udalo sie pobrac zadan z Notion.',
+            }),
+          ),
+          startWith({
+            data: [] as NotionPage[],
+            loading: true,
+            error: null,
+          }),
+        )
+      : of({
           data: [] as NotionPage[],
           loading: false,
-          error: 'Nie udalo sie pobrac zadan z Notion.',
+          error: null,
         }),
-      ),
-      startWith({
-        data: [] as NotionPage[],
-        loading: true,
-        error: null,
-      }),
-    ),
     {
       initialValue: {
         data: [] as NotionPage[],
-        loading: true,
+        loading: this.isNotionEnabled,
         error: null,
       } satisfies ResourceState<NotionPage[]>,
     },
@@ -223,20 +231,25 @@ export class DashboardComponent {
     const habiticaDaily = this.habiticaDailyState().data;
     const habiticaTasks = this.habiticaTasksState().data;
     const history = this.historyState().data;
+    const notionMetrics: DashboardMetric[] = this.isNotionEnabled
+      ? [
+          {
+            label: 'Notion open',
+            value: String(notionCounts.todo + notionCounts.inProgress),
+            hint: `${notionCounts.done} zamknietych`,
+            tone: 'amber',
+          },
+          {
+            label: 'Notion done',
+            value: String(notionCounts.done),
+            hint: `${notionCounts.total} wszystkich`,
+            tone: 'green',
+          },
+        ]
+      : [];
 
     return [
-      {
-        label: 'Notion open',
-        value: String(notionCounts.todo + notionCounts.inProgress),
-        hint: `${notionCounts.done} zamknietych`,
-        tone: 'amber',
-      },
-      {
-        label: 'Notion done',
-        value: String(notionCounts.done),
-        hint: `${notionCounts.total} wszystkich`,
-        tone: 'green',
-      },
+      ...notionMetrics,
       {
         label: 'Habitica today',
         value: `${habiticaDaily?.daily.done ?? 0}/${habiticaDaily?.daily.total ?? 0}`,
@@ -258,7 +271,8 @@ export class DashboardComponent {
     return tasks
       .filter((task) => ['To Do', 'In progress'].includes(this.getNotionStatus(task)))
       .sort((left, right) => {
-        const priorityDiff = this.getPriorityWeight(this.getNotionPriority(right)) -
+        const priorityDiff =
+          this.getPriorityWeight(this.getNotionPriority(right)) -
           this.getPriorityWeight(this.getNotionPriority(left));
 
         if (priorityDiff !== 0) return priorityDiff;
@@ -281,8 +295,7 @@ export class DashboardComponent {
     return this.historyState()
       .data.slice()
       .sort(
-        (left, right) =>
-          new Date(right.createdAt).getTime() - new Date(left.createdAt).getTime(),
+        (left, right) => new Date(right.createdAt).getTime() - new Date(left.createdAt).getTime(),
       )
       .slice(0, 6)
       .map((item) => ({
@@ -311,7 +324,9 @@ export class DashboardComponent {
 
     const activeDates = new Set(
       this.historyState()
-        .data.filter((item) => item.direction === 'up' && validDates.has(this.toIsoDate(item.createdAt)))
+        .data.filter(
+          (item) => item.direction === 'up' && validDates.has(this.toIsoDate(item.createdAt)),
+        )
         .map((item) => this.toIsoDate(item.createdAt)),
     );
 

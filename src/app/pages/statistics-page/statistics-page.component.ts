@@ -2,13 +2,19 @@ import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map, of, startWith } from 'rxjs';
 import { catchError } from 'rxjs/operators';
-import { ApexAxisChartSeries, ApexNonAxisChartSeries, ApexOptions, ChartComponent } from 'ng-apexcharts';
+import {
+  ApexAxisChartSeries,
+  ApexNonAxisChartSeries,
+  ApexOptions,
+  ChartComponent,
+} from 'ng-apexcharts';
 import { NotionTasksService } from '../../services/notion-tasks.service';
 import { HabticiaTasksService } from '../../services/habitica-tasks.service';
 import { HabiticaHistoryService } from '../../services/habitica-history.service';
 import { NotionPage } from '../../models/notion-page.model';
 import { HabiticaTask } from '../../models/habitica.model';
 import { HabiticaHistoryItemDto } from '../../interfaces/habitica-history.interface';
+import { isAppModuleEnabled } from '../../config/app-modules.config';
 
 interface ResourceState<T> {
   data: T;
@@ -26,27 +32,34 @@ export class StatisticsPageComponent {
   private notionTasksService = inject(NotionTasksService);
   private habiticaTasksService = inject(HabticiaTasksService);
   private habiticaHistoryService = inject(HabiticaHistoryService);
+  readonly isNotionEnabled = isAppModuleEnabled('notion');
 
   notionState = toSignal(
-    this.notionTasksService.getTasks([], [], []).pipe(
-      map((data) => ({ data: data ?? [], loading: false, error: null })),
-      catchError(() =>
-        of({
+    this.isNotionEnabled
+      ? this.notionTasksService.getTasks([], [], []).pipe(
+          map((data) => ({ data: data ?? [], loading: false, error: null })),
+          catchError(() =>
+            of({
+              data: [] as NotionPage[],
+              loading: false,
+              error: 'Nie udalo sie pobrac danych z Notion.',
+            }),
+          ),
+          startWith({
+            data: [] as NotionPage[],
+            loading: true,
+            error: null,
+          }),
+        )
+      : of({
           data: [] as NotionPage[],
           loading: false,
-          error: 'Nie udalo sie pobrac danych z Notion.',
+          error: null,
         }),
-      ),
-      startWith({
-        data: [] as NotionPage[],
-        loading: true,
-        error: null,
-      }),
-    ),
     {
       initialValue: {
         data: [] as NotionPage[],
-        loading: true,
+        loading: this.isNotionEnabled,
         error: null,
       } satisfies ResourceState<NotionPage[]>,
     },

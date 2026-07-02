@@ -4,7 +4,12 @@
       <p class="eyebrow">Metrics</p>
       <h1>Statistics</h1>
       <p class="intro">
-        Szybki przeglad efektywnosci zadan, aktywnosci i rozkladu pracy miedzy Notion oraz Habitica.
+        @if (isNotionEnabled) {
+          Szybki przeglad efektywnosci zadan, aktywnosci i rozkladu pracy miedzy Notion oraz
+          Habitica.
+        } @else {
+          Szybki przeglad efektywnosci zadan i aktywnosci w Habitica.
+        }
       </p>
     </div>
   </header>
@@ -18,17 +23,19 @@
   }
 
   <section class="summary-grid">
-    <article class="summary-card">
-      <span class="label">Completed in Notion</span>
-      <strong>{{ summary().completedNotion }}</strong>
-      <p>zamknietych zadan na {{ summary().notionTotal }}</p>
-    </article>
+    @if (isNotionEnabled) {
+      <article class="summary-card">
+        <span class="label">Completed in Notion</span>
+        <strong>{{ summary().completedNotion }}</strong>
+        <p>zamknietych zadan na {{ summary().notionTotal }}</p>
+      </article>
 
-    <article class="summary-card">
-      <span class="label">Active in Notion</span>
-      <strong>{{ summary().activeNotion }}</strong>
-      <p>zadań nadal w ruchu</p>
-    </article>
+      <article class="summary-card">
+        <span class="label">Active in Notion</span>
+        <strong>{{ summary().activeNotion }}</strong>
+        <p>zadań nadal w ruchu</p>
+      </article>
+    }
 
     <article class="summary-card">
       <span class="label">Habitica daily done</span>
@@ -47,37 +54,39 @@
     <div class="loading-box">Ladowanie statystyk...</div>
   } @else {
     <section class="charts-grid">
-      <article class="chart-card">
-        <div class="card-head">
-          <h2>Notion status split</h2>
-          <p>Rozklad taskow wedlug statusu</p>
-        </div>
+      @if (isNotionEnabled) {
+        <article class="chart-card">
+          <div class="card-head">
+            <h2>Notion status split</h2>
+            <p>Rozklad taskow wedlug statusu</p>
+          </div>
 
-        <apx-chart
-          [series]="notionStatusChart().series!"
-          [chart]="notionStatusChart().chart!"
-          [labels]="notionStatusChart().labels!"
-          [legend]="notionStatusChart().legend!"
-          [colors]="notionStatusChart().colors!"
-          [dataLabels]="notionStatusChart().dataLabels!"
-          [stroke]="notionStatusChart().stroke!"
-        ></apx-chart>
-      </article>
+          <apx-chart
+            [series]="notionStatusChart().series!"
+            [chart]="notionStatusChart().chart!"
+            [labels]="notionStatusChart().labels!"
+            [legend]="notionStatusChart().legend!"
+            [colors]="notionStatusChart().colors!"
+            [dataLabels]="notionStatusChart().dataLabels!"
+            [stroke]="notionStatusChart().stroke!"
+          ></apx-chart>
+        </article>
 
-      <article class="chart-card">
-        <div class="card-head">
-          <h2>Priority distribution</h2>
-          <p>Ktore priorytety dominuja w backlogu</p>
-        </div>
+        <article class="chart-card">
+          <div class="card-head">
+            <h2>Priority distribution</h2>
+            <p>Ktore priorytety dominuja w backlogu</p>
+          </div>
 
-        <apx-chart
-          [series]="notionPriorityChart().series!"
-          [chart]="notionPriorityChart().chart!"
-          [xaxis]="notionPriorityChart().xaxis!"
-          [plotOptions]="notionPriorityChart().plotOptions!"
-          [colors]="notionPriorityChart().colors!"
-        ></apx-chart>
-      </article>
+          <apx-chart
+            [series]="notionPriorityChart().series!"
+            [chart]="notionPriorityChart().chart!"
+            [xaxis]="notionPriorityChart().xaxis!"
+            [plotOptions]="notionPriorityChart().plotOptions!"
+            [colors]="notionPriorityChart().colors!"
+          ></apx-chart>
+        </article>
+      }
 
       <article class="chart-card wide">
         <div class="card-head">
