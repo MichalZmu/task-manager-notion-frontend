@@ -1,8 +1,8 @@
 import { Component, OnInit, output } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
-import { CommonModule } from '@angular/common';
+import { NgClass } from '@angular/common';
 import { ApiError } from '../../interfaces/error.interface';
 
 @Component({
@@ -10,7 +10,7 @@ import { ApiError } from '../../interfaces/error.interface';
   templateUrl: './registration.component.html',
   styleUrls: ['./registration.component.scss'],
   standalone: true,
-  imports: [ReactiveFormsModule, CommonModule],
+  imports: [ReactiveFormsModule, NgClass, RouterLink],
 })
 export class RegistrationComponent implements OnInit {
   registerForm: FormGroup;

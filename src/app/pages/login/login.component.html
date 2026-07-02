@@ -7,9 +7,11 @@
       </div>
 
       <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
-        <div *ngIf="errorMessage()" class="error-message">
-          {{ errorMessage() }}
-        </div>
+        @if (errorMessage()) {
+          <div class="error-message">
+            {{ errorMessage() }}
+          </div>
+        }
 
         <div class="form-group">
           <label for="email">Email</label>
@@ -20,10 +22,16 @@
             placeholder="Wprowadź email"
             [ngClass]="{ invalid: email?.invalid && (email?.dirty || email?.touched) }"
           />
-          <div *ngIf="email?.invalid && (email?.dirty || email?.touched)" class="validation-message">
-            <span *ngIf="email?.errors?.['required']">Email jest wymagany</span>
-            <span *ngIf="email?.errors?.['email']">Wprowadź poprawny adres email</span>
-          </div>
+          @if (email?.invalid && (email?.dirty || email?.touched)) {
+            <div class="validation-message">
+              @if (email?.errors?.['required']) {
+                <span>Email jest wymagany</span>
+              }
+              @if (email?.errors?.['email']) {
+                <span>Wprowadź poprawny adres email</span>
+              }
+            </div>
+          }
         </div>
 
         <div class="form-group">
@@ -35,13 +43,16 @@
             placeholder="Wprowadź hasło"
             [ngClass]="{ invalid: password?.invalid && (password?.dirty || password?.touched) }"
           />
-          <div
-            *ngIf="password?.invalid && (password?.dirty || password?.touched)"
-            class="validation-message"
-          >
-            <span *ngIf="password?.errors?.['required']">Hasło jest wymagane</span>
-            <span *ngIf="password?.errors?.['minlength']">Hasło musi mieć co najmniej 6 znaków</span>
-          </div>
+          @if (password?.invalid && (password?.dirty || password?.touched)) {
+            <div class="validation-message">
+              @if (password?.errors?.['required']) {
+                <span>Hasło jest wymagane</span>
+              }
+              @if (password?.errors?.['minlength']) {
+                <span>Hasło musi mieć co najmniej 6 znaków</span>
+              }
+            </div>
+          }
         </div>
 
         <div class="form-group checkbox-group">
@@ -54,12 +65,17 @@
         </div>
 
         <button type="submit" class="login-button" [disabled]="loginForm.invalid || isSubmitting()">
-          <span *ngIf="isSubmitting()">Logowanie...</span>
-          <span *ngIf="!isSubmitting()" (click)="mode.set('register')">Zaloguj się</span>
+          @if (isSubmitting()) {
+            <span>Logowanie...</span>
+          } @else {
+            <span (click)="mode.set('register')">Zaloguj się</span>
+          }
         </button>
       </form>
 
-      <div class="register-link">Nie masz konta? <a (click)="mode.set('register')">Zarejestruj się</a></div>
+      <div class="register-link">
+        Nie masz konta? <a (click)="mode.set('register')">Zarejestruj się</a>
+      </div>
     </div>
   } @else {
     <app-registration (modeChangeToLogin)="mode.set('login')"></app-registration>

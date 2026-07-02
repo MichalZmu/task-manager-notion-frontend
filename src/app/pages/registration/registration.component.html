@@ -5,10 +5,11 @@
   </div>
 
   <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
-
-    <div *ngIf="errorMessage" class="error-message">
-      {{ errorMessage }}
-    </div>
+    @if (errorMessage) {
+      <div class="error-message">
+        {{ errorMessage }}
+      </div>
+    }
 
     <div class="form-group">
       <label for="email">Email</label>
@@ -19,10 +20,16 @@
         placeholder="Wprowadź email"
         [ngClass]="{ invalid: email?.invalid && (email?.dirty || email?.touched) }"
       />
-      <div *ngIf="email?.invalid && (email?.dirty || email?.touched)" class="validation-message">
-        <span *ngIf="email?.errors?.['required']">Email jest wymagany</span>
-        <span *ngIf="email?.errors?.['email']">Wprowadź poprawny adres email</span>
-      </div>
+      @if (email?.invalid && (email?.dirty || email?.touched)) {
+        <div class="validation-message">
+          @if (email?.errors?.['required']) {
+            <span>Email jest wymagany</span>
+          }
+          @if (email?.errors?.['email']) {
+            <span>Wprowadź poprawny adres email</span>
+          }
+        </div>
+      }
     </div>
 
     <div class="form-group">
@@ -34,10 +41,16 @@
         placeholder="Wprowadź hasło"
         [ngClass]="{ invalid: password?.invalid && (password?.dirty || password?.touched) }"
       />
-      <div *ngIf="password?.invalid && (password?.dirty || password?.touched)" class="validation-message">
-        <span *ngIf="password?.errors?.['required']">Hasło jest wymagane</span>
-        <span *ngIf="password?.errors?.['minlength']">Hasło musi mieć co najmniej 6 znaków</span>
-      </div>
+      @if (password?.invalid && (password?.dirty || password?.touched)) {
+        <div class="validation-message">
+          @if (password?.errors?.['required']) {
+            <span>Hasło jest wymagane</span>
+          }
+          @if (password?.errors?.['minlength']) {
+            <span>Hasło musi mieć co najmniej 6 znaków</span>
+          }
+        </div>
+      }
     </div>
 
     <div class="form-group">
@@ -47,13 +60,20 @@
         id="confirmPassword"
         formControlName="confirmPassword"
         placeholder="Powtórz hasło"
-        [ngClass]="{ invalid: confirmPassword?.invalid && (confirmPassword?.dirty || confirmPassword?.touched) }"
+        [ngClass]="{
+          invalid: confirmPassword?.invalid && (confirmPassword?.dirty || confirmPassword?.touched),
+        }"
       />
-      <div *ngIf="confirmPassword?.invalid && (confirmPassword?.dirty || confirmPassword?.touched)"
-           class="validation-message">
-        <span *ngIf="confirmPassword?.errors?.['required']">Potwierdzenie hasła jest wymagane</span>
-        <span *ngIf="confirmPassword?.errors?.['matching']">Hasła muszą być identyczne</span>
-      </div>
+      @if (confirmPassword?.invalid && (confirmPassword?.dirty || confirmPassword?.touched)) {
+        <div class="validation-message">
+          @if (confirmPassword?.errors?.['required']) {
+            <span>Potwierdzenie hasła jest wymagane</span>
+          }
+          @if (confirmPassword?.errors?.['matching']) {
+            <span>Hasła muszą być identyczne</span>
+          }
+        </div>
+      }
     </div>
 
     <div class="form-group checkbox-group">
@@ -62,14 +82,18 @@
         Akceptuję <a routerLink="/terms" target="_blank">regulamin</a> i politykę prywatności
       </label>
     </div>
-    <div *ngIf="acceptTerms?.invalid && (acceptTerms?.dirty || acceptTerms?.touched)"
-         class="validation-message checkbox-error">
-      <span>Musisz zaakceptować regulamin</span>
-    </div>
+    @if (acceptTerms?.invalid && (acceptTerms?.dirty || acceptTerms?.touched)) {
+      <div class="validation-message checkbox-error">
+        <span>Musisz zaakceptować regulamin</span>
+      </div>
+    }
 
     <button type="submit" class="login-button" [disabled]="registerForm.invalid || isSubmitting">
-      <span *ngIf="isSubmitting">Tworzenie konta...</span>
-      <span *ngIf="!isSubmitting">Zarejestruj się</span>
+      @if (isSubmitting) {
+        <span>Tworzenie konta...</span>
+      } @else {
+        <span>Zarejestruj się</span>
+      }
     </button>
   </form>
 

@@ -2,7 +2,7 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
-import { CommonModule } from '@angular/common';
+import { NgClass } from '@angular/common';
 import { ApiError } from '../../interfaces/error.interface';
 import { RegistrationComponent } from '../registration/registration.component';
 
@@ -11,7 +11,7 @@ import { RegistrationComponent } from '../registration/registration.component';
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.scss'],
   standalone: true,
-  imports: [ReactiveFormsModule, CommonModule, RouterLink, RegistrationComponent],
+  imports: [ReactiveFormsModule, NgClass, RouterLink, RegistrationComponent],
 })
 export class LoginComponent implements OnInit {
   loginForm = new FormGroup({
