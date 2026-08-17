@@ -1,7 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map, of, startWith } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { catchError, finalize } from 'rxjs/operators';
 import { TableColumn } from '../../interfaces/table-clumn.interface';
 import { HabticiaTasksService } from '../../services/habitica-tasks.service';
 import { TableComponent } from '../../components/table/table.component';
@@ -25,6 +25,9 @@ export class HabiticaTasksComponent {
   query = signal('');
   onlyDue = signal(false);
   onlyCompleted = signal<'all' | 'open' | 'done'>('all');
+  updatedTasks = signal<Record<string, HabiticaTask>>({});
+  completingTaskIds = signal<Set<string>>(new Set());
+  taskActionError = signal<string | null>(null);
 
   tasksState = toSignal(
     this.habticiaTasksService.getTasks([], []).pipe(
@@ -53,8 +56,9 @@ export class HabiticaTasksComponent {
 
   filteredTasks = computed(() => {
     const phrase = this.query().trim().toLowerCase();
+    const updatedTasks = this.updatedTasks();
 
-    return this.tasksState().data.filter((task) => {
+    return this.tasksState().data.map((task) => updatedTasks[task.id] ?? task).filter((task) => {
       const matchesQuery =
         !phrase ||
         task.text.toLowerCase().includes(phrase) ||
@@ -81,15 +85,23 @@ export class HabiticaTasksComponent {
       type: 'text',
     },
     {
-      field: 'value',
-      header: 'Value',
-      type: 'text',
+      field: 'createdAt',
+      header: 'Created at',
+      type: 'date',
     },
     {
       field: 'status',
       header: 'Status',
       type: 'text',
       resolve: (task) => (task.completed ? 'Done' : task.isDue ? 'Due' : 'Open'),
+    },
+    {
+      field: 'completed',
+      header: 'Action',
+      type: 'markAsCompleted',
+      actionLabel: 'Complete',
+      action: (task) => this.markAsCompleted(task),
+      disabled: (task) => !!task.completed || this.completingTaskIds().has(task.id),
     },
   ];
 
@@ -107,5 +119,43 @@ export class HabiticaTasksComponent {
 
   openDialog(task: HabiticaTask) {
     console.log('Habitica task selected:', task);
+  }
+
+  markAsCompleted(task: HabiticaTask) {
+    if (task.completed || this.completingTaskIds().has(task.id)) return;
+
+    const optimisticTask = { ...task, completed: true };
+
+    this.taskActionError.set(null);
+    this.updateTask(optimisticTask);
+    this.completingTaskIds.update((ids) => new Set(ids).add(task.id));
+
+    this.habticiaTasksService
+      .completeTask(task.id)
+      .pipe(
+        finalize(() => {
+          this.completingTaskIds.update((ids) => {
+            const nextIds = new Set(ids);
+            nextIds.delete(task.id);
+            return nextIds;
+          });
+        }),
+      )
+      .subscribe({
+        next: ({ task: completedTask }) => {
+          this.updateTask({ ...task, ...completedTask, id: task.id, completed: true });
+        },
+        error: () => {
+          this.updateTask(task);
+          this.taskActionError.set('Failed to complete task');
+        },
+      });
+  }
+
+  private updateTask(task: HabiticaTask) {
+    this.updatedTasks.update((tasks) => ({
+      ...tasks,
+      [task.id]: task,
+    }));
   }
 }

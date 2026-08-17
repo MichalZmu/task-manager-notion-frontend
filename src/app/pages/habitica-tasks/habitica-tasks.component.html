@@ -29,7 +29,7 @@
     [data]="filteredTasks()"
     [columns]="tableColumns"
     [isLoading]="tasksState().loading"
-    [errorMessage]="tasksState().error"
+    [errorMessage]="taskActionError() ?? tasksState().error"
     [theme]="'habitica'"
     (rowClick)="openDialog($event)"
   ></app-table>

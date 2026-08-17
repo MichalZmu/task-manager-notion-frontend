@@ -17,6 +17,11 @@
 
   --badge-bg: #eee;
   --badge-text: #333;
+  --action-bg: #ffffff;
+  --action-bg-hover: #f9f9f9;
+  --action-border: var(--border-color);
+  --action-text: var(--text-body);
+  --action-focus: rgba(79, 42, 147, 0.18);
 
   padding: 1rem;
   font-family: var(--font-family), serif;
@@ -37,6 +42,11 @@
   --shadow: 0 4px 12px rgba(79, 42, 147, 0.15);
   --row-padding: 1.2rem 1rem;
   --header-transform: uppercase;
+  --action-bg: #ffffff;
+  --action-bg-hover: #f5f3ff;
+  --action-border: #c4b5fd;
+  --action-text: #5b21b6;
+  --action-focus: rgba(109, 40, 217, 0.22);
 
   .table-title {
     color: #4f2a93;
@@ -68,6 +78,11 @@
   --shadow: none;
   --row-padding: 0.6rem 0.5rem;
   --header-transform: none;
+  --action-bg: #ffffff;
+  --action-bg-hover: #fafaf9;
+  --action-border: #d6d3d1;
+  --action-text: #44403c;
+  --action-focus: rgba(28, 25, 23, 0.12);
 
   .table-title {
     color: #37352f;
@@ -142,4 +157,57 @@
   font-size: 0.75rem;
   font-weight: bold;
   text-transform: uppercase;
+}
+
+.error-state {
+  margin-bottom: 1rem;
+  border: 1px solid #fecaca;
+  border-radius: 0.75rem;
+  background: #fef2f2;
+  color: #991b1b;
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 0.8rem 1rem;
+}
+
+.mark-completed-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2rem;
+  border: 1px solid var(--action-border);
+  border-radius: 999px;
+  background: var(--action-bg);
+  color: var(--action-text);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1;
+  padding: 0.45rem 0.8rem;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    color 0.2s ease;
+
+  i {
+    font-size: 0.72rem;
+  }
+
+  &:hover:not(:disabled) {
+    background: var(--action-bg-hover);
+    border-color: var(--action-text);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--action-focus);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
 }
