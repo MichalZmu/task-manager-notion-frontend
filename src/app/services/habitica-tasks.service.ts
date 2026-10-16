@@ -4,11 +4,7 @@ import { Observable, of, tap } from 'rxjs';
 import { AuthService } from './auth.service';
 import { environment } from '../../environments/environment';
 import { SortField } from '../models/notion-page.model';
-import {
-  CompleteHabiticaTaskResponse,
-  HabiticaDaily,
-  HabiticaTask,
-} from '../models/habitica.model';
+import { HabiticaDaily, HabiticaTask } from '../models/habitica.model';
 
 export interface Task {
   id: string;
@@ -160,23 +156,6 @@ export class HabticiaTasksService {
       );
   }
 
-  completeTask(taskId: string): Observable<CompleteHabiticaTaskResponse> {
-    const httpOptions = {
-      headers: new HttpHeaders({
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${this.authService.getToken()}`,
-      }),
-    };
-
-    return this.httpClient
-      .post<CompleteHabiticaTaskResponse>(
-        `${this.apiUrl}/api/habitica/tasks/${encodeURIComponent(taskId)}/complete`,
-        {},
-        httpOptions,
-      )
-      .pipe(tap(({ task }) => this.updateCachedTask(task)));
-  }
-
   private generateQueryKey(
     statuses: string[],
     priorities: string[],
@@ -189,11 +168,5 @@ export class HabticiaTasksService {
       types: [...types].sort(),
       sortFields: sortFields.map((f) => `${f.property}-${f.direction}`).sort(),
     });
-  }
-
-  private updateCachedTask(updatedTask: HabiticaTask) {
-    this.tasks = this.tasks.map((task) => (task.id === updatedTask.id ? updatedTask : task));
-    this.cacheTasks.clear();
-    this.cacheDailys.clear();
   }
 }
