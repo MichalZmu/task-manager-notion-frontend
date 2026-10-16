@@ -44,4 +44,9 @@ export interface HabiticaTask {
   date?: string | null;
 }
 
+export interface CompleteHabiticaTaskResponse {
+  task: HabiticaTask;
+  alreadyCompleted: boolean;
+}
+
 export type HabiticaTasksResponse = HabiticaTask[];

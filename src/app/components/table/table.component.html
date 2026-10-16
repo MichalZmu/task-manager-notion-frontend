@@ -4,6 +4,10 @@
     <div class="loading-state">Ładowanie danych...</div>
   }
 
+  @if (!isLoading() && errorMessage()) {
+    <div class="error-state">{{ errorMessage() }}</div>
+  }
+
   @if (!isLoading() && data().length > 0) {
 
     @if (title()) {
@@ -29,7 +33,21 @@
             <td>
               @switch (col.type) {
                 @case ('date') {
+                  <span class="date-cell">{{ getCellValue(item, col.field, col.resolve) | date: 'd/M/yyyy' }}</span>
+                }
+                @case ('timeAgo') {
                   <span class="date-cell">{{ getCellValue(item, col.field, col.resolve) | timeUntilLastEdit }}</span>
+                }
+                @case ('markAsCompleted') {
+                  <button
+                    class="mark-completed-button"
+                    type="button"
+                    [disabled]="col.disabled?.(item)"
+                    (click)="onColumnActionClick($event, item, col)"
+                  >
+                    <i class="pi pi-check"></i>
+                    <span>{{ col.actionLabel ?? 'Completed' }}</span>
+                  </button>
                 }
                 @default {
                   <span class="text-cell">{{ getCellValue(item, col.field, col.resolve) }}</span>

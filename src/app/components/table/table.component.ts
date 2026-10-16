@@ -30,6 +30,11 @@ export class TableComponent<T> {
     this.rowClick.emit(item);
   }
 
+  onColumnActionClick(event: MouseEvent, item: T, column: TableColumn<T>) {
+    event.stopPropagation();
+    column.action?.(item);
+  }
+
   getCellValue(item: any, field: string, resolve?: (item: T) => any): any {
     if (resolve) return resolve(item);
     if (!field) return null;
