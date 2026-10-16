@@ -1,36 +1,115 @@
-<section class="habitica-page">
+<section class="habitica-page card" aria-labelledby="tasks-heading">
   <header class="page-head">
     <div>
       <p class="eyebrow">Habitica</p>
-      <h1>Tasks</h1>
-      <p>Filtruj taski po tresci, terminie i statusie wykonania.</p>
+      <h1 id="tasks-heading">Tasks</h1>
     </div>
+    <button
+      type="button"
+      class="refresh-button"
+      [attr.aria-label]="tasksState().loading ? 'Odświeżanie zadań' : 'Odśwież zadania'"
+      [attr.aria-busy]="tasksState().loading"
+      [title]="tasksState().loading ? 'Odświeżanie zadań' : 'Odśwież zadania'"
+      [disabled]="
+        tasksState().loading || completingIds().size > 0 || difficultyPendingIds().size > 0
+      "
+      (click)="retryLoad()"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M20 7v5h-5M4 17v-5h5" />
+        <path d="M6.1 6.1a8 8 0 0 1 13.2 3.4L20 12M4 12l.7 2.5a8 8 0 0 0 13.2 3.4" />
+      </svg>
+    </button>
   </header>
 
-  <section class="filter-shell">
-    <label class="search-field">
-      <span>Search</span>
-      <input type="text" [value]="query()" (input)="updateQuery($event)" placeholder="Szukaj po tasku lub notatce" />
-    </label>
-
-    <div class="quick-filters">
-      <span>Status</span>
-      <div class="chip-row">
-        <button type="button" [class.active]="onlyCompleted() === 'all'" (click)="setCompletionFilter('all')">All</button>
-        <button type="button" [class.active]="onlyCompleted() === 'open'" (click)="setCompletionFilter('open')">Open</button>
-        <button type="button" [class.active]="onlyCompleted() === 'done'" (click)="setCompletionFilter('done')">Done</button>
-        <button type="button" [class.active]="onlyDue()" (click)="toggleDueFilter()">Due only</button>
+  <details class="filters">
+    <summary>
+      <svg class="filter-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 7h16M7 12h10M10 17h4" />
+      </svg>
+      <span>Filtry zadań</span>
+      <svg class="filter-chevron" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="m7 10 5 5 5-5" />
+      </svg>
+    </summary>
+    <section class="filter-shell" aria-label="Filtry zadań">
+      <label class="search-field">
+        <span>Szukaj</span>
+        <input
+          type="search"
+          [value]="query()"
+          (input)="updateQuery($event)"
+          placeholder="Szukaj po zadaniu lub notatce"
+        />
+      </label>
+      <div class="quick-filters">
+        <span>Status</span>
+        <div class="chip-row">
+          <button
+            type="button"
+            [class.active]="onlyCompleted() === 'all'"
+            [attr.aria-pressed]="onlyCompleted() === 'all'"
+            (click)="setCompletionFilter('all')"
+          >
+            Wszystkie
+          </button>
+          <button
+            type="button"
+            [class.active]="onlyCompleted() === 'open'"
+            [attr.aria-pressed]="onlyCompleted() === 'open'"
+            (click)="setCompletionFilter('open')"
+          >
+            Otwarte
+          </button>
+          <button
+            type="button"
+            [class.active]="onlyCompleted() === 'done'"
+            [attr.aria-pressed]="onlyCompleted() === 'done'"
+            (click)="setCompletionFilter('done')"
+          >
+            Ukończone
+          </button>
+          <button
+            type="button"
+            [class.active]="onlyDue()"
+            [attr.aria-pressed]="onlyDue()"
+            (click)="toggleDueFilter()"
+          >
+            Tylko na dziś
+          </button>
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
+  </details>
 
-  <app-table
-    [title]="'Habitica tasks'"
-    [data]="filteredTasks()"
-    [columns]="tableColumns"
-    [isLoading]="tasksState().loading"
-    [errorMessage]="tasksState().error"
-    [theme]="'habitica'"
-    (rowClick)="openDialog($event)"
-  ></app-table>
+  <app-task-list
+    [items]="listItems()"
+    [loading]="tasksState().loading"
+    [error]="tasksState().error"
+    [pendingIds]="completingIds()"
+    [completionErrors]="completionErrors()"
+    [difficultyPendingIds]="difficultyPendingIds()"
+    [difficultyErrors]="difficultyErrors()"
+    (difficultyChange)="changeDifficulty($event)"
+    (complete)="completeTask($event)"
+    (reopen)="reopenTask($event)"
+    (retry)="retryLoad()"
+  />
+  <div class="completion-notice">
+    <p role="status">{{ completionNotice() }}</p>
+    @if (lastCompletedTask(); as task) {
+      <button
+        type="button"
+        class="undo-button"
+        [disabled]="completingIds().has(task.id) || difficultyPendingIds().has(task.id)"
+        [attr.aria-label]="'Cofnij ukończenie: ' + task.text"
+        (click)="reopenTask(task.id)"
+      >
+        {{ completingIds().has(task.id) ? 'Cofanie…' : 'Cofnij' }}
+      </button>
+      @if (completionErrors()[task.id]) {
+        <p class="undo-error" role="alert">{{ completionErrors()[task.id] }}</p>
+      }
+    }
+  </div>
 </section>

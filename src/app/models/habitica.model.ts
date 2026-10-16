@@ -33,11 +33,14 @@ export interface HabiticaTask {
   notes: string;
   tags: string[];
   value: number;
+  priority?: number;
+  tagNames?: string[];
 
   completed?: boolean;
 
   isDue?: boolean;
 
+  createdAt?: string | null;
   date?: string | null;
 }
 

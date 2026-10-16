@@ -1,0 +1,120 @@
+<div class="task-list" [attr.aria-busy]="loading()">
+  @if (loading()) {
+    <p class="list-state" role="status">Ładowanie zadań…</p>
+  } @else if (error()) {
+    <div class="list-state list-error" role="alert">
+      <p>{{ error() }}</p>
+      <button type="button" class="retry-button" (click)="retry.emit()">Spróbuj ponownie</button>
+    </div>
+  } @else if (!items().length) {
+    <p class="list-state" role="status">Brak zadań do wyświetlenia.</p>
+  } @else {
+    <ul class="task-rows" aria-label="Lista zadań">
+      @for (item of items(); track item.id) {
+        <li
+          class="task-row"
+          [class.completed]="item.completed"
+          [attr.aria-busy]="pendingIds().has(item.id) || difficultyPendingIds().has(item.id)"
+        >
+          <button
+            type="button"
+            class="complete-button"
+            [disabled]="pendingIds().has(item.id) || difficultyPendingIds().has(item.id)"
+            [attr.aria-label]="
+              pendingIds().has(item.id)
+                ? 'Zapisywanie: ' + item.name
+                : item.completed
+                  ? 'Cofnij ukończenie: ' + item.name
+                  : 'Oznacz jako ukończone: ' + item.name
+            "
+            [attr.aria-pressed]="item.completed"
+            (click)="requestCompletion(item)"
+          >
+            @if (pendingIds().has(item.id)) {
+              <span class="spinner" aria-hidden="true"></span>
+            } @else if (item.completed) {
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 10 3 3 7-7" /></svg>
+            } @else {
+              <span class="completion-circle" aria-hidden="true"></span>
+            }
+          </button>
+
+          <div class="task-copy">
+            <div class="task-dates">
+              @if (item.createdAt) {
+                <time class="task-date" [attr.datetime]="item.createdAt">
+                  Utworzono: {{ formatDate(item.createdAt) }}
+                </time>
+              } @else {
+                <span class="task-date">Brak daty utworzenia</span>
+              }
+              @if (item.date) {
+                <time
+                  class="task-date task-due-date"
+                  [class.overdue]="isOverdue(item.date)"
+                  [attr.datetime]="item.date"
+                >
+                  {{ isOverdue(item.date) ? 'Po terminie:' : 'Termin:' }}
+                  {{ formatDate(item.date) }}
+                </time>
+              }
+            </div>
+            <span class="task-name">{{ item.name }}</span>
+            @if (completionErrors()[item.id]) {
+              <p class="completion-error" role="alert">{{ completionErrors()[item.id] }}</p>
+            }
+            @if (difficultyErrors()[item.id]) {
+              <p class="completion-error" role="alert">{{ difficultyErrors()[item.id] }}</p>
+            }
+          </div>
+
+          <div class="task-meta">
+            @if (item.tags.length) {
+              <div class="task-tags" aria-label="Tagi">
+                @for (tag of item.tags; track $index) {
+                  <p-tag [value]="tag" [style]="tagStyle(tag)" />
+                }
+              </div>
+            }
+            <span
+              class="task-difficulty"
+              role="group"
+              [attr.aria-label]="
+                item.difficulty === null
+                  ? 'Zmień trudność zadania: ' + item.name + '. Brak poziomu trudności'
+                  : 'Zmień trudność zadania: ' +
+                    item.name +
+                    '. Poziom trudności: ' +
+                    item.difficulty +
+                    ' z 4'
+              "
+              [title]="
+                item.difficulty === null
+                  ? 'Zmień trudność zadania: ' + item.name + '. Brak poziomu trudności'
+                  : 'Trudność: ' + item.difficulty + '/4'
+              "
+            >
+              <p-rating
+                #difficultyRating
+                #difficultyModel="ngModel"
+                [ngModel]="item.difficulty ?? 0"
+                [disabled]="pendingIds().has(item.id) || difficultyPendingIds().has(item.id)"
+                (onRate)="
+                  requestDifficultyChange(item, $event.value, difficultyModel, difficultyRating)
+                "
+                (keydown)="onDifficultyKeydown($event, item, difficultyRating, difficultyModel)"
+                (onFocus)="difficultyRating.focusedOptionIndex.set(item.difficulty ?? -1)"
+                [stars]="4"
+                [iconOnStyle]="starStyle"
+                [iconOffStyle]="starStyle"
+              />
+              @if (difficultyPendingIds().has(item.id)) {
+                <span class="spinner" role="status" aria-label="Zapisywanie trudności"></span>
+              }
+            </span>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+</div>
