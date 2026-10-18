@@ -15,6 +15,10 @@ export interface TaskListItem {
   scheduleLabel?: string;
   completionDisabledReason?: string;
   difficultyReadonly?: boolean;
+  typeLabel?: string;
+  pinned?: boolean;
+  pinDisabled?: boolean;
+  focusDisabled?: boolean;
 }
 
 @Component({
@@ -37,6 +41,9 @@ export class TaskListComponent {
   complete = output<string>();
   reopen = output<string>();
   retry = output<void>();
+  showHabiticaActions = input(false);
+  pin = output<string>();
+  focusTask = output<string>();
 
   readonly starStyle = { color: 'var(--color-highlight)', width: '0.9rem', height: '0.9rem' };
 

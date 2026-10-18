@@ -70,6 +70,9 @@
               </div>
             }
             <span class="task-name">{{ item.name }}</span>
+            @if (item.typeLabel) {
+              <span class="task-schedule">{{ item.typeLabel }}</span>
+            }
             @if (item.scheduleLabel) {
               <span class="task-schedule">{{ item.scheduleLabel }}</span>
             }
@@ -87,6 +90,37 @@
           </div>
 
           <div class="task-meta">
+            @if (showHabiticaActions()) {
+              @if (item.typeLabel === 'To Do') {
+                <button
+                  type="button"
+                  class="row-action"
+                  [attr.aria-pressed]="!!item.pinned"
+                  [disabled]="item.pinDisabled"
+                  [attr.aria-label]="
+                    (item.pinned ? 'Odepnij: ' : 'Przypnij priorytet: ') + item.name
+                  "
+                  [title]="item.pinDisabled ? 'Możesz przypiąć maksymalnie trzy priorytety' : ''"
+                  (click)="pin.emit(item.id)"
+                >
+                  {{ item.pinned ? 'Odepnij' : 'Przypnij' }}
+                </button>
+              }
+              <button
+                type="button"
+                class="row-action"
+                [disabled]="
+                  item.focusDisabled ||
+                  item.completed ||
+                  !!item.completionDisabledReason ||
+                  pendingIds().has(item.id)
+                "
+                [attr.aria-label]="'Skup się: ' + item.name"
+                (click)="focusTask.emit(item.id)"
+              >
+                Skup się
+              </button>
+            }
             @if (item.tags.length) {
               <div class="task-tags" aria-label="Tagi">
                 @for (tag of item.tags; track $index) {

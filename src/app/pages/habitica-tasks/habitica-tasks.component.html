@@ -2,17 +2,15 @@
   <header class="page-head">
     <div>
       <p class="eyebrow">Habitica</p>
-      <h1 id="tasks-heading">Tasks</h1>
+      <h1 id="tasks-heading">Zadania</h1>
     </div>
     <button
       type="button"
       class="refresh-button"
-      [attr.aria-label]="tasksState().loading ? 'Odświeżanie zadań' : 'Odśwież zadania'"
-      [attr.aria-busy]="tasksState().loading"
-      [title]="tasksState().loading ? 'Odświeżanie zadań' : 'Odśwież zadania'"
-      [disabled]="
-        tasksState().loading || completingIds().size > 0 || difficultyPendingIds().size > 0
-      "
+      [attr.aria-label]="viewLoading() ? 'Odświeżanie zadań' : 'Odśwież zadania'"
+      [attr.aria-busy]="viewLoading()"
+      [title]="viewLoading() ? 'Odświeżanie zadań' : 'Odśwież zadania'"
+      [disabled]="viewLoading() || completingIds().size > 0 || difficultyPendingIds().size > 0"
       (click)="retryLoad()"
     >
       <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -33,9 +31,9 @@
       role="tab"
       id="todos-tab"
       aria-controls="habitica-task-panel"
-      [attr.aria-selected]="activeType() === 'todos'"
-      [attr.tabindex]="activeType() === 'todos' ? 0 : -1"
-      [class.active]="activeType() === 'todos'"
+      [attr.aria-selected]="!todayMode() && activeType() === 'todos'"
+      [attr.tabindex]="!todayMode() && activeType() === 'todos' ? 0 : -1"
+      [class.active]="!todayMode() && activeType() === 'todos'"
       (click)="selectType('todos')"
     >
       To Do
@@ -45,124 +43,233 @@
       role="tab"
       id="dailys-tab"
       aria-controls="habitica-task-panel"
-      [attr.aria-selected]="activeType() === 'dailys'"
-      [attr.tabindex]="activeType() === 'dailys' ? 0 : -1"
-      [class.active]="activeType() === 'dailys'"
+      [attr.aria-selected]="!todayMode() && activeType() === 'dailys'"
+      [attr.tabindex]="!todayMode() && activeType() === 'dailys' ? 0 : -1"
+      [class.active]="!todayMode() && activeType() === 'dailys'"
       (click)="selectType('dailys')"
     >
       Daily
     </button>
+    <button
+      type="button"
+      role="tab"
+      id="today-tab"
+      aria-controls="habitica-task-panel"
+      [attr.aria-selected]="todayMode()"
+      [attr.tabindex]="todayMode() ? 0 : -1"
+      [class.active]="todayMode()"
+      (click)="selectToday()"
+    >
+      Dzisiaj
+    </button>
   </div>
+
+  @if (productivity.preferencesLoading()) {
+    <p role="status">Odczytywanie ustawień konta…</p>
+  }
+  @if (productivity.preferencesSaving()) {
+    <p role="status">Zapisywanie ustawień…</p>
+  }
+  @if (productivity.preferencesError()) {
+    <div class="undo-error" role="alert">
+      <p>{{ productivity.preferencesError() }}</p>
+      <button
+        type="button"
+        class="undo-button"
+        [disabled]="productivity.preferencesSaving() > 0"
+        (click)="productivity.retryPreferences()"
+      >
+        Ponów synchronizację
+      </button>
+    </div>
+  }
 
   <section
     id="habitica-task-panel"
     role="tabpanel"
     tabindex="0"
-    [attr.aria-labelledby]="activeType() === 'dailys' ? 'dailys-tab' : 'todos-tab'"
+    [attr.aria-labelledby]="
+      todayMode() ? 'today-tab' : activeType() === 'dailys' ? 'dailys-tab' : 'todos-tab'
+    "
   >
-    @if (activeType() === 'dailys') {
+    @if (todayMode()) {
       <p class="daily-info">
-        Stan bieżącego dnia Habitiki. Rozpocznij nowy dzień w Habitica, a następnie odśwież listę.
+        Terminy To Do: Europe/Warsaw. Daily dotyczą bieżącego dnia Habitiki; rozpocznij nowy dzień w
+        Habitica i odśwież listę.
       </p>
-      <div class="daily-scope quick-filters">
-        <span>Zakres Daily</span>
-        <div class="chip-row" role="group" aria-label="Zakres Daily">
-          <button
-            type="button"
-            [class.active]="onlyDue()"
-            [attr.aria-pressed]="onlyDue()"
-            (click)="onlyDue.set(true)"
-          >
-            Na dziś
-          </button>
-          <button
-            type="button"
-            [class.active]="!onlyDue()"
-            [attr.aria-pressed]="!onlyDue()"
-            (click)="onlyDue.set(false)"
-          >
-            Wszystkie
-          </button>
-        </div>
-      </div>
-    }
-
-    <details class="filters">
-      <summary>
-        <svg class="filter-icon" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M4 7h16M7 12h10M10 17h4" />
-        </svg>
-        <span>Filtry zadań</span>
-        <svg class="filter-chevron" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="m7 10 5 5 5-5" />
-        </svg>
-      </summary>
-      <section class="filter-shell" aria-label="Filtry zadań">
-        <label class="search-field">
-          <span>Szukaj</span>
-          <input
-            type="search"
-            [value]="query()"
-            (input)="updateQuery($event)"
-            placeholder="Szukaj po zadaniu lub notatce"
-          />
-        </label>
-        <div class="quick-filters">
-          <span>Status</span>
-          <div class="chip-row">
+      @for (section of todaySections(); track section.key) {
+        @if (section.key !== 'unknown' || section.items.length) {
+          <section class="today-section" [attr.aria-label]="section.title">
+            <h2>{{ section.title }}</h2>
+            <app-task-list
+              [items]="section.items"
+              [emptyMessage]="section.empty"
+              [loading]="section.state.loading"
+              [error]="section.state.error"
+              [pendingIds]="completingIds()"
+              [completionErrors]="completionErrors()"
+              [difficultyPendingIds]="difficultyPendingIds()"
+              [difficultyErrors]="difficultyErrors()"
+              [showHabiticaActions]="true"
+              (pin)="pinTask($event)"
+              (focusTask)="focusTask($event)"
+              (difficultyChange)="changeDifficulty($event)"
+              (complete)="completeTask($event)"
+              (reopen)="reopenTask($event)"
+              (retry)="retryLoad()"
+            />
+          </section>
+        }
+      }
+    } @else {
+      @if (activeType() === 'dailys') {
+        <p class="daily-info">
+          Stan bieżącego dnia Habitiki. Rozpocznij nowy dzień w Habitica, a następnie odśwież listę.
+        </p>
+        <div class="daily-scope quick-filters">
+          <span>Zakres Daily</span>
+          <div class="chip-row" role="group" aria-label="Zakres Daily">
             <button
               type="button"
-              [class.active]="onlyCompleted() === 'all'"
-              [attr.aria-pressed]="onlyCompleted() === 'all'"
-              (click)="setCompletionFilter('all')"
+              [class.active]="onlyDue()"
+              [attr.aria-pressed]="onlyDue()"
+              (click)="setDue(true)"
+            >
+              Na dziś
+            </button>
+            <button
+              type="button"
+              [class.active]="!onlyDue()"
+              [attr.aria-pressed]="!onlyDue()"
+              (click)="setDue(false)"
             >
               Wszystkie
             </button>
-            <button
-              type="button"
-              [class.active]="onlyCompleted() === 'open'"
-              [attr.aria-pressed]="onlyCompleted() === 'open'"
-              (click)="setCompletionFilter('open')"
-            >
-              Otwarte
-            </button>
-            <button
-              type="button"
-              [class.active]="onlyCompleted() === 'done'"
-              [attr.aria-pressed]="onlyCompleted() === 'done'"
-              (click)="setCompletionFilter('done')"
-            >
-              Ukończone
-            </button>
-            @if (activeType() === 'todos') {
-              <button
-                type="button"
-                [class.active]="onlyDue()"
-                [attr.aria-pressed]="onlyDue()"
-                (click)="toggleDueFilter()"
-              >
-                Tylko na dziś
-              </button>
-            }
           </div>
         </div>
-      </section>
-    </details>
+      }
 
-    <app-task-list
-      [items]="listItems()"
-      [emptyMessage]="emptyMessage()"
-      [loading]="tasksState().loading"
-      [error]="tasksState().error"
-      [pendingIds]="completingIds()"
-      [completionErrors]="completionErrors()"
-      [difficultyPendingIds]="difficultyPendingIds()"
-      [difficultyErrors]="difficultyErrors()"
-      (difficultyChange)="changeDifficulty($event)"
-      (complete)="completeTask($event)"
-      (reopen)="reopenTask($event)"
-      (retry)="retryLoad()"
-    />
+      <p class="active-filters">
+        Status:
+        {{
+          onlyCompleted() === 'all'
+            ? 'wszystkie'
+            : onlyCompleted() === 'open'
+              ? 'otwarte'
+              : 'ukończone'
+        }}
+        · Zakres: {{ onlyDue() ? 'na dziś' : 'wszystkie' }} · Tag: {{ selectedTagLabel() }} ·
+        Kolejność:
+        {{
+          sort() === 'date'
+            ? 'termin rosnąco'
+            : sort() === 'difficulty'
+              ? 'trudność malejąco'
+              : 'oryginalna'
+        }}
+      </p>
+      <details class="filters">
+        <summary>
+          <svg class="filter-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 7h16M7 12h10M10 17h4" />
+          </svg>
+          <span>Filtry zadań</span>
+          <svg class="filter-chevron" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m7 10 5 5 5-5" />
+          </svg>
+        </summary>
+        <section class="filter-shell" aria-label="Filtry zadań">
+          <label class="search-field"
+            ><span>Tag</span>
+            <select [value]="tagId() ?? ''" (change)="setTag($any($event.target).value || null)">
+              <option value="">Wszystkie tagi</option>
+              @for (tag of availableTags(); track tag.id) {
+                <option [value]="tag.id">{{ tag.label }}</option>
+              }
+            </select>
+          </label>
+          @if (activeType() === 'todos') {
+            <label class="search-field"
+              ><span>Sortowanie To Do</span>
+              <select [value]="sort()" (change)="setSort($any($event.target).value)">
+                <option value="original">Kolejność oryginalna</option>
+                <option value="date">Termin rosnąco</option>
+                <option value="difficulty">Trudność malejąco</option>
+              </select>
+            </label>
+          }
+          <button type="button" class="filter-reset" (click)="clearFilters()">
+            Wyczyść filtry
+          </button>
+          <label class="search-field">
+            <span>Szukaj</span>
+            <input
+              type="search"
+              [value]="query()"
+              (input)="updateQuery($event)"
+              placeholder="Szukaj po zadaniu lub notatce"
+            />
+          </label>
+          <div class="quick-filters">
+            <span>Status</span>
+            <div class="chip-row">
+              <button
+                type="button"
+                [class.active]="onlyCompleted() === 'all'"
+                [attr.aria-pressed]="onlyCompleted() === 'all'"
+                (click)="setCompletionFilter('all')"
+              >
+                Wszystkie
+              </button>
+              <button
+                type="button"
+                [class.active]="onlyCompleted() === 'open'"
+                [attr.aria-pressed]="onlyCompleted() === 'open'"
+                (click)="setCompletionFilter('open')"
+              >
+                Otwarte
+              </button>
+              <button
+                type="button"
+                [class.active]="onlyCompleted() === 'done'"
+                [attr.aria-pressed]="onlyCompleted() === 'done'"
+                (click)="setCompletionFilter('done')"
+              >
+                Ukończone
+              </button>
+              @if (activeType() === 'todos') {
+                <button
+                  type="button"
+                  [class.active]="onlyDue()"
+                  [attr.aria-pressed]="onlyDue()"
+                  (click)="toggleDueFilter()"
+                >
+                  Tylko na dziś
+                </button>
+              }
+            </div>
+          </div>
+        </section>
+      </details>
+
+      <app-task-list
+        [items]="listItems()"
+        [emptyMessage]="emptyMessage()"
+        [loading]="tasksState().loading"
+        [error]="tasksState().error"
+        [pendingIds]="completingIds()"
+        [completionErrors]="completionErrors()"
+        [difficultyPendingIds]="difficultyPendingIds()"
+        [difficultyErrors]="difficultyErrors()"
+        [showHabiticaActions]="true"
+        (pin)="pinTask($event)"
+        (focusTask)="focusTask($event)"
+        (difficultyChange)="changeDifficulty($event)"
+        (complete)="completeTask($event)"
+        (reopen)="reopenTask($event)"
+        (retry)="retryLoad()"
+      />
+    }
     <div class="completion-notice">
       <p role="status">{{ completionNotice() }}</p>
       @if (lastCompletedTask(); as task) {

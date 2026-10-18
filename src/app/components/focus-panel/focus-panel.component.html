@@ -1,0 +1,133 @@
+<aside class="focus-panel" aria-label="Pomodoro">
+  <div class="focus-heading">
+    <strong>Pomodoro</strong>
+    <p role="status">{{ status() }}</p>
+  </div>
+  @if (productivity.session(); as session) {
+    <div class="focus-task">
+      <strong>{{ session.taskName }}</strong
+      ><span>{{ session.taskType === 'daily' ? 'Daily' : 'To Do' }}</span>
+    </div>
+    @if (productivity.hasActiveSession()) {
+      <span class="timer" aria-label="Pozostały czas" aria-live="off">{{ timer() }}</span>
+      <div class="actions">
+        @if (session.state === 'running') {
+          <button type="button" [disabled]="disabled()" (click)="productivity.action('pause')">
+            Pauza
+          </button>
+        } @else {
+          <button type="button" [disabled]="disabled()" (click)="productivity.action('resume')">
+            Wznów
+          </button>
+        }
+        <button type="button" [disabled]="disabled()" (click)="productivity.action('finish')">
+          Zakończ wcześniej
+        </button>
+        <button type="button" [disabled]="disabled()" (click)="productivity.action('cancel')">
+          Anuluj fazę
+        </button>
+      </div>
+      <small>Anulowanie odrzuca czas tej fazy.</small>
+    } @else if (session.state === 'finished') {
+      <p>
+        {{
+          session.phase === 'work'
+            ? 'Czas pracy zapisany. Wybierz kolejny krok.'
+            : 'Przerwa zakończona.'
+        }}
+      </p>
+      <div class="actions">
+        @if (session.phase === 'work') {
+          <button type="button" [disabled]="disabled()" (click)="next('break')">
+            Rozpocznij przerwę
+          </button>
+        }
+        <button
+          type="button"
+          [disabled]="disabled() || taskStatus() !== 'available'"
+          (click)="next('work')"
+        >
+          Kolejna sesja
+        </button>
+        @if (session.phase === 'work') {
+          <button
+            type="button"
+            [disabled]="completing() || taskStatus() !== 'available'"
+            (click)="completeTask()"
+          >
+            {{ completing() ? 'Zapisywanie…' : 'Oznacz zadanie jako wykonane' }}
+          </button>
+        }
+      </div>
+      @if (taskStatus() === 'missing') {
+        <p>Zadanie jest niedostępne w Habitica. Historia czasu pozostaje zachowana.</p>
+      }
+      @if (taskStatus() === 'completed') {
+        <p>Zadanie jest już wykonane.</p>
+      }
+      @if (taskStatus() === 'error') {
+        <p>
+          Nie udało się sprawdzić zadania.
+          <button type="button" (click)="productivity.loadFocus()">Sprawdź ponownie</button>
+        </p>
+      }
+    }
+  }
+  @if (productivity.focusLoading()) {
+    <p role="status">Odtwarzanie stanu sesji…</p>
+  }
+  @if (productivity.focusError()) {
+    <p class="error" role="alert">
+      {{ productivity.focusError() }}
+      <button
+        type="button"
+        [disabled]="productivity.focusLoading() || productivity.focusPending()"
+        (click)="productivity.loadFocus()"
+      >
+        Odtwórz stan
+      </button>
+    </p>
+  }
+  @if (completionError()) {
+    <p class="error" role="alert">{{ completionError() }}</p>
+  }
+  <p role="status">{{ completionNotice() }}</p>
+  <details>
+    <summary>Długość faz</summary>
+    <form (ngSubmit)="saveSettings()" class="actions">
+      <label
+        >Praca (1–120 min)<input
+          name="workMinutes"
+          type="number"
+          min="1"
+          max="120"
+          step="1"
+          [(ngModel)]="workMinutes"
+          required
+      /></label>
+      <label
+        >Przerwa (1–60 min)<input
+          name="breakMinutes"
+          type="number"
+          min="1"
+          max="60"
+          step="1"
+          [(ngModel)]="breakMinutes"
+          required
+      /></label>
+      <button type="submit" [disabled]="!validSettings() || productivity.preferencesSaving() > 0">
+        Zapisz długości
+      </button>
+      <small>Zmiany dotyczą kolejnych faz.</small>
+    </form>
+    @if (productivity.preferencesSaving()) {
+      <p role="status">Zapisywanie długości…</p>
+    }
+    @if (productivity.preferencesError()) {
+      <p class="error" role="alert">
+        {{ productivity.preferencesError() }}
+        <button type="button" (click)="productivity.retryPreferences()">Ponów zapis</button>
+      </p>
+    }
+  </details>
+</aside>

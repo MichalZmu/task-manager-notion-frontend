@@ -1,6 +1,9 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntil } from 'rxjs';
 import { ButtonModule } from 'primeng/button';
 import { ProductivityGoals, UserService } from '../../services/user.service';
+import { ProductivityService } from '../../services/productivity.service';
 
 @Component({
   selector: 'app-settings',
@@ -10,14 +13,16 @@ import { ProductivityGoals, UserService } from '../../services/user.service';
 })
 export class SettingsComponent implements OnInit {
   private userService = inject(UserService);
+  private productivity = inject(ProductivityService);
+  private destroyRef = inject(DestroyRef);
 
   habiticaUserId = signal<string>('');
   habiticaApiKey = signal<string>('');
 
-  dailyTarget = signal<number | null>(3);
-  todoTarget = signal<number | null>(5);
-  focusMinutesTarget = signal<number | null>(90);
-  consistencyDaysTarget = signal<number | null>(5);
+  dailyTarget = signal<number | null>(null);
+  todoTarget = signal<number | null>(null);
+  focusMinutesTarget = signal<number | null>(null);
+  consistencyDaysTarget = signal<number | null>(null);
 
   isSaving = signal<boolean>(false);
   saveStatus = signal<'idle' | 'success' | 'error'>('idle');
@@ -25,6 +30,7 @@ export class SettingsComponent implements OnInit {
   isSavingGoals = signal<boolean>(false);
   goalsStatus = signal<'idle' | 'success' | 'error'>('idle');
   isLoadingGoals = signal<boolean>(false);
+  goalsLoadError = signal(false);
 
   isValid = computed(() => {
     return this.habiticaUserId().length > 0 && this.habiticaApiKey().length > 0;
@@ -32,15 +38,30 @@ export class SettingsComponent implements OnInit {
 
   areGoalsValid = computed(() => {
     return [
-      this.dailyTarget(),
-      this.todoTarget(),
-      this.focusMinutesTarget(),
-      this.consistencyDaysTarget(),
-    ].some((value) => typeof value === 'number' && value > 0);
+      [this.dailyTarget(), Number.MAX_SAFE_INTEGER],
+      [this.todoTarget(), Number.MAX_SAFE_INTEGER],
+      [this.focusMinutesTarget(), 1440],
+      [this.consistencyDaysTarget(), 7],
+    ].every(
+      ([value, max]) => value === null || (Number.isInteger(value) && value >= 1 && value <= max!),
+    );
   });
 
   ngOnInit() {
     this.loadGoals();
+    this.productivity.accountChanged$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.applyGoals({
+        dailyTarget: null,
+        todoTarget: null,
+        focusMinutesTarget: null,
+        consistencyDaysTarget: null,
+      });
+      this.habiticaUserId.set('');
+      this.habiticaApiKey.set('');
+      this.goalsStatus.set('idle');
+      this.isSavingGoals.set(false);
+      this.loadGoals();
+    });
   }
 
   updateUserId(event: Event) {
@@ -75,6 +96,7 @@ export class SettingsComponent implements OnInit {
 
     this.userService
       .updateHabiticaSettings(this.habiticaUserId(), this.habiticaApiKey())
+      .pipe(takeUntil(this.productivity.accountChanged$), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
           this.isSaving.set(false);
@@ -89,38 +111,52 @@ export class SettingsComponent implements OnInit {
   }
 
   saveGoals() {
-    if (!this.areGoalsValid()) return;
+    if (
+      !this.areGoalsValid() ||
+      this.goalsLoadError() ||
+      this.isLoadingGoals() ||
+      this.isSavingGoals()
+    )
+      return;
 
     this.isSavingGoals.set(true);
     this.goalsStatus.set('idle');
 
-    this.userService.updateProductivityGoals(this.buildGoalsPayload()).subscribe({
-      next: (response) => {
-        this.applyGoals(response.goals);
-        this.isSavingGoals.set(false);
-        this.goalsStatus.set('success');
-      },
-      error: (err) => {
-        console.error(err);
-        this.isSavingGoals.set(false);
-        this.goalsStatus.set('error');
-      },
-    });
+    this.userService
+      .updateProductivityGoals(this.buildGoalsPayload())
+      .pipe(takeUntil(this.productivity.accountChanged$), takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (response) => {
+          this.applyGoals(response.goals);
+          this.isSavingGoals.set(false);
+          this.goalsStatus.set('success');
+        },
+        error: (err) => {
+          console.error(err);
+          this.isSavingGoals.set(false);
+          this.goalsStatus.set('error');
+        },
+      });
   }
 
-  private loadGoals() {
+  loadGoals() {
     this.isLoadingGoals.set(true);
+    this.goalsLoadError.set(false);
 
-    this.userService.getProductivityGoals().subscribe({
-      next: (response) => {
-        this.applyGoals(response.goals);
-        this.isLoadingGoals.set(false);
-      },
-      error: (err) => {
-        console.warn('Could not load goals from API.', err);
-        this.isLoadingGoals.set(false);
-      },
-    });
+    this.userService
+      .getProductivityGoals()
+      .pipe(takeUntil(this.productivity.accountChanged$), takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (response) => {
+          this.applyGoals(response.goals);
+          this.isLoadingGoals.set(false);
+        },
+        error: (err) => {
+          console.warn('Could not load goals from API.', err);
+          this.isLoadingGoals.set(false);
+          this.goalsLoadError.set(true);
+        },
+      });
   }
 
   private buildGoalsPayload(): ProductivityGoals {
@@ -146,8 +182,6 @@ export class SettingsComponent implements OnInit {
     if (!rawValue) return null;
 
     const value = Number(rawValue);
-    if (Number.isNaN(value) || value < 0) return null;
-
     return value;
   }
 }

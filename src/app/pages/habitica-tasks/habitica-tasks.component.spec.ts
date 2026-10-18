@@ -7,6 +7,9 @@ import {
   TaskDifficultyResponse,
 } from '../../services/habitica-tasks.service';
 import { HabiticaTask } from '../../models/habitica.model';
+import { signal } from '@angular/core';
+import { ProductivityService } from '../../services/productivity.service';
+import { defaultPreferences, PreferencesPatch } from '../../models/productivity.model';
 
 describe('Habitica task list', () => {
   let fixture: ComponentFixture<HabiticaTasksComponent>;
@@ -14,6 +17,31 @@ describe('Habitica task list', () => {
   let completion: Subject<TaskCompletionResponse>;
   let reopening: Subject<TaskCompletionResponse>;
   let difficultyUpdate: Subject<TaskDifficultyResponse>;
+  let productivity: ReturnType<typeof makeProductivity>;
+  function makeProductivity() {
+    const preferences = signal(defaultPreferences());
+    return {
+      preferences,
+      preferencesLoading: signal(false),
+      preferencesSaving: signal(0),
+      preferencesError: signal(''),
+      focusPending: signal(false),
+      focusConfirmed: signal(true),
+      hasActiveSession: signal(false),
+      accountChanged$: new Subject<void>(),
+      retryPreferences: jasmine.createSpy(),
+      start: jasmine.createSpy(),
+      patchPreferences: jasmine.createSpy().and.callFake((patch: PreferencesPatch) =>
+        preferences.update((value) => ({
+          ...value,
+          ...patch,
+          todos: { ...value.todos, ...patch.todos },
+          dailys: { ...value.dailys, ...patch.dailys },
+          pomodoro: { ...value.pomodoro, ...patch.pomodoro },
+        })),
+      ),
+    };
+  }
   const tasks: HabiticaTask[] = [
     {
       id: 'one',
@@ -84,20 +112,22 @@ describe('Habitica task list', () => {
     completion = new Subject<TaskCompletionResponse>();
     reopening = new Subject<TaskCompletionResponse>();
     difficultyUpdate = new Subject<TaskDifficultyResponse>();
-    service = jasmine.createSpyObj('HabiticaTasksService', [
-      'getTasks',
-      'completeTask',
-      'reopenTask',
-      'refreshTasks',
-      'updateTaskDifficulty',
-    ]);
+    productivity = makeProductivity();
+    service = jasmine.createSpyObj(
+      'HabiticaTasksService',
+      ['getTasks', 'completeTask', 'reopenTask', 'refreshTasks', 'updateTaskDifficulty'],
+      { changes$: new Subject<TaskCompletionResponse | TaskDifficultyResponse>() },
+    );
     service.getTasks.and.returnValue(of(tasks));
     service.completeTask.and.returnValue(completion);
     service.reopenTask.and.returnValue(reopening);
     service.updateTaskDifficulty.and.returnValue(difficultyUpdate);
     await TestBed.configureTestingModule({
       imports: [HabiticaTasksComponent],
-      providers: [{ provide: HabticiaTasksService, useValue: service }],
+      providers: [
+        { provide: HabticiaTasksService, useValue: service },
+        { provide: ProductivityService, useValue: productivity },
+      ],
     }).compileComponents();
     fixture = TestBed.createComponent(HabiticaTasksComponent);
     fixture.detectChanges();
@@ -650,7 +680,125 @@ describe('Habitica task list', () => {
     fixture.detectChanges();
     expect(
       fixture.nativeElement.querySelector('[role="tabpanel"]').getAttribute('aria-labelledby'),
-    ).toBe('dailys-tab');
+    ).toBe('today-tab');
+  });
+
+  it('uses calendar deadlines for Today while retaining unknown Daily and independent source errors', () => {
+    jasmine.clock().install();
+    try {
+      jasmine.clock().mockDate(new Date('2026-10-18T22:05:00Z'));
+      service.getTasks.and.callFake((_p, _s, type) =>
+        of(
+          type === 'dailys'
+            ? dailies
+            : [
+                { ...tasks[0], date: '2026-10-19', isDue: false },
+                { ...tasks[1], date: '2026-10-18', isDue: true },
+                { ...tasks[2], date: undefined },
+              ],
+        ),
+      );
+      fixture.componentInstance.selectToday();
+      fixture.detectChanges();
+      const sections = fixture.componentInstance.todaySections();
+      expect(
+        sections.find((section) => section.key === 'today')!.items.map((item) => item.id),
+      ).toEqual(['one']);
+      expect(
+        sections.find((section) => section.key === 'overdue')!.items.map((item) => item.id),
+      ).toEqual(['two']);
+      expect(
+        sections.find((section) => section.key === 'unknown')!.items[0].completionDisabledReason,
+      ).toContain('potwierdzonych');
+      service.getTasks.and.callFake((_p, _s, type) =>
+        type === 'todos' ? throwError(() => new Error()) : of(dailies),
+      );
+      fixture.componentInstance.retryLoad();
+      fixture.detectChanges();
+      expect(fixture.componentInstance.todayTodos().error).toBeTruthy();
+      expect(fixture.componentInstance.todayDailys().data.length).toBe(5);
+      expect(fixture.nativeElement.textContent).toContain('Read a book');
+    } finally {
+      jasmine.clock().uninstall();
+    }
+  });
+
+  it('pins without changing the deadline and updates all Today occurrences after confirmation and undo', () => {
+    const component = fixture.componentInstance;
+    component.pinTask('one');
+    expect(productivity.patchPreferences).toHaveBeenCalledWith({ pinnedTaskIds: ['one'] });
+    service.getTasks.and.callFake((_p, _s, type) =>
+      of(type === 'dailys' ? [] : [{ ...tasks[0], date: new Date().toISOString() }]),
+    );
+    component.selectToday();
+    component.completeTask('one');
+    completion.next({ id: 'one', completed: true });
+    completion.complete();
+    expect(
+      component
+        .todaySections()
+        .filter((section) => ['pins', 'today'].includes(section.key))
+        .every((section) => section.items[0].completed),
+    ).toBeTrue();
+    component.reopenTask('one');
+    reopening.next({ id: 'one', completed: false });
+    reopening.complete();
+    expect(
+      component.todaySections().find((section) => section.key === 'pins')!.items[0].completed,
+    ).toBeFalse();
+    expect(tasks[0].date).toBe('2026-08-01');
+  });
+
+  it('combines tag IDs, status and stable sorting; puts missing deadlines last and clears filters', () => {
+    const component = fixture.componentInstance;
+    service.getTasks.and.returnValue(
+      of([
+        { ...tasks[0], date: undefined, priority: 2, tagLabels: [{ id: 'tag-id', name: 'Dom' }] },
+        {
+          ...tasks[1],
+          date: '2026-10-20',
+          tags: ['tag-id'],
+          tagLabels: [{ id: 'tag-id', name: 'Dom' }],
+        },
+        {
+          ...tasks[2],
+          date: '2026-10-20',
+          tags: ['other'],
+          tagLabels: [{ id: 'other', name: 'Dom' }],
+        },
+      ]),
+    );
+    component.retryLoad();
+    component.setSort('date');
+    expect(component.listItems().map((item) => item.id)).toEqual(['two', 'done', 'one']);
+    component.setTag('tag-id');
+    component.setCompletionFilter('open');
+    expect(component.listItems().map((item) => item.id)).toEqual(['two', 'one']);
+    expect(component.availableTags().every((tag) => tag.label.includes(tag.id))).toBeTrue();
+    component.clearFilters();
+    fixture.detectChanges();
+    expect(component.tagId()).toBeNull();
+    expect(component.sort()).toBe('original');
+    expect(component.onlyCompleted()).toBe('all');
+    expect(productivity.preferences().pinnedTaskIds).toEqual([]);
+  });
+
+  it('drops deleted pins/tags after a successful refresh and starts focus only on available tasks', () => {
+    const component = fixture.componentInstance;
+    productivity.preferences.update((value) => ({
+      ...value,
+      pinnedTaskIds: ['removed'],
+      todos: { ...value.todos, tagId: 'removed-tag' },
+    }));
+    fixture.detectChanges();
+    expect(productivity.preferences().pinnedTaskIds).toEqual([]);
+    expect(productivity.preferences().todos.tagId).toBeNull();
+    component.focusTask('one');
+    expect(productivity.start).toHaveBeenCalledOnceWith({ id: 'one', type: 'todo' });
+    openDaily();
+    component.focusTask('daily-unknown');
+    component.focusTask('daily-group');
+    expect(productivity.start).toHaveBeenCalledTimes(1);
   });
 
   it('keeps Daily completion over browser midnight without a Habitica refresh', () => {

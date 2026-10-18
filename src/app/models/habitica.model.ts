@@ -36,6 +36,7 @@ export interface HabiticaTask {
   value: number;
   priority?: number;
   tagNames?: string[];
+  tagLabels?: { id: string; name: string }[];
 
   completed?: boolean;
 

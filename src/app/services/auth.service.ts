@@ -23,6 +23,7 @@ export class AuthService {
   private readonly USER_KEY = 'user_data';
 
   private currentUserSubject = new BehaviorSubject<User | null>(null);
+  readonly authChanges$ = this.currentUserSubject.asObservable();
   private http = inject(HttpClient);
 
   login(email: string, password: string, rememberMe: boolean): Observable<any> {
@@ -59,6 +60,8 @@ export class AuthService {
 
   private storeAuthData(token: string, user: User, rememberMe: boolean): void {
     const storage = rememberMe ? localStorage : sessionStorage;
+    // A session-only login must replace a previous remembered account as well.
+    this.removeToken();
     const expiresInMs = 24 * 60 * 60 * 1000;
     const tokenWithExpirationDate: StoredToken = {
       token,

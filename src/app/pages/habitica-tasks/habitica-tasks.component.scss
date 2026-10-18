@@ -5,6 +5,18 @@
   background: var(--bg-highlight-soft);
 }
 
+.today-section {
+  margin-block: 1.5rem;
+}
+.today-section h2 {
+  color: var(--color-primary-dark);
+  font-size: 1.1rem;
+}
+.active-filters {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  line-height: 1.6;
+}
 .habitica-page {
   min-height: calc(100vh - 5rem);
   padding: 1.25rem 1rem;
@@ -110,7 +122,8 @@ h1 {
   font-weight: 700;
 }
 
-.search-field input {
+.search-field input,
+.search-field select {
   width: 100%;
   padding: 0.6rem 0.75rem;
   border: 1px solid var(--border-color);
@@ -147,8 +160,10 @@ h1 {
 }
 
 input:focus-visible,
+select:focus-visible,
 button:focus-visible,
-summary:focus-visible {
+summary:focus-visible,
+[role='tabpanel']:focus-visible {
   outline: 2px solid var(--color-highlight);
   outline-offset: 2px;
 }
@@ -172,7 +187,8 @@ summary:focus-visible {
 }
 
 .refresh-button,
-.undo-button {
+.undo-button,
+.filter-reset {
   padding: 0.5rem 0.75rem;
   border: 1px solid var(--color-primary);
   border-radius: var(--border-radius);
@@ -239,9 +255,4 @@ summary:focus-visible {
 
 .daily-scope {
   margin-bottom: 1rem;
-}
-
-[role='tabpanel']:focus-visible {
-  outline: 2px solid var(--color-highlight);
-  outline-offset: 2px;
 }

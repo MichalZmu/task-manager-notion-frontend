@@ -1,6 +1,6 @@
-import { Component, computed, inject } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { map, of, startWith } from 'rxjs';
+import { Component, computed, DestroyRef, inject } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { map, of, startWith, Subject, switchMap } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { NotionPage } from '../../models/notion-page.model';
 import { HabiticaTask } from '../../models/habitica.model';
@@ -10,6 +10,8 @@ import { HabticiaTasksService } from '../../services/habitica-tasks.service';
 import { HabiticaHistoryService } from '../../services/habitica-history.service';
 import { ProductivityGoals, UserService } from '../../services/user.service';
 import { isAppModuleEnabled } from '../../config/app-modules.config';
+import { ProductivityService } from '../../services/productivity.service';
+import { RouterLink } from '@angular/router';
 
 interface ResourceState<T> {
   data: T;
@@ -38,7 +40,7 @@ interface GoalProgressCard {
 
 @Component({
   selector: 'app-dashboard',
-  imports: [],
+  imports: [RouterLink],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss',
 })
@@ -47,7 +49,44 @@ export class DashboardComponent {
   private habiticaTasksService = inject(HabticiaTasksService);
   private habiticaHistoryService = inject(HabiticaHistoryService);
   private userService = inject(UserService);
+  readonly productivity = inject(ProductivityService);
+  private destroyRef = inject(DestroyRef);
+  private refresh$ = new Subject<void>();
   readonly isNotionEnabled = isAppModuleEnabled('notion');
+
+  constructor() {
+    this.productivity.refresh();
+    this.habiticaTasksService.changes$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.refresh$.next());
+    this.productivity.accountChanged$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.refresh$.next());
+    const resume = () => {
+      if (!document.hidden) this.refresh$.next();
+    };
+    document.addEventListener('visibilitychange', resume);
+    window.addEventListener('focus', resume);
+    this.destroyRef.onDestroy(() => {
+      document.removeEventListener('visibilitychange', resume);
+      window.removeEventListener('focus', resume);
+    });
+  }
+
+  retryGoals() {
+    this.refresh$.next();
+  }
+
+  formatSessionTime(value: string) {
+    return new Intl.DateTimeFormat('pl-PL', {
+      timeZone: 'Europe/Warsaw',
+      dateStyle: 'short',
+      timeStyle: 'short',
+    }).format(new Date(value));
+  }
+  formatDuration(seconds: number) {
+    return `${Math.floor(seconds / 60)} min ${Math.floor(seconds % 60)} s`;
+  }
 
   notionState = toSignal(
     this.isNotionEnabled
@@ -81,20 +120,25 @@ export class DashboardComponent {
   );
 
   habiticaTasksState = toSignal(
-    this.habiticaTasksService.getTasks([], []).pipe(
-      map((data) => ({ data: data ?? [], loading: false, error: null })),
-      catchError(() =>
-        of({
-          data: [] as HabiticaTask[],
-          loading: false,
-          error: 'Nie udalo sie pobrac taskow z Habitica.',
-        }),
+    this.refresh$.pipe(
+      startWith(undefined),
+      switchMap(() =>
+        this.habiticaTasksService.getTasks([], []).pipe(
+          map((data) => ({ data: data ?? [], loading: false, error: null })),
+          catchError(() =>
+            of({
+              data: [] as HabiticaTask[],
+              loading: false,
+              error: 'Nie udalo sie pobrac taskow z Habitica.',
+            }),
+          ),
+          startWith({
+            data: [] as HabiticaTask[],
+            loading: true,
+            error: null,
+          }),
+        ),
       ),
-      startWith({
-        data: [] as HabiticaTask[],
-        loading: true,
-        error: null,
-      }),
     ),
     {
       initialValue: {
@@ -106,20 +150,25 @@ export class DashboardComponent {
   );
 
   habiticaDailyState = toSignal(
-    this.habiticaTasksService.getDailys([], [], [], true).pipe(
-      map((data) => ({ data, loading: false, error: null })),
-      catchError(() =>
-        of({
-          data: undefined,
-          loading: false,
-          error: 'Nie udalo sie pobrac statystyk Habitica.',
-        }),
+    this.refresh$.pipe(
+      startWith(undefined),
+      switchMap(() =>
+        this.habiticaTasksService.getDailys([], [], [], true).pipe(
+          map((data) => ({ data, loading: false, error: null })),
+          catchError(() =>
+            of({
+              data: undefined,
+              loading: false,
+              error: 'Nie udalo sie pobrac statystyk Habitica.',
+            }),
+          ),
+          startWith({
+            data: undefined,
+            loading: true,
+            error: null,
+          }),
+        ),
       ),
-      startWith({
-        data: undefined,
-        loading: true,
-        error: null,
-      }),
     ),
     {
       initialValue: {
@@ -156,30 +205,35 @@ export class DashboardComponent {
   );
 
   goalsState = toSignal(
-    this.userService.getProductivityGoals().pipe(
-      map((response) => ({ data: response.goals, loading: false, error: null })),
-      catchError(() =>
-        of({
-          data: {
-            dailyTarget: null,
-            todoTarget: null,
-            focusMinutesTarget: null,
-            consistencyDaysTarget: null,
-          } as ProductivityGoals,
-          loading: false,
-          error: 'Nie udalo sie pobrac zapisanych celow.',
-        }),
+    this.refresh$.pipe(
+      startWith(undefined),
+      switchMap(() =>
+        this.userService.getProductivityGoals().pipe(
+          map((response) => ({ data: response.goals, loading: false, error: null })),
+          catchError(() =>
+            of({
+              data: {
+                dailyTarget: null,
+                todoTarget: null,
+                focusMinutesTarget: null,
+                consistencyDaysTarget: null,
+              } as ProductivityGoals,
+              loading: false,
+              error: 'Nie udało się pobrać zapisanych celów.',
+            }),
+          ),
+          startWith({
+            data: {
+              dailyTarget: null,
+              todoTarget: null,
+              focusMinutesTarget: null,
+              consistencyDaysTarget: null,
+            } as ProductivityGoals,
+            loading: true,
+            error: null,
+          }),
+        ),
       ),
-      startWith({
-        data: {
-          dailyTarget: null,
-          todoTarget: null,
-          focusMinutesTarget: null,
-          consistencyDaysTarget: null,
-        } as ProductivityGoals,
-        loading: true,
-        error: null,
-      }),
     ),
     {
       initialValue: {
@@ -340,8 +394,22 @@ export class DashboardComponent {
     const activeDays = this.activeDaysThisWeek();
 
     return [
-      this.createGoalCard('daily', 'Daily done today', dailyDone, goals.dailyTarget, 'daily', true),
-      this.createGoalCard('todo', 'Todo done today', todoDone, goals.todoTarget, 'todo', true),
+      this.createGoalCard(
+        'daily',
+        'Daily na bieżący dzień Habitiki',
+        dailyDone,
+        goals.dailyTarget,
+        'daily',
+        true,
+      ),
+      this.createGoalCard(
+        'todo',
+        'Ukończone To Do (stan listy)',
+        todoDone,
+        goals.todoTarget,
+        'todo',
+        true,
+      ),
       this.createGoalCard(
         'consistency',
         'Active days this week',
@@ -352,11 +420,15 @@ export class DashboardComponent {
       ),
       this.createGoalCard(
         'focus',
-        'Focus minutes today',
-        null,
+        'Dzisiejsze minuty skupienia',
+        this.productivity.summaryLoading() || this.productivity.summaryError()
+          ? null
+          : (this.productivity.summary()?.minutes ?? null),
         goals.focusMinutesTarget,
         'min',
-        false,
+        !this.productivity.summaryLoading() &&
+          !this.productivity.summaryError() &&
+          !!this.productivity.summary(),
       ),
     ];
   });
@@ -427,7 +499,7 @@ export class DashboardComponent {
         target,
         unit,
         progress: 0,
-        deltaText: target ? 'Potrzebne osobne zrodlo danych' : 'Cel nieustawiony',
+        deltaText: 'Wynik niedostępny — odśwież odczyt czasu.',
         status: 'untracked',
         tracked,
       };
@@ -461,7 +533,7 @@ export class DashboardComponent {
       deltaText:
         remaining <= 0
           ? `Plan dowieziony, +${Math.abs(remaining)} ${unit}`
-          : `Brakuje ${remaining} ${unit}`,
+          : `Zostało ${remaining} ${unit}`,
       status: remaining <= 0 ? 'ahead' : 'behind',
       tracked,
     };

@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
-import { defer, map, Observable, of, tap } from 'rxjs';
+import { defer, map, Observable, of, Subject, tap } from 'rxjs';
 import { AuthService } from './auth.service';
 import { environment } from '../../environments/environment';
 import { SortField } from '../models/notion-page.model';
@@ -36,12 +36,26 @@ export class HabticiaTasksService {
   private cacheDailys = new Map<string, Observable<HabiticaDaily>>();
   private cacheTasks = new Map<string, Observable<HabiticaTask[]>>();
   private cacheVersion = 0;
+  private accountToken: string | null | undefined;
+  readonly changes$ = new Subject<TaskCompletionResponse | TaskDifficultyResponse>();
+
+  private ensureAccount() {
+    const token = this.authService.getToken();
+    if (token !== this.accountToken) {
+      this.accountToken = token;
+      this.tasks = [];
+      this.dailys = undefined;
+      this.refreshTasks();
+    }
+    return token;
+  }
 
   getTasks(
     priorities: string[] = [],
     sortFields: SortField[] = [],
     type: HabiticaTaskQueryType = 'todos',
   ): Observable<HabiticaTask[] | undefined> {
+    const account = this.ensureAccount();
     const types = [type];
     const queryKey = this.generateQueryKey([], priorities, sortFields, types);
 
@@ -69,7 +83,7 @@ export class HabticiaTasksService {
         .get<HabiticaTask[]>(`${this.apiUrl}/api/habitica/tasks`, httpOptions)
         .pipe(
           tap((data) => {
-            if (version !== this.cacheVersion) return;
+            if (version !== this.cacheVersion || account !== this.authService.getToken()) return;
             if (type === 'todos') this.tasks = data;
             this.cacheTasks.set(queryKey, of(data));
           }),
@@ -89,6 +103,7 @@ export class HabticiaTasksService {
     taskId: string,
     completed: boolean,
   ): Observable<TaskCompletionResponse> {
+    const account = this.ensureAccount();
     const action = completed ? 'complete' : 'uncomplete';
     return this.httpClient
       .post<TaskCompletionResponse>(
@@ -104,15 +119,18 @@ export class HabticiaTasksService {
           return result;
         }),
         tap((result) => {
+          if (account !== this.authService.getToken()) return;
           this.tasks = this.tasks.map((task) =>
             task.id === taskId ? { ...task, completed: result.completed } : task,
           );
           this.refreshTasks();
+          this.changes$.next(result);
         }),
       );
   }
 
   updateTaskDifficulty(taskId: string, priority: number): Observable<TaskDifficultyResponse> {
+    const account = this.ensureAccount();
     return this.httpClient
       .put<TaskDifficultyResponse>(
         `${this.apiUrl}/api/habitica/tasks/${encodeURIComponent(taskId)}/difficulty`,
@@ -121,10 +139,12 @@ export class HabticiaTasksService {
       )
       .pipe(
         tap((result) => {
+          if (account !== this.authService.getToken()) return;
           this.tasks = this.tasks.map((task) =>
             task.id === taskId ? { ...task, priority: result.priority } : task,
           );
           this.refreshTasks();
+          this.changes$.next(result);
         }),
       );
   }
@@ -141,6 +161,7 @@ export class HabticiaTasksService {
     sortFields: SortField[] = [],
     fresh = false,
   ): Observable<HabiticaDaily | undefined> {
+    const account = this.ensureAccount();
     const queryKey = this.generateQueryKey(statuses, priorities, sortFields);
 
     if (!fresh && this.cacheDailys.has(queryKey)) {
@@ -169,7 +190,7 @@ export class HabticiaTasksService {
         .get<HabiticaDaily>(`${this.apiUrl}/api/habitica/daily`, httpOptions)
         .pipe(
           tap((data) => {
-            if (version !== this.cacheVersion) return;
+            if (version !== this.cacheVersion || account !== this.authService.getToken()) return;
             this.dailys = data;
             this.cacheDailys.set(queryKey, of(data));
           }),

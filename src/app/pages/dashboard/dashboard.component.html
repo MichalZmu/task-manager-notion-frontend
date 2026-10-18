@@ -136,7 +136,7 @@
     <article class="panel goals-panel">
       <div class="panel-head">
         <div>
-          <p class="panel-kicker">Goals</p>
+          <p class="panel-kicker">Cele</p>
           <h2>Plan vs wynik</h2>
         </div>
 
@@ -145,26 +145,80 @@
         </div>
       </div>
 
-      <div class="goals-grid">
-        @for (goal of goalsOverview(); track goal.id) {
-          <article class="goal-card" [class]="'goal-card status-' + goal.status">
-            <div class="goal-topline">
-              <span>{{ goal.label }}</span>
-              @if (goal.target) {
-                <strong>{{ goal.current ?? 0 }}/{{ goal.target }} {{ goal.unit }}</strong>
-              } @else {
-                <strong>Brak celu</strong>
+      @if (goalsState().loading) {
+        <p role="status">Odczytywanie celów…</p>
+      } @else if (goalsState().error) {
+        <p role="alert">
+          {{ goalsState().error }}
+          <button type="button" (click)="retryGoals()">Ponów odczyt celów</button>
+        </p>
+      } @else {
+        <div class="goals-grid">
+          @for (goal of goalsOverview(); track goal.id) {
+            <article class="goal-card" [class]="'goal-card status-' + goal.status">
+              <div class="goal-topline">
+                <span>{{ goal.label }}</span>
+                @if (goal.current === null) {
+                  <strong>Wynik niedostępny</strong>
+                } @else if (goal.target) {
+                  <strong>{{ goal.current }}/{{ goal.target }} {{ goal.unit }}</strong>
+                } @else {
+                  <strong>{{ goal.current }} {{ goal.unit }} · Brak celu</strong>
+                }
+              </div>
+
+              <div class="goal-progress">
+                <span [style.width.%]="goal.progress"></span>
+              </div>
+
+              <p class="goal-delta">{{ goal.deltaText }}</p>
+              @if (!goal.target) {
+                <a routerLink="/settings">Ustaw cel</a>
               }
-            </div>
+            </article>
+          }
+        </div>
+      }
+    </article>
 
-            <div class="goal-progress">
-              <span [style.width.%]="goal.progress"></span>
-            </div>
-
-            <p class="goal-delta">{{ goal.deltaText }}</p>
-          </article>
-        }
+    <article class="panel">
+      <div class="panel-head">
+        <div>
+          <p class="panel-kicker">Skupienie</p>
+          <h2>Zapisany czas pracy</h2>
+        </div>
       </div>
+      <p>Raport: {{ productivity.summaryDate() }} · Europe/Warsaw</p>
+      @if (productivity.summaryLoading()) {
+        <p role="status">Odczytywanie zapisanego czasu…</p>
+      } @else if (productivity.summaryError()) {
+        <p role="alert">{{ productivity.summaryError() }}</p>
+        <button type="button" (click)="productivity.loadSummary()">Ponów odczyt czasu</button>
+      } @else if (productivity.summary(); as summary) {
+        <p>
+          <strong>{{ summary.minutes }} min</strong> zapisanej pracy dzisiaj. Pauzy, przerwy i
+          trwające fazy nie wliczają się do wyniku.
+        </p>
+        @if (summary.sessions.length) {
+          <ul class="focus-sessions">
+            @for (session of summary.sessions; track session.id) {
+              <li>
+                <strong>{{ session.taskName }}</strong
+                ><span
+                  >{{ session.taskType === 'daily' ? 'Daily' : 'To Do' }} ·
+                  {{ formatSessionTime(session.startedAt) }}</span
+                >
+                <span
+                  >{{ formatDuration(session.seconds) }} w tym dniu · cała faza:
+                  {{ formatDuration(session.totalSeconds) }}</span
+                >
+              </li>
+            }
+          </ul>
+        } @else {
+          <p>Brak zapisanych faz pracy w tym dniu.</p>
+        }
+      }
     </article>
 
     <article class="panel">

@@ -4,7 +4,9 @@
       <div class="section-head">
         <p class="eyebrow">Integrations</p>
         <h3>Habitica</h3>
-        <p>Skonfiguruj polaczenie z Habitica, aby pobierac taski, statystyki i historie aktywnosci.</p>
+        <p>
+          Skonfiguruj polaczenie z Habitica, aby pobierac taski, statystyki i historie aktywnosci.
+        </p>
       </div>
 
       <form (submit)="saveSettings(); $event.preventDefault()">
@@ -44,78 +46,102 @@
 
     <div class="settings-card goals-card">
       <div class="section-head">
-        <p class="eyebrow">Goals</p>
+        <p class="eyebrow">Cele</p>
         <h3>Cele produktywności</h3>
         <p>
-          Ustaw cele, ktore pozniej mozna porownywac z realnymi wynikami.
+          Ustaw cele porównywane z wynikami. Puste pole usuwa cel. Minuty są rozliczane w
+          Europe/Warsaw.
         </p>
       </div>
 
       <form (submit)="saveGoals(); $event.preventDefault()">
         <div class="form-grid">
           <div class="form-group">
-            <label>Daily ukończone dziennie</label>
+            <label for="daily-target">Daily ukończone dziennie</label>
             <input
+              id="daily-target"
               type="number"
               [value]="dailyTarget() ?? ''"
               (input)="updateDailyTarget($event)"
-              min="0"
+              min="1"
+              step="1"
               placeholder="np. 3"
             />
           </div>
 
           <div class="form-group">
-            <label>Todo ukończone dziennie</label>
+            <label for="todo-target">Cel liczby To Do</label>
             <input
+              id="todo-target"
               type="number"
               [value]="todoTarget() ?? ''"
               (input)="updateTodoTarget($event)"
-              min="0"
+              min="1"
+              step="1"
               placeholder="np. 5"
             />
           </div>
 
           <div class="form-group">
-            <label>Minuty skupienia dziennie</label>
+            <label for="focus-target">Minuty skupienia dziennie</label>
             <input
+              id="focus-target"
               type="number"
               [value]="focusMinutesTarget() ?? ''"
               (input)="updateFocusMinutesTarget($event)"
-              min="0"
+              min="1"
+              max="1440"
+              step="1"
               placeholder="np. 90"
             />
           </div>
 
           <div class="form-group">
-            <label>Dni konsekwencji w tygodniu</label>
+            <label for="consistency-target">Dni konsekwencji w tygodniu</label>
             <input
+              id="consistency-target"
               type="number"
               [value]="consistencyDaysTarget() ?? ''"
               (input)="updateConsistencyDaysTarget($event)"
-              min="0"
+              min="1"
+              step="1"
               max="7"
               placeholder="np. 5"
             />
           </div>
         </div>
 
-
-        <button type="submit" [disabled]="!areGoalsValid() || isSavingGoals() || isLoadingGoals()">
+        <button
+          type="submit"
+          [disabled]="!areGoalsValid() || isSavingGoals() || isLoadingGoals() || goalsLoadError()"
+        >
           {{
             isLoadingGoals()
-              ? 'Ladowanie celow...'
+              ? 'Ładowanie celów…'
               : isSavingGoals()
-                ? 'Zapisywanie celow...'
+                ? 'Zapisywanie celów…'
                 : 'Zapisz cele'
           }}
         </button>
+        @if (goalsLoadError()) {
+          <p class="error" role="alert">
+            Nie udało się odczytać celów.
+            <button type="button" (click)="loadGoals()">Ponów odczyt</button>
+          </p>
+        }
+        @if (!areGoalsValid()) {
+          <p class="error" role="alert">
+            Podaj dodatnie liczby całkowite: minuty do 1440, dni do 7. Możesz też zostawić puste
+            pola.
+          </p>
+        }
 
         @if (goalsStatus() === 'success') {
           <p class="success">Cele zostały zapisane.</p>
         }
 
         @if (goalsStatus() === 'error') {
-          <p class="error">Nie udalo sie zapisac celów.</p>
+          <p class="error" role="alert">Nie udało się zapisać celów. Spróbuj ponownie.</p>
         }
       </form>
     </div>

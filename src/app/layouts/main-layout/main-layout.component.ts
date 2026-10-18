@@ -4,6 +4,7 @@ import { RouterModule } from '@angular/router';
 import { SideNavigationComponent } from '../../components/navigation/side-navigation.component';
 import { ToolbarComponent } from '../../components/toolbar/toolbar.component';
 import { Drawer } from 'primeng/drawer';
+import { FocusPanelComponent } from '../../components/focus-panel/focus-panel.component';
 
 @Component({
   selector: 'app-main-layout',
@@ -14,6 +15,7 @@ import { Drawer } from 'primeng/drawer';
     ToolbarComponent,
     RouterModule,
     Drawer,
+    FocusPanelComponent,
   ],
   templateUrl: './main-layout.component.html',
   styleUrl: './main-layout.component.scss',

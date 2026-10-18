@@ -2,15 +2,18 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   DestroyRef,
   inject,
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { catchError, finalize, map, of, startWith, Subject, switchMap } from 'rxjs';
+import { catchError, finalize, map, of, startWith, Subject, switchMap, takeUntil } from 'rxjs';
 import { HabticiaTasksService } from '../../services/habitica-tasks.service';
 import { TaskListComponent, TaskListItem } from '../../components/task-list/task-list.component';
 import { HabiticaTask, HabiticaTaskQueryType } from '../../models/habitica.model';
+import { ProductivityService } from '../../services/productivity.service';
+import { warsawDate } from '../../utils/habitica-date';
 
 interface ViewState {
   data: HabiticaTask[];
@@ -27,8 +30,13 @@ interface ViewState {
 })
 export class HabiticaTasksComponent {
   private habiticaTasksService = inject(HabticiaTasksService);
+  readonly productivity = inject(ProductivityService);
   private destroyRef = inject(DestroyRef);
   private refresh = new Subject<void>();
+  private refreshToday = new Subject<void>();
+  todayMode = signal(false);
+  tagId = signal<string | null>(null);
+  sort = signal<'original' | 'date' | 'difficulty'>('original');
   private viewVersion = 0;
   private filters: Record<
     HabiticaTaskQueryType,
@@ -51,15 +59,190 @@ export class HabiticaTasksComponent {
   difficultyErrors = signal<Record<string, string>>({});
   lastCompletedTask = signal<HabiticaTask | null>(null);
 
+  constructor() {
+    effect(() => {
+      const state = this.todayMode() ? this.todayTodos() : this.tasksState();
+      if (
+        (!this.todayMode() && this.activeType() !== 'todos') ||
+        state.loading ||
+        state.error ||
+        this.productivity.preferencesLoading()
+      )
+        return;
+      const pins = this.productivity.preferences().pinnedTaskIds;
+      const valid = pins.filter((id) => state.data.some((task) => task.id === id));
+      if (valid.length !== pins.length)
+        this.productivity.patchPreferences({ pinnedTaskIds: valid });
+    });
+    effect(() => {
+      const preferences = this.productivity.preferences()[this.activeType()];
+      this.onlyDue.set(preferences.due);
+      this.onlyCompleted.set(preferences.status);
+      this.tagId.set(preferences.tagId);
+      this.sort.set(preferences.sort ?? 'original');
+    });
+    effect(() => {
+      const tags = this.availableTags();
+      const id = this.tagId();
+      if (
+        id &&
+        !this.tasksState().loading &&
+        !this.tasksState().error &&
+        !tags.some((tag) => tag.id === id)
+      ) {
+        this.setTag(null);
+      }
+    });
+    this.productivity.accountChanged$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.habiticaTasksService.refreshTasks();
+      this.completionOverrides.set(new Map());
+      this.difficultyOverrides.set(new Map());
+      this.completingIds.set(new Set());
+      this.difficultyPendingIds.set(new Set());
+      this.query.set('');
+      this.filters.todos.query = '';
+      this.filters.dailys.query = '';
+      this.resetViewFeedback();
+      this.refresh.next();
+      this.refreshToday.next();
+    });
+    this.habiticaTasksService.changes$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((change) => {
+        if ('completed' in change)
+          this.completionOverrides.update((states) =>
+            new Map(states).set(change.id, change.completed),
+          );
+        if ('priority' in change)
+          this.difficultyOverrides.update((states) =>
+            new Map(states).set(change.id, change.priority),
+          );
+      });
+    const resume = () => {
+      if (!document.hidden) this.retryLoad();
+    };
+    document.addEventListener('visibilitychange', resume);
+    window.addEventListener('focus', resume);
+    this.destroyRef.onDestroy(() => {
+      document.removeEventListener('visibilitychange', resume);
+      window.removeEventListener('focus', resume);
+    });
+  }
+
+  private todaySource(type: HabiticaTaskQueryType) {
+    return this.refreshToday.pipe(
+      switchMap(() =>
+        this.habiticaTasksService.getTasks([], [], type).pipe(
+          map((data) => ({ data: data ?? [], loading: false, error: null }) as ViewState),
+          catchError(() =>
+            of<ViewState>({
+              data: [],
+              loading: false,
+              error: `Nie udało się pobrać ${type === 'todos' ? 'To Do' : 'Daily'}.`,
+            }),
+          ),
+          startWith<ViewState>({ data: [], loading: true, error: null }),
+        ),
+      ),
+    );
+  }
+  todayTodos = toSignal(this.todaySource('todos'), {
+    initialValue: { data: [], loading: false, error: null } as ViewState,
+  });
+  todayDailys = toSignal(this.todaySource('dailys'), {
+    initialValue: { data: [], loading: false, error: null } as ViewState,
+  });
+  viewLoading = computed(() =>
+    this.todayMode()
+      ? this.todayTodos().loading || this.todayDailys().loading
+      : this.tasksState().loading,
+  );
+
+  private withOverrides(task: HabiticaTask): HabiticaTask {
+    return {
+      ...task,
+      completed: this.completionOverrides().get(task.id) ?? !!task.completed,
+      priority: this.difficultyOverrides().get(task.id) ?? task.priority,
+    };
+  }
+
+  todaySections = computed(() => {
+    const todos = this.todayTodos().data.map((task) => this.withOverrides(task));
+    const dailys = this.todayDailys().data.map((task) => this.withOverrides(task));
+    const today = warsawDate()!;
+    const pins = this.productivity.preferences().pinnedTaskIds;
+    return [
+      {
+        key: 'pins',
+        title: 'Trzy priorytety',
+        empty: 'Przypnij do trzech To Do z listy zadań — także bez terminu.',
+        state: this.todayTodos(),
+        tasks: pins.flatMap((id) => todos.filter((task) => task.id === id)),
+      },
+      {
+        key: 'daily',
+        title: 'Daily na dziś',
+        empty: 'Brak Daily na bieżący dzień Habitiki.',
+        state: this.todayDailys(),
+        tasks: dailys.filter((task) => task.isDue === true),
+      },
+      {
+        key: 'today',
+        title: 'To Do na dziś',
+        empty: 'Brak To Do z dzisiejszym terminem.',
+        state: this.todayTodos(),
+        tasks: todos.filter((task) => warsawDate(task.date ?? '') === today),
+      },
+      {
+        key: 'overdue',
+        title: 'Zaległe To Do',
+        empty: 'Brak zaległych To Do.',
+        state: this.todayTodos(),
+        tasks: todos.filter(
+          (task) =>
+            !task.completed && !!warsawDate(task.date ?? '') && warsawDate(task.date!)! < today,
+        ),
+      },
+      {
+        key: 'unknown',
+        title: 'Daily z nieznanym harmonogramem',
+        empty: '',
+        state: this.todayDailys(),
+        tasks: dailys.filter((task) => task.isDue !== true && task.isDue !== false),
+      },
+    ].map((section) => ({ ...section, items: section.tasks.map((task) => this.toListItem(task)) }));
+  });
+
+  availableTags = computed(() => {
+    const tags = new Map<string, string>();
+    for (const task of this.tasksState().data) {
+      for (const tag of task.tagLabels ?? []) tags.set(tag.id, tag.name);
+      // Compatibility with older API responses; the ID still identifies the filter.
+      if (!task.tagLabels)
+        task.tags.forEach((id, index) => tags.set(id, task.tagNames?.[index] ?? id));
+    }
+    const values = [...tags].map(([id, name]) => ({ id, name }));
+    return values.map((tag) => ({
+      ...tag,
+      label:
+        values.filter((other) => other.name === tag.name).length > 1
+          ? `${tag.name} (${tag.id})`
+          : tag.name,
+    }));
+  });
+  selectedTagLabel = computed(
+    () => this.availableTags().find((tag) => tag.id === this.tagId())?.label ?? 'wszystkie',
+  );
+
   tasksState = toSignal(
     this.refresh.pipe(
       startWith(undefined),
       switchMap(() => {
         const type = this.activeType();
+        this.completionOverrides.set(new Map());
+        this.difficultyOverrides.set(new Map());
         return this.habiticaTasksService.getTasks([], [], type).pipe(
           map((data): ViewState => {
-            this.completionOverrides.set(new Map());
-            this.difficultyOverrides.set(new Map());
             return { data: data ?? [], loading: false, error: null };
           }),
           catchError(() =>
@@ -82,26 +265,44 @@ export class HabiticaTasksComponent {
   filteredTasks = computed(() => {
     const phrase = this.query().trim().toLowerCase();
     return this.tasksState()
-      .data.map((task) => ({
-        ...task,
-        completed: this.completionOverrides().get(task.id) ?? !!task.completed,
-        priority: this.difficultyOverrides().get(task.id) ?? task.priority,
-      }))
+      .data.map((task) => this.withOverrides(task))
       .filter((task) => {
         const matchesQuery =
           !phrase ||
           task.text.toLowerCase().includes(phrase) ||
           (task.notes ?? '').toLowerCase().includes(phrase);
-        const matchesDue = !this.onlyDue() || task.isDue === true;
+        const matchesDue =
+          !this.onlyDue() ||
+          (task.type === 'daily'
+            ? task.isDue === true
+            : warsawDate(task.date ?? '') === warsawDate());
         const matchesCompleted =
           this.onlyCompleted() === 'all' ||
           (this.onlyCompleted() === 'open' ? !task.completed : task.completed);
-        return matchesQuery && matchesDue && matchesCompleted;
+        return (
+          matchesQuery &&
+          matchesDue &&
+          matchesCompleted &&
+          (!this.tagId() || task.tags.includes(this.tagId()!))
+        );
+      })
+      .sort((left, right) => {
+        if (this.activeType() !== 'todos') return 0;
+        if (this.sort() === 'difficulty') return (right.priority ?? 0) - (left.priority ?? 0);
+        if (this.sort() !== 'date') return 0;
+        const a = warsawDate(left.date ?? '');
+        const b = warsawDate(right.date ?? '');
+        return a && b ? a.localeCompare(b) : a ? -1 : b ? 1 : 0;
       });
   });
 
   listItems = computed<TaskListItem[]>(() =>
-    this.filteredTasks().map((task) => ({
+    this.filteredTasks().map((task) => this.toListItem(task)),
+  );
+
+  private toListItem(task: HabiticaTask): TaskListItem {
+    const pins = this.productivity.preferences().pinnedTaskIds;
+    return {
       id: task.id,
       name: task.text,
       createdAt:
@@ -123,9 +324,81 @@ export class HabiticaTasksComponent {
           : undefined,
       tags: task.tagNames ?? [],
       difficulty: this.getDifficulty(task.priority),
-      completed: task.completed,
-    })),
-  );
+      completed: !!task.completed,
+      typeLabel: task.type === 'daily' ? 'Daily' : 'To Do',
+      pinned: pins.includes(task.id),
+      pinDisabled: !pins.includes(task.id) && pins.length >= 3,
+      focusDisabled:
+        this.productivity.hasActiveSession() ||
+        this.productivity.focusPending() ||
+        !this.productivity.focusConfirmed(),
+    };
+  }
+
+  pinTask(id: string) {
+    const pins = this.productivity.preferences().pinnedTaskIds;
+    if (!pins.includes(id) && pins.length >= 3) return;
+    this.productivity.patchPreferences({
+      pinnedTaskIds: pins.includes(id) ? pins.filter((pin) => pin !== id) : [...pins, id],
+    });
+  }
+
+  focusTask(id: string) {
+    const task = this.findTask(id);
+    if (
+      task &&
+      !task.completed &&
+      !this.completionDisabledReason(task) &&
+      (task.type === 'todo' || task.type === 'daily')
+    ) {
+      this.productivity.start({ id, type: task.type });
+    }
+  }
+
+  private findTask(id: string) {
+    const task = (
+      this.todayMode()
+        ? [...this.todayTodos().data, ...this.todayDailys().data]
+        : this.tasksState().data
+    ).find((task) => task.id === id);
+    return task ? this.withOverrides(task) : undefined;
+  }
+
+  selectToday() {
+    this.completionOverrides.set(new Map());
+    this.difficultyOverrides.set(new Map());
+    this.todayMode.set(true);
+    this.resetViewFeedback();
+    this.habiticaTasksService.refreshTasks();
+    this.refreshToday.next();
+  }
+
+  setTag(tagId: string | null) {
+    this.tagId.set(tagId);
+    this.productivity.patchPreferences({ [this.activeType()]: { tagId } });
+  }
+
+  setSort(sort: 'original' | 'date' | 'difficulty') {
+    this.sort.set(sort);
+    this.productivity.patchPreferences({ todos: { sort } });
+  }
+
+  clearFilters() {
+    this.query.set('');
+    this.productivity.patchPreferences({
+      [this.activeType()]: {
+        status: 'all',
+        due: this.activeType() === 'dailys',
+        tagId: null,
+        ...(this.activeType() === 'todos' ? { sort: 'original' } : {}),
+      },
+    });
+  }
+
+  setDue(due: boolean) {
+    this.onlyDue.set(due);
+    this.productivity.patchPreferences({ [this.activeType()]: { due } });
+  }
 
   emptyMessage = computed(() => {
     if (!this.tasksState().data.length) {
@@ -136,6 +409,7 @@ export class HabiticaTasksComponent {
     return this.activeType() === 'dailys' &&
       this.onlyDue() &&
       !this.query() &&
+      !this.tagId() &&
       this.onlyCompleted() === 'all'
       ? 'Brak Daily przypadających na bieżący dzień Habitiki.'
       : 'Brak zadań pasujących do wybranych filtrów.';
@@ -151,7 +425,8 @@ export class HabiticaTasksComponent {
   }
 
   selectType(type: HabiticaTaskQueryType) {
-    if (type === this.activeType()) return;
+    if (type === this.activeType() && !this.todayMode()) return;
+    this.todayMode.set(false);
     this.filters[this.activeType()] = {
       query: this.query(),
       due: this.onlyDue(),
@@ -160,8 +435,11 @@ export class HabiticaTasksComponent {
     this.activeType.set(type);
     const filters = this.filters[type];
     this.query.set(filters.query);
-    this.onlyDue.set(filters.due);
-    this.onlyCompleted.set(filters.status);
+    const preferences = this.productivity.preferences()[type];
+    this.onlyDue.set(preferences.due);
+    this.onlyCompleted.set(preferences.status);
+    this.tagId.set(preferences.tagId);
+    this.sort.set(preferences.sort ?? 'original');
     // Entering Daily always reads Habitica's current day, even after an earlier visit.
     if (type === 'dailys') this.habiticaTasksService.refreshTasks();
     this.resetViewFeedback();
@@ -171,19 +449,21 @@ export class HabiticaTasksComponent {
   onTabKeydown(event: KeyboardEvent) {
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
     event.preventDefault();
-    const type =
+    const modes = ['todos', 'dailys', 'today'] as const;
+    const current = this.todayMode() ? 2 : this.activeType() === 'todos' ? 0 : 1;
+    const index =
       event.key === 'Home'
-        ? 'todos'
+        ? 0
         : event.key === 'End'
-          ? 'dailys'
-          : this.activeType() === 'todos'
-            ? 'dailys'
-            : 'todos';
-    this.selectType(type);
+          ? 2
+          : (current + (event.key === 'ArrowLeft' ? 2 : 1)) % 3;
+    const type = modes[index];
+    if (type === 'today') this.selectToday();
+    else this.selectType(type);
     const tabs = (event.currentTarget as HTMLElement).querySelectorAll<HTMLButtonElement>(
       '[role="tab"]',
     );
-    tabs[type === 'todos' ? 0 : 1]?.focus();
+    tabs[index]?.focus();
   }
 
   private resetViewFeedback() {
@@ -214,27 +494,33 @@ export class HabiticaTasksComponent {
   }
 
   toggleDueFilter() {
-    this.onlyDue.update((value) => !value);
+    this.setDue(!this.onlyDue());
   }
 
   setCompletionFilter(filter: 'all' | 'open' | 'done') {
     this.onlyCompleted.set(filter);
+    this.productivity.patchPreferences({ [this.activeType()]: { status: filter } });
   }
 
   retryLoad() {
     if (
-      this.tasksState().loading ||
+      (this.todayMode()
+        ? this.todayTodos().loading || this.todayDailys().loading
+        : this.tasksState().loading) ||
       this.completingIds().size > 0 ||
       this.difficultyPendingIds().size > 0
     )
       return;
     this.habiticaTasksService.refreshTasks();
     this.resetViewFeedback();
-    this.refresh.next();
+    this.completionOverrides.set(new Map());
+    this.difficultyOverrides.set(new Map());
+    if (this.todayMode()) this.refreshToday.next();
+    else this.refresh.next();
   }
 
   changeDifficulty({ id, difficulty }: { id: string; difficulty: number }) {
-    const task = this.filteredTasks().find((task) => task.id === id);
+    const task = this.findTask(id);
     if (
       !task ||
       task.type !== 'todo' ||
@@ -258,6 +544,7 @@ export class HabiticaTasksComponent {
     this.habiticaTasksService
       .updateTaskDifficulty(id, priority)
       .pipe(
+        takeUntil(this.productivity.accountChanged$),
         takeUntilDestroyed(this.destroyRef),
         finalize(() =>
           this.difficultyPendingIds.update((ids) => {
@@ -292,11 +579,15 @@ export class HabiticaTasksComponent {
 
   private setTaskCompletion(taskId: string, completed: boolean) {
     const task =
-      this.tasksState().data.find((item) => item.id === taskId) ??
+      this.findTask(taskId) ??
       (this.lastCompletedTask()?.id === taskId ? this.lastCompletedTask() : null);
     if (
       !task ||
-      this.tasksState().loading ||
+      (this.todayMode()
+        ? task.type === 'daily'
+          ? this.todayDailys().loading
+          : this.todayTodos().loading
+        : this.tasksState().loading) ||
       this.completionDisabledReason(task) ||
       this.completingIds().has(taskId) ||
       this.difficultyPendingIds().has(taskId)
@@ -319,6 +610,7 @@ export class HabiticaTasksComponent {
       : this.habiticaTasksService.reopenTask(taskId);
     request
       .pipe(
+        takeUntil(this.productivity.accountChanged$),
         takeUntilDestroyed(this.destroyRef),
         finalize(() =>
           this.completingIds.update((ids) => {
