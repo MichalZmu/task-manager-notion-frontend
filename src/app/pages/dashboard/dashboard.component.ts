@@ -106,7 +106,7 @@ export class DashboardComponent {
   );
 
   habiticaDailyState = toSignal(
-    this.habiticaTasksService.getDailys().pipe(
+    this.habiticaTasksService.getDailys([], [], [], true).pipe(
       map((data) => ({ data, loading: false, error: null })),
       catchError(() =>
         of({

@@ -7,7 +7,7 @@
       <button type="button" class="retry-button" (click)="retry.emit()">Spróbuj ponownie</button>
     </div>
   } @else if (!items().length) {
-    <p class="list-state" role="status">Brak zadań do wyświetlenia.</p>
+    <p class="list-state" role="status">{{ emptyMessage() }}</p>
   } @else {
     <ul class="task-rows" aria-label="Lista zadań">
       @for (item of items(); track item.id) {
@@ -19,7 +19,15 @@
           <button
             type="button"
             class="complete-button"
-            [disabled]="pendingIds().has(item.id) || difficultyPendingIds().has(item.id)"
+            [disabled]="
+              !!item.completionDisabledReason ||
+              pendingIds().has(item.id) ||
+              difficultyPendingIds().has(item.id)
+            "
+            [attr.aria-describedby]="
+              item.completionDisabledReason ? 'completion-reason-' + item.id : null
+            "
+            [title]="item.completionDisabledReason ?? ''"
             [attr.aria-label]="
               pendingIds().has(item.id)
                 ? 'Zapisywanie: ' + item.name
@@ -40,26 +48,36 @@
           </button>
 
           <div class="task-copy">
-            <div class="task-dates">
-              @if (item.createdAt) {
-                <time class="task-date" [attr.datetime]="item.createdAt">
-                  Utworzono: {{ formatDate(item.createdAt) }}
-                </time>
-              } @else {
-                <span class="task-date">Brak daty utworzenia</span>
-              }
-              @if (item.date) {
-                <time
-                  class="task-date task-due-date"
-                  [class.overdue]="isOverdue(item.date)"
-                  [attr.datetime]="item.date"
-                >
-                  {{ isOverdue(item.date) ? 'Po terminie:' : 'Termin:' }}
-                  {{ formatDate(item.date) }}
-                </time>
-              }
-            </div>
+            @if (!item.hideDates) {
+              <div class="task-dates">
+                @if (item.createdAt) {
+                  <time class="task-date" [attr.datetime]="item.createdAt">
+                    Utworzono: {{ formatDate(item.createdAt) }}
+                  </time>
+                } @else {
+                  <span class="task-date">Brak daty utworzenia</span>
+                }
+                @if (item.date) {
+                  <time
+                    class="task-date task-due-date"
+                    [class.overdue]="isOverdue(item.date)"
+                    [attr.datetime]="item.date"
+                  >
+                    {{ isOverdue(item.date) ? 'Po terminie:' : 'Termin:' }}
+                    {{ formatDate(item.date) }}
+                  </time>
+                }
+              </div>
+            }
             <span class="task-name">{{ item.name }}</span>
+            @if (item.scheduleLabel) {
+              <span class="task-schedule">{{ item.scheduleLabel }}</span>
+            }
+            @if (item.completionDisabledReason) {
+              <span class="task-schedule" [id]="'completion-reason-' + item.id">{{
+                item.completionDisabledReason
+              }}</span>
+            }
             @if (completionErrors()[item.id]) {
               <p class="completion-error" role="alert">{{ completionErrors()[item.id] }}</p>
             }
@@ -80,24 +98,32 @@
               class="task-difficulty"
               role="group"
               [attr.aria-label]="
-                item.difficulty === null
-                  ? 'Zmień trudność zadania: ' + item.name + '. Brak poziomu trudności'
-                  : 'Zmień trudność zadania: ' +
+                item.difficultyReadonly
+                  ? 'Trudność zadania: ' +
                     item.name +
-                    '. Poziom trudności: ' +
-                    item.difficulty +
-                    ' z 4'
+                    '. ' +
+                    (item.difficulty === null ? 'Brak poziomu trudności' : item.difficulty + ' z 4')
+                  : item.difficulty === null
+                    ? 'Zmień trudność zadania: ' + item.name + '. Brak poziomu trudności'
+                    : 'Zmień trudność zadania: ' +
+                      item.name +
+                      '. Poziom trudności: ' +
+                      item.difficulty +
+                      ' z 4'
               "
               [title]="
-                item.difficulty === null
-                  ? 'Zmień trudność zadania: ' + item.name + '. Brak poziomu trudności'
-                  : 'Trudność: ' + item.difficulty + '/4'
+                item.difficultyReadonly
+                  ? 'Trudność tylko do odczytu'
+                  : item.difficulty === null
+                    ? 'Zmień trudność zadania: ' + item.name + '. Brak poziomu trudności'
+                    : 'Trudność: ' + item.difficulty + '/4'
               "
             >
               <p-rating
                 #difficultyRating
                 #difficultyModel="ngModel"
                 [ngModel]="item.difficulty ?? 0"
+                [readonly]="!!item.difficultyReadonly"
                 [disabled]="pendingIds().has(item.id) || difficultyPendingIds().has(item.id)"
                 (onRate)="
                   requestDifficultyChange(item, $event.value, difficultyModel, difficultyRating)

@@ -11,6 +11,10 @@ export interface TaskListItem {
   tags: string[];
   difficulty: number | null;
   completed: boolean;
+  hideDates?: boolean;
+  scheduleLabel?: string;
+  completionDisabledReason?: string;
+  difficultyReadonly?: boolean;
 }
 
 @Component({
@@ -24,6 +28,7 @@ export class TaskListComponent {
   items = input.required<TaskListItem[]>();
   loading = input(false);
   error = input<string | null>(null);
+  emptyMessage = input('Brak zadań do wyświetlenia.');
   pendingIds = input<ReadonlySet<string>>(new Set());
   completionErrors = input<Readonly<Record<string, string>>>({});
   difficultyPendingIds = input<ReadonlySet<string>>(new Set());
@@ -110,6 +115,7 @@ export class TaskListComponent {
       value < 1 ||
       value > 4 ||
       value === item.difficulty ||
+      item.difficultyReadonly ||
       this.pendingIds().has(item.id) ||
       this.difficultyPendingIds().has(item.id)
     )
@@ -118,7 +124,12 @@ export class TaskListComponent {
   }
 
   requestCompletion(item: TaskListItem) {
-    if (this.pendingIds().has(item.id) || this.difficultyPendingIds().has(item.id)) return;
+    if (
+      item.completionDisabledReason ||
+      this.pendingIds().has(item.id) ||
+      this.difficultyPendingIds().has(item.id)
+    )
+      return;
 
     if (item.completed) {
       this.reopen.emit(item.id);

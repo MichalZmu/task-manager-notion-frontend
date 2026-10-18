@@ -30,6 +30,7 @@ const habiticaRoutes: Routes = isAppModuleEnabled('habitica')
   : [];
 
 export const routes: Routes = [
+  { path: '__habitica-daily-preview', loadComponent: () => import('./pages/habitica-tasks/habitica-preview').then(m => m.HabiticaPreviewComponent) },
   {
     path: 'auth',
     component: AuthLayoutComponent,

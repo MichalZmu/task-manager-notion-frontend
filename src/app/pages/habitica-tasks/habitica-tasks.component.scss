@@ -225,3 +225,23 @@ summary:focus-visible {
     grid-template-columns: 1fr;
   }
 }
+
+.task-tabs {
+  margin-bottom: 1rem;
+}
+
+.daily-info {
+  margin: 0 0 1rem;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.daily-scope {
+  margin-bottom: 1rem;
+}
+
+[role='tabpanel']:focus-visible {
+  outline: 2px solid var(--color-highlight);
+  outline-offset: 2px;
+}

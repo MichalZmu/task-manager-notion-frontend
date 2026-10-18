@@ -1,10 +1,10 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
-import { Observable, of, tap } from 'rxjs';
+import { defer, map, Observable, of, tap } from 'rxjs';
 import { AuthService } from './auth.service';
 import { environment } from '../../environments/environment';
 import { SortField } from '../models/notion-page.model';
-import { HabiticaDaily, HabiticaTask } from '../models/habitica.model';
+import { HabiticaDaily, HabiticaTask, HabiticaTaskQueryType } from '../models/habitica.model';
 
 export interface Task {
   id: string;
@@ -35,12 +35,14 @@ export class HabticiaTasksService {
   dailys: HabiticaDaily | undefined = undefined;
   private cacheDailys = new Map<string, Observable<HabiticaDaily>>();
   private cacheTasks = new Map<string, Observable<HabiticaTask[]>>();
+  private cacheVersion = 0;
 
   getTasks(
     priorities: string[] = [],
     sortFields: SortField[] = [],
+    type: HabiticaTaskQueryType = 'todos',
   ): Observable<HabiticaTask[] | undefined> {
-    const types = ['todos'];
+    const types = [type];
     const queryKey = this.generateQueryKey([], priorities, sortFields, types);
 
     if (this.cacheTasks.has(queryKey)) {
@@ -61,12 +63,18 @@ export class HabticiaTasksService {
       httpOptions.params = httpOptions.params.set('sort', sortParam);
     }
 
-    return this.httpClient
-      .get<HabiticaTask[]>(`${this.apiUrl}/api/habitica/tasks`, httpOptions)
-      .pipe(
-        tap((data) => (this.tasks = data)),
-        tap((data) => this.cacheTasks.set(queryKey, of(data))),
-      );
+    return defer(() => {
+      const version = this.cacheVersion;
+      return this.httpClient
+        .get<HabiticaTask[]>(`${this.apiUrl}/api/habitica/tasks`, httpOptions)
+        .pipe(
+          tap((data) => {
+            if (version !== this.cacheVersion) return;
+            if (type === 'todos') this.tasks = data;
+            this.cacheTasks.set(queryKey, of(data));
+          }),
+        );
+    });
   }
 
   completeTask(taskId: string): Observable<TaskCompletionResponse> {
@@ -89,12 +97,17 @@ export class HabticiaTasksService {
         { headers: { Authorization: `Bearer ${this.authService.getToken()}` } },
       )
       .pipe(
-        tap(() => {
+        map((result) => {
+          if (result.id !== taskId || result.completed !== completed) {
+            throw new Error('Habitica nie potwierdziła zmiany ukończenia.');
+          }
+          return result;
+        }),
+        tap((result) => {
           this.tasks = this.tasks.map((task) =>
-            task.id === taskId ? { ...task, completed } : task,
+            task.id === taskId ? { ...task, completed: result.completed } : task,
           );
-          this.cacheTasks.clear();
-          this.cacheDailys.clear();
+          this.refreshTasks();
         }),
       );
   }
@@ -111,24 +124,26 @@ export class HabticiaTasksService {
           this.tasks = this.tasks.map((task) =>
             task.id === taskId ? { ...task, priority: result.priority } : task,
           );
-          this.cacheTasks.clear();
-          this.cacheDailys.clear();
+          this.refreshTasks();
         }),
       );
   }
 
   refreshTasks() {
+    this.cacheVersion++;
     this.cacheTasks.clear();
+    this.cacheDailys.clear();
   }
 
   getDailys(
     statuses: string[] = [],
     priorities: string[] = [],
     sortFields: SortField[] = [],
+    fresh = false,
   ): Observable<HabiticaDaily | undefined> {
     const queryKey = this.generateQueryKey(statuses, priorities, sortFields);
 
-    if (this.cacheDailys.has(queryKey)) {
+    if (!fresh && this.cacheDailys.has(queryKey)) {
       const cache = this.cacheDailys.get(queryKey);
       return cache ? cache : of(undefined);
     }
@@ -148,12 +163,18 @@ export class HabticiaTasksService {
       httpOptions.params = httpOptions.params.set('sort', sortParam);
     }
 
-    return this.httpClient
-      .get<HabiticaDaily>(`${this.apiUrl}/api/habitica/daily`, httpOptions)
-      .pipe(
-        tap((data) => (this.dailys = data)),
-        tap((data) => this.cacheDailys.set(queryKey, of(data))),
-      );
+    return defer(() => {
+      const version = this.cacheVersion;
+      return this.httpClient
+        .get<HabiticaDaily>(`${this.apiUrl}/api/habitica/daily`, httpOptions)
+        .pipe(
+          tap((data) => {
+            if (version !== this.cacheVersion) return;
+            this.dailys = data;
+            this.cacheDailys.set(queryKey, of(data));
+          }),
+        );
+    });
   }
 
   private generateQueryKey(

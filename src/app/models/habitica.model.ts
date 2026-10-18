@@ -25,6 +25,7 @@ export interface HabiticaStats {
 }
 
 export type HabiticaTaskType = 'habit' | 'daily' | 'todo' | 'reward';
+export type HabiticaTaskQueryType = 'todos' | 'dailys';
 
 export interface HabiticaTask {
   id: string;
@@ -39,14 +40,10 @@ export interface HabiticaTask {
   completed?: boolean;
 
   isDue?: boolean;
+  unsupportedGroupTask?: boolean;
 
   createdAt?: string | null;
   date?: string | null;
-}
-
-export interface CompleteHabiticaTaskResponse {
-  task: HabiticaTask;
-  alreadyCompleted: boolean;
 }
 
 export type HabiticaTasksResponse = HabiticaTask[];

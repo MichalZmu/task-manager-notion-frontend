@@ -51,6 +51,35 @@ describe('Habitica task list', () => {
     },
   ];
 
+  const dailies: HabiticaTask[] = [
+    {
+      ...tasks[0],
+      id: 'daily-open',
+      type: 'daily',
+      text: 'Read a book',
+      notes: 'Evening routine',
+      isDue: true,
+    },
+    {
+      ...tasks[0],
+      id: 'daily-done',
+      type: 'daily',
+      text: 'Take a walk',
+      completed: true,
+      isDue: true,
+    },
+    { ...tasks[0], id: 'daily-later', type: 'daily', text: 'Weekend workout', isDue: false },
+    { ...tasks[0], id: 'daily-unknown', type: 'daily', text: 'Unknown schedule' },
+    {
+      ...tasks[0],
+      id: 'daily-group',
+      type: 'daily',
+      text: 'Team routine',
+      isDue: true,
+      unsupportedGroupTask: true,
+    },
+  ];
+
   beforeEach(async () => {
     completion = new Subject<TaskCompletionResponse>();
     reopening = new Subject<TaskCompletionResponse>();
@@ -432,5 +461,212 @@ describe('Habitica task list', () => {
     );
     expect(fixture.nativeElement.textContent).toContain('Brak daty utworzenia');
     expect(fixture.nativeElement.querySelector('.task-due-date')).toBeNull();
+  });
+
+  function openDaily() {
+    service.getTasks.and.callFake((_priorities, _sort, type) =>
+      of(type === 'dailys' ? dailies : tasks),
+    );
+    fixture.componentInstance.selectType('dailys');
+    fixture.detectChanges();
+  }
+
+  it('opens Daily on today including completed tasks, with read only difficulty and no deadlines', () => {
+    openDaily();
+    const component = fixture.componentInstance;
+    expect(service.getTasks).toHaveBeenCalledWith([], [], 'dailys');
+    expect(component.listItems().map((item) => item.id)).toEqual([
+      'daily-open',
+      'daily-done',
+      'daily-group',
+    ]);
+    expect(component.onlyDue()).toBeTrue();
+    expect(component.onlyCompleted()).toBe('all');
+    expect(fixture.nativeElement.querySelector('.task-due-date')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.task-dates')).toBeNull();
+    component.changeDifficulty({ id: 'daily-open', difficulty: 4 });
+    const row: HTMLElement = fixture.nativeElement.querySelector('.task-row');
+    (row.querySelectorAll('.p-rating-option')[3] as HTMLElement).click();
+    expect(service.updateTaskDifficulty).not.toHaveBeenCalled();
+    expect(fixture.nativeElement.textContent).toContain('Rozpocznij nowy dzień w Habitica');
+  });
+
+  it('shows non-due and unknown Daily in All with explanations and disabled operations', () => {
+    openDaily();
+    const component = fixture.componentInstance;
+    component.onlyDue.set(false);
+    fixture.detectChanges();
+    expect(component.listItems().length).toBe(5);
+    const buttons: HTMLButtonElement[] = Array.from(
+      fixture.nativeElement.querySelectorAll('.complete-button'),
+    );
+    expect(buttons.map((button) => button.disabled)).toEqual([false, false, true, true, true]);
+    expect(fixture.nativeElement.textContent).toContain('Nie przypada na bieżący dzień Habitiki');
+    expect(fixture.nativeElement.textContent).toContain('Habitica nie podała');
+    expect(fixture.nativeElement.textContent).toContain('Zadanie grupowe');
+    for (const id of ['daily-later', 'daily-unknown', 'daily-group']) {
+      component.completeTask(id);
+      component.reopenTask(id);
+    }
+    expect(service.completeTask).not.toHaveBeenCalled();
+    expect(service.reopenTask).not.toHaveBeenCalled();
+  });
+
+  it('combines notes search, day scope and completion, preserving independent To Do filters', () => {
+    const component = fixture.componentInstance;
+    component.query.set('report');
+    component.setCompletionFilter('open');
+    openDaily();
+    expect(component.query()).toBe('');
+    component.query.set('evening');
+    expect(component.listItems().map((item) => item.id)).toEqual(['daily-open']);
+    component.setCompletionFilter('done');
+    expect(component.listItems()).toEqual([]);
+    component.selectType('todos');
+    expect(component.query()).toBe('report');
+    expect(component.onlyCompleted()).toBe('open');
+    component.selectType('dailys');
+    expect(component.query()).toBe('evening');
+    expect(component.onlyCompleted()).toBe('done');
+    expect(service.refreshTasks).toHaveBeenCalledTimes(2);
+  });
+
+  it('completes and undoes a Daily only after confirmation, blocking duplicate requests', () => {
+    openDaily();
+    const component = fixture.componentInstance;
+    component.completeTask('daily-open');
+    component.completeTask('daily-open');
+    expect(service.completeTask).toHaveBeenCalledOnceWith('daily-open');
+    expect(component.listItems()[0].completed).toBeFalse();
+    completion.next({ id: 'daily-open', completed: true });
+    completion.complete();
+    fixture.detectChanges();
+    expect(component.listItems()[0].completed).toBeTrue();
+    fixture.nativeElement.querySelector('.undo-button').click();
+    component.reopenTask('daily-open');
+    expect(service.reopenTask).toHaveBeenCalledOnceWith('daily-open');
+    reopening.next({ id: 'daily-open', completed: false });
+    reopening.complete();
+    expect(component.listItems()[0].completed).toBeFalse();
+  });
+
+  it('keeps Daily unchanged after failure and supports retry', () => {
+    openDaily();
+    const component = fixture.componentInstance;
+    component.completeTask('daily-open');
+    completion.error(new Error('Confirmation failed'));
+    fixture.detectChanges();
+    expect(component.listItems()[0].completed).toBeFalse();
+    expect(fixture.nativeElement.querySelector('.completion-error')).not.toBeNull();
+    service.completeTask.and.returnValue(of({ id: 'daily-open', completed: true }));
+    component.completeTask('daily-open');
+    expect(component.listItems()[0].completed).toBeTrue();
+  });
+
+  it('ignores old list responses after a tab switch', () => {
+    const oldTodos = new Subject<HabiticaTask[]>();
+    service.getTasks.and.returnValue(oldTodos);
+    fixture.componentInstance.retryLoad();
+    openDaily();
+    oldTodos.next(tasks);
+    oldTodos.complete();
+    expect(fixture.componentInstance.listItems()[0].id).toBe('daily-open');
+  });
+
+  it('does not show completion or failure from a previous tab in the current view', () => {
+    const component = fixture.componentInstance;
+    component.completeTask('one');
+    openDaily();
+    completion.next({ id: 'one', completed: true });
+    completion.complete();
+    expect(component.completionNotice()).toBe('');
+    expect(component.lastCompletedTask()).toBeNull();
+    component.reopenTask('daily-done');
+    component.selectType('todos');
+    reopening.error(new Error('Unavailable'));
+    expect(component.completionErrors()).toEqual({});
+    expect(component.completionNotice()).toBe('');
+  });
+
+  it('refreshes Daily from a new Habitica day and invalidates even an undo for a still completed task', () => {
+    openDaily();
+    const component = fixture.componentInstance;
+    service.completeTask.and.returnValue(of({ id: 'daily-open', completed: true }));
+    component.completeTask('daily-open');
+    service.getTasks.and.returnValue(of([{ ...dailies[0], completed: true }]));
+    component.retryLoad();
+    expect(component.lastCompletedTask()).toBeNull();
+    expect(component.completionNotice()).toBe('');
+    service.getTasks.and.returnValue(of([{ ...dailies[0], completed: false }]));
+    component.retryLoad();
+    expect(component.listItems()[0].completed).toBeFalse();
+  });
+
+  it('distinguishes empty Daily, no due tasks, filtered results, loading and load failure', () => {
+    openDaily();
+    const component = fixture.componentInstance;
+    component.query.set('no matching routine');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Brak zadań pasujących');
+    component.query.set('');
+    service.getTasks.and.returnValue(of([dailies[2], dailies[3]]));
+    component.retryLoad();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Brak Daily przypadających');
+    service.getTasks.and.returnValue(of([]));
+    component.retryLoad();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Nie masz jeszcze Daily');
+    const load = new Subject<HabiticaTask[]>();
+    service.getTasks.and.returnValue(load);
+    component.retryLoad();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Ładowanie zadań');
+    load.error(new Error('Unavailable'));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Nie udało się pobrać Daily');
+    service.getTasks.and.returnValue(of(dailies));
+    fixture.nativeElement.querySelector('.retry-button').click();
+    fixture.detectChanges();
+    expect(component.listItems().length).toBe(3);
+  });
+
+  it('switches tabs with arrows, Home and End and exposes the selected panel', () => {
+    service.getTasks.and.callFake((_priorities, _sort, type) =>
+      of(type === 'dailys' ? dailies : tasks),
+    );
+    const tabs: HTMLButtonElement[] = Array.from(
+      fixture.nativeElement.querySelectorAll('[role="tab"]'),
+    );
+    tabs[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    fixture.detectChanges();
+    expect(tabs[1].getAttribute('aria-selected')).toBe('true');
+    expect(tabs[1].tabIndex).toBe(0);
+    expect(tabs[0].tabIndex).toBe(-1);
+    tabs[1].dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }));
+    fixture.detectChanges();
+    expect(tabs[0].getAttribute('aria-selected')).toBe('true');
+    tabs[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }));
+    fixture.detectChanges();
+    expect(
+      fixture.nativeElement.querySelector('[role="tabpanel"]').getAttribute('aria-labelledby'),
+    ).toBe('dailys-tab');
+  });
+
+  it('keeps Daily completion over browser midnight without a Habitica refresh', () => {
+    jasmine.clock().install();
+    try {
+      jasmine.clock().mockDate(new Date('2026-10-16T21:59:00.000Z'));
+      openDaily();
+      const component = fixture.componentInstance;
+      const requests = service.getTasks.calls.count();
+      jasmine.clock().mockDate(new Date('2026-10-17T00:01:00.000Z'));
+      fixture.detectChanges();
+      expect(component.listItems().find((item) => item.id === 'daily-done')?.completed).toBeTrue();
+      expect(service.getTasks.calls.count()).toBe(requests);
+      expect(service.reopenTask).not.toHaveBeenCalled();
+    } finally {
+      jasmine.clock().uninstall();
+    }
   });
 });
