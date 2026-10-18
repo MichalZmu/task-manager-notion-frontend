@@ -1,5 +1,11 @@
 import { Component, OnInit, output } from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  AbstractControl,
+  FormBuilder,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { NgClass } from '@angular/common';
@@ -25,42 +31,51 @@ export class RegistrationComponent implements OnInit {
     private authService: AuthService,
     private router: Router,
   ) {
-    this.registerForm = this.formBuilder.group({
-      email: ['', [Validators.required, Validators.email]],
-      password: ['', [Validators.required, Validators.minLength(6)]],
-      confirmPassword: ['', [Validators.required, Validators.minLength(6)]],
-      acceptTerms: [false, [Validators.requiredTrue]],
-    });
+    this.registerForm = this.formBuilder.group(
+      {
+        email: ['', [Validators.required, Validators.email]],
+        password: ['', [Validators.required, Validators.minLength(6), Validators.maxLength(72)]],
+        confirmPassword: [
+          '',
+          [Validators.required, Validators.minLength(6), Validators.maxLength(72)],
+        ],
+        acceptTerms: [false, [Validators.requiredTrue]],
+      },
+      {
+        validators: (group: AbstractControl) =>
+          group.get('password')?.value === group.get('confirmPassword')?.value
+            ? null
+            : { matching: true },
+      },
+    );
   }
 
   ngOnInit(): void {
     if (this.authService.isAuthenticated()) {
       this.router.navigate([DEFAULT_APP_ROUTE]);
-    } else {
-      this.router.navigate(['/auth/login']);
     }
   }
 
   onSubmit(): void {
-    if (this.registerForm.invalid) {
+    this.registerForm.markAllAsTouched();
+    if (this.isSubmitting || this.registerForm.invalid) {
       return;
     }
     this.isSubmitting = true;
     this.errorMessage = null;
 
-    const { email, password, acceptTerms } = this.registerForm.value;
+    const { email, password } = this.registerForm.value;
 
     this.authService
-      .register(email, password, acceptTerms)
+      .register(email, password)
       .pipe(finalize(() => (this.isSubmitting = false)))
       .subscribe({
         next: () => {
           this.router.navigate([DEFAULT_APP_ROUTE]);
         },
         error: (error: ApiError) => {
-          console.log('error: ', error);
-          if (error.status === 401) {
-            this.errorMessage = 'Nieprawidłowy email lub hasło';
+          if (error.status === 409) {
+            this.errorMessage = 'Konto z tym adresem email już istnieje.';
           } else {
             this.errorMessage = error.message;
           }

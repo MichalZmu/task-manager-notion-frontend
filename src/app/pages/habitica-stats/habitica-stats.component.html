@@ -1,7 +1,13 @@
 <div class="habitica-container">
   <header class="pixel-header">
     <div class="logo-area">
-      <svg class="gryphon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <svg
+        class="gryphon-icon"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+      >
         <path
           d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"
           stroke-linecap="round"
@@ -12,76 +18,115 @@
     </div>
   </header>
 
-  <div class="stats-grid">
-    <div class="stat-card daily-card">
-      <div class="card-header">
-        <span class="icon">📅</span>
-        <h2>Codzienne</h2>
-      </div>
-
-      <div class="card-body">
-        <div class="big-number">
-          {{ stats()?.daily?.done }}<span class="divider">/</span>{{ stats()?.daily?.total }}
+  @if (statsState().loading) {
+    <p role="status">Ładowanie bieżącego podsumowania…</p>
+  }
+  @if (statsState().error) {
+    <p role="alert">
+      {{ statsState().error }}
+      @if (statsState().unauthorized) {
+        <a routerLink="/auth/login">Zaloguj się ponownie</a>
+      } @else {
+        <button type="button" (click)="retryStats()">Spróbuj ponownie</button>
+      }
+    </p>
+  }
+  @if (stats()) {
+    <div class="stats-grid">
+      <div class="stat-card daily-card">
+        <div class="card-header">
+          <span class="icon">📅</span>
+          <h2>Codzienne</h2>
         </div>
-        <p class="subtitle">Zadań ukończonych</p>
 
-        <div class="progress-container">
-          <div class="progress-bar daily-bar" [style.width.%]="dailyPercentage()"></div>
-        </div>
-        <div class="progress-text">{{ dailyPercentage() }}% ukończono</div>
+        <div class="card-body">
+          <div class="big-number">
+            {{ stats()?.daily?.done }}<span class="divider">/</span>{{ stats()?.daily?.total }}
+          </div>
+          <p class="subtitle">Zadań ukończonych</p>
 
-        <div class="remaining-badge">
-          Do zrobienia: <strong>{{ stats()?.daily?.remaining }}</strong>
-        </div>
-      </div>
-    </div>
+          <div class="progress-container">
+            <div class="progress-bar daily-bar" [style.width.%]="dailyPercentage()"></div>
+          </div>
+          <div class="progress-text">{{ dailyPercentage() }}% ukończono</div>
 
-    <div class="stat-card todo-card">
-      <div class="card-header">
-        <span class="icon">✅</span>
-        <h2>Do zrobienia</h2>
-      </div>
-
-      <div class="card-body">
-        <div class="big-number">
-          {{ stats()?.todos?.done }}<span class="divider">/</span>{{ stats()?.todos?.total }}
-        </div>
-        <p class="subtitle">Zadań odhaczonych</p>
-
-        <div class="progress-container">
-          <div class="progress-bar todo-bar" [style.width.%]="todoPercentage()"></div>
-        </div>
-        <div class="progress-text">{{ todoPercentage() }}% ukończono</div>
-
-        <div class="remaining-badge">
-          Pozostało: <strong>{{ stats()?.todos?.remaining }}</strong>
+          <div class="remaining-badge">
+            Do zrobienia: <strong>{{ stats()?.daily?.remaining }}</strong>
+          </div>
         </div>
       </div>
-    </div>
-  </div>
 
-  <div class="stats-grid">
-    <div class="stat-card todo-card">
-      <div class="card-header">
-        <span class="icon">📈</span>
-        <h2>Ukończone</h2>
-      </div>
+      <div class="stat-card todo-card">
+        <div class="card-header">
+          <span class="icon">✅</span>
+          <h2>Do zrobienia</h2>
+        </div>
 
-      <div class="card-body">
-        <div id="chart">
-          <apx-chart
-            [series]="activityChartOptions().series!"
-            [chart]="activityChartOptions().chart!"
-            [xaxis]="activityChartOptions().xaxis!"
-            [title]="activityChartOptions().title!"
-            [colors]="activityChartOptions().colors!"
-            [plotOptions]="activityChartOptions().plotOptions!"
-          ></apx-chart>
+        <div class="card-body">
+          <div class="big-number">
+            {{ stats()?.todos?.done }}<span class="divider">/</span>{{ stats()?.todos?.total }}
+          </div>
+          <p class="subtitle">Zadań odhaczonych</p>
+
+          <div class="progress-container">
+            <div class="progress-bar todo-bar" [style.width.%]="todoPercentage()"></div>
+          </div>
+          <div class="progress-text">{{ todoPercentage() }}% ukończono</div>
+
+          <div class="remaining-badge">
+            Pozostało: <strong>{{ stats()?.todos?.remaining }}</strong>
+          </div>
         </div>
       </div>
     </div>
-  </div>
+  }
+  @if (historyState().loading) {
+    <p role="status">Ładowanie zapisów historii…</p>
+  }
+  @if (historyState().error) {
+    <p role="alert">
+      {{ historyState().error }}
+      @if (historyState().unauthorized) {
+        <a routerLink="/auth/login">Zaloguj się ponownie</a>
+      } @else {
+        <button type="button" (click)="retryHistory()">Spróbuj ponownie</button>
+      }
+    </p>
+  }
+  @if (history(); as data) {
+    <p>
+      {{ data.coverage.note }} Strefa: Europe/Warsaw.
+      @if (data.coverage.firstRecordedAt) {
+        Najstarszy dostępny zapis: {{ data.coverage.firstRecordedAt }}.
+      } @else {
+        Brak zapisów przypisanych do tego konta.
+      }
+    </p>
+    <button type="button" (click)="retryHistory()" [disabled]="historyState().loading">
+      Odśwież historię
+    </button>
+    <div class="stats-grid">
+      <div class="stat-card todo-card">
+        <div class="card-header">
+          <span class="icon">📈</span>
+          <h2>Akcje up i down</h2>
+        </div>
 
+        <div class="card-body">
+          <div id="chart">
+            <apx-chart
+              [series]="activityChartOptions().series!"
+              [chart]="activityChartOptions().chart!"
+              [xaxis]="activityChartOptions().xaxis!"
+              [title]="activityChartOptions().title!"
+              [colors]="activityChartOptions().colors!"
+              [plotOptions]="activityChartOptions().plotOptions!"
+            ></apx-chart>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
   <div class="stats-grid calendar-grid">
     <div class="stat-card calendar-card">
       <div class="card-header calendar-header">
@@ -91,67 +136,86 @@
         </div>
 
         <div class="calendar-controls">
-          <button type="button" class="month-button" (click)="previousMonth()">‹</button>
+          <button
+            type="button"
+            class="month-button"
+            aria-label="Poprzedni miesiąc"
+            (click)="previousMonth()"
+          >
+            ‹
+          </button>
           <span class="month-label">{{ calendarMonthLabel() }}</span>
-          <button type="button" class="month-button" (click)="nextMonth()">›</button>
+          <button
+            type="button"
+            class="month-button"
+            aria-label="Następny miesiąc"
+            (click)="nextMonth()"
+          >
+            ›
+          </button>
         </div>
       </div>
 
-      <div class="card-body calendar-body">
-        <p class="calendar-intro">
-          Kliknij dzień, aby zobaczyć, które daily zostały wykonane. Podświetlone pola oznaczają dni z ukończonym daily.
-        </p>
+      @if (history()) {
+        <div class="card-body calendar-body">
+          <p class="calendar-intro">
+            Ukończone Daily według ostatniej zapisanej akcji z aplikacji w danym dniu Europe/Warsaw.
+            Późniejsze cofnięcie usuwa ukończenie. To nie jest pełny stan cyklu Habitiki.
+          </p>
 
-        <div class="calendar-weekdays">
-          @for (label of weekDays; track label) {
-            <span>{{ label }}</span>
-          }
-        </div>
-
-        <div class="calendar-month">
-          @for (day of calendarDays(); track day.isoDate) {
-            <button
-              type="button"
-              class="calendar-day"
-              [class.is-outside]="!day.inCurrentMonth"
-              [class.is-today]="day.isToday"
-              [class.is-active]="day.isSelected"
-              [class.has-daily]="hasCompletedDailies(day)"
-              (click)="selectDay(day.isoDate)"
-            >
-              <span class="day-number">{{ day.dayNumber }}</span>
-
-              @if (day.completedDailies.length) {
-                <span class="day-count">{{ day.completedDailies.length }}</span>
-                <div class="day-preview">
-                  @for (daily of day.completedDailies.slice(0, 2); track daily) {
-                    <span>{{ daily }}</span>
-                  }
-                </div>
-              } @else {
-                <span class="day-empty">No daily</span>
-              }
-            </button>
-          }
-        </div>
-
-        <div class="selected-day-card">
-          <div class="selected-day-head">
-            <h3>{{ selectedDayLabel() }}</h3>
-            <span>{{ selectedDayDetails().completedDailies.length }} daily done</span>
+          <div class="calendar-weekdays">
+            @for (label of weekDays; track label) {
+              <span>{{ label }}</span>
+            }
           </div>
 
-          @if (selectedDayDetails().completedDailies.length) {
-            <ul class="selected-day-list">
-              @for (daily of selectedDayDetails().completedDailies; track daily) {
-                <li>{{ daily }}</li>
-              }
-            </ul>
-          } @else {
-            <p class="selected-day-empty">Brak wykonanych daily w tym dniu.</p>
-          }
+          <div class="calendar-month">
+            @for (day of calendarDays(); track day.isoDate) {
+              <button
+                type="button"
+                class="calendar-day"
+                [class.is-outside]="!day.inCurrentMonth"
+                [class.is-today]="day.isToday"
+                [class.is-active]="day.isSelected"
+                [class.has-daily]="hasCompletedDailies(day)"
+                (click)="selectDay(day.isoDate)"
+              >
+                <span class="day-number">{{ day.dayNumber }}</span>
+
+                @if (day.completedDailies.length) {
+                  <span class="day-count">{{ day.completedDailies.length }}</span>
+                  <div class="day-preview">
+                    @for (daily of day.completedDailies.slice(0, 2); track daily.id) {
+                      <span>{{ daily.text }}</span>
+                    }
+                  </div>
+                } @else {
+                  <span class="day-empty">Brak zapisu</span>
+                }
+              </button>
+            }
+          </div>
+
+          <div class="selected-day-card">
+            <div class="selected-day-head">
+              <h3>{{ selectedDayLabel() }}</h3>
+              <span>{{ selectedDayDetails().completedDailies.length }} Daily według zapisów</span>
+            </div>
+
+            @if (selectedDayDetails().completedDailies.length) {
+              <ul class="selected-day-list">
+                @for (daily of selectedDayDetails().completedDailies; track daily.id) {
+                  <li>{{ daily.text }}</li>
+                }
+              </ul>
+            } @else {
+              <p class="selected-day-empty">
+                Brak ukończonych Daily w dostępnych zapisach tego dnia.
+              </p>
+            }
+          </div>
         </div>
-      </div>
+      }
     </div>
   </div>
 </div>

@@ -56,7 +56,14 @@ describe('Dashboard focus report', () => {
             changes$: new Subject(),
           },
         },
-        { provide: HabiticaHistoryService, useValue: { getHistory: () => of({ data: [] }) } },
+        {
+          provide: HabiticaHistoryService,
+          useValue: {
+            watchHistory: () => of({ data: { data: [] }, loading: false, error: null }),
+            watchSummary: () => of({ data: undefined, loading: false, error: null }),
+            refresh: () => {},
+          },
+        },
         { provide: NotionTasksService, useValue: {} },
       ],
     }).compileComponents();

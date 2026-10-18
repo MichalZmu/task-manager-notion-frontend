@@ -37,12 +37,14 @@ export class HabticiaTasksService {
   private cacheTasks = new Map<string, Observable<HabiticaTask[]>>();
   private cacheVersion = 0;
   private accountToken: string | null | undefined;
+  private completionOperations = new Map<string, string>();
   readonly changes$ = new Subject<TaskCompletionResponse | TaskDifficultyResponse>();
 
   private ensureAccount() {
     const token = this.authService.getToken();
     if (token !== this.accountToken) {
       this.accountToken = token;
+      this.completionOperations.clear();
       this.tasks = [];
       this.dailys = undefined;
       this.refreshTasks();
@@ -105,10 +107,13 @@ export class HabticiaTasksService {
   ): Observable<TaskCompletionResponse> {
     const account = this.ensureAccount();
     const action = completed ? 'complete' : 'uncomplete';
+    const key = `${taskId}:${completed}`;
+    const operationId = this.completionOperations.get(key) ?? crypto.randomUUID();
+    this.completionOperations.set(key, operationId);
     return this.httpClient
       .post<TaskCompletionResponse>(
         `${this.apiUrl}/api/habitica/tasks/${encodeURIComponent(taskId)}/${action}`,
-        {},
+        { operationId },
         { headers: { Authorization: `Bearer ${this.authService.getToken()}` } },
       )
       .pipe(
@@ -120,6 +125,7 @@ export class HabticiaTasksService {
         }),
         tap((result) => {
           if (account !== this.authService.getToken()) return;
+          this.completionOperations.delete(key);
           this.tasks = this.tasks.map((task) =>
             task.id === taskId ? { ...task, completed: result.completed } : task,
           );

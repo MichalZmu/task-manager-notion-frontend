@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, Subject, tap } from 'rxjs';
 import { AuthService } from './auth.service';
 import { environment } from '../../environments/environment';
 
@@ -11,12 +11,14 @@ export interface ProductivityGoals {
   consistencyDaysTarget: number | null;
 }
 
+export interface HabiticaIntegration {
+  configured: boolean;
+  state: 'missing' | 'connected' | 'unverified';
+  habiticaUserId?: string;
+}
 export interface SettingsResponse {
-  message: string;
-  user: {
-    habiticaUserId: string;
-    isHabiticaConfigured: boolean;
-  };
+  message?: string;
+  integration: HabiticaIntegration;
 }
 
 export interface ProductivityGoalsResponse {
@@ -28,9 +30,16 @@ export interface ProductivityGoalsResponse {
   providedIn: 'root',
 })
 export class UserService {
+  readonly integrationChanges$ = new Subject<void>();
   private http = inject(HttpClient);
   private authService = inject(AuthService);
   private apiUrl = environment.apiUrl;
+
+  getHabiticaSettings(): Observable<SettingsResponse> {
+    return this.http.get<SettingsResponse>(`${this.apiUrl}/api/user/habitica`, {
+      headers: this.getAuthHeaders(),
+    });
+  }
 
   updateHabiticaSettings(userId: string, apiKey: string): Observable<SettingsResponse> {
     const body = {
@@ -38,9 +47,11 @@ export class UserService {
       habiticaApiKey: apiKey,
     };
 
-    return this.http.put<SettingsResponse>(`${this.apiUrl}/api/user/habitica`, body, {
-      headers: this.getAuthHeaders(),
-    });
+    return this.http
+      .put<SettingsResponse>(`${this.apiUrl}/api/user/habitica`, body, {
+        headers: this.getAuthHeaders(),
+      })
+      .pipe(tap(() => this.integrationChanges$.next()));
   }
 
   getProductivityGoals(): Observable<ProductivityGoalsResponse> {

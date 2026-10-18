@@ -2,7 +2,7 @@ import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angula
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { takeUntil } from 'rxjs';
 import { ButtonModule } from 'primeng/button';
-import { ProductivityGoals, UserService } from '../../services/user.service';
+import { HabiticaIntegration, ProductivityGoals, UserService } from '../../services/user.service';
 import { ProductivityService } from '../../services/productivity.service';
 
 @Component({
@@ -16,6 +16,9 @@ export class SettingsComponent implements OnInit {
   private productivity = inject(ProductivityService);
   private destroyRef = inject(DestroyRef);
 
+  integration = signal<HabiticaIntegration | null>(null);
+  integrationLoading = signal(false);
+  integrationError = signal('');
   habiticaUserId = signal<string>('');
   habiticaApiKey = signal<string>('');
 
@@ -33,7 +36,7 @@ export class SettingsComponent implements OnInit {
   goalsLoadError = signal(false);
 
   isValid = computed(() => {
-    return this.habiticaUserId().length > 0 && this.habiticaApiKey().length > 0;
+    return this.habiticaUserId().trim().length > 0 && this.habiticaApiKey().trim().length > 0;
   });
 
   areGoalsValid = computed(() => {
@@ -49,6 +52,7 @@ export class SettingsComponent implements OnInit {
 
   ngOnInit() {
     this.loadGoals();
+    this.loadIntegration();
     this.productivity.accountChanged$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.applyGoals({
         dailyTarget: null,
@@ -58,6 +62,11 @@ export class SettingsComponent implements OnInit {
       });
       this.habiticaUserId.set('');
       this.habiticaApiKey.set('');
+      this.integration.set(null);
+      this.integrationLoading.set(false);
+      this.saveStatus.set('idle');
+      this.isSaving.set(false);
+      this.loadIntegration();
       this.goalsStatus.set('idle');
       this.isSavingGoals.set(false);
       this.loadGoals();
@@ -89,7 +98,7 @@ export class SettingsComponent implements OnInit {
   }
 
   saveSettings() {
-    if (!this.isValid()) return;
+    if (!this.isValid() || this.isSaving() || this.integrationLoading()) return;
 
     this.isSaving.set(true);
     this.saveStatus.set('idle');
@@ -98,14 +107,44 @@ export class SettingsComponent implements OnInit {
       .updateHabiticaSettings(this.habiticaUserId(), this.habiticaApiKey())
       .pipe(takeUntil(this.productivity.accountChanged$), takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: () => {
+        next: (response) => {
+          this.habiticaApiKey.set('');
+          this.integration.set(response.integration);
           this.isSaving.set(false);
           this.saveStatus.set('success');
         },
         error: (err) => {
-          console.error(err);
+          this.integrationError.set(
+            err.error?.error ??
+              'Nie udało się zapisać integracji. Poprzednia konfiguracja pozostaje aktywna.',
+          );
           this.isSaving.set(false);
           this.saveStatus.set('error');
+        },
+      });
+  }
+
+  loadIntegration() {
+    if (this.integrationLoading()) return;
+    this.integrationLoading.set(true);
+    this.integrationError.set('');
+    this.userService
+      .getHabiticaSettings()
+      .pipe(takeUntil(this.productivity.accountChanged$), takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (response) => {
+          this.integration.set(response.integration);
+          this.habiticaUserId.set(response.integration.habiticaUserId ?? '');
+          this.habiticaApiKey.set('');
+          this.integrationLoading.set(false);
+        },
+        error: (error) => {
+          this.integrationLoading.set(false);
+          this.integrationError.set(
+            error.status === 401
+              ? 'Sesja wygasła. Zaloguj się ponownie.'
+              : 'Nie udało się sprawdzić integracji.',
+          );
         },
       });
   }

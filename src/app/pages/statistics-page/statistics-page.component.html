@@ -13,6 +13,11 @@
       </p>
     </div>
   </header>
+  <p class="warning-box">
+    Akcje z aplikacji w bieżącym tygodniu kalendarzowym (pon.–niedz., Europe/Warsaw). Dostępne
+    zapisy nie obejmują całej historii Habitiki.
+    <button class="link-button" type="button" (click)="refreshHistory()">Odśwież historię</button>
+  </p>
 
   <app-focus-statistics />
 
@@ -47,7 +52,7 @@
 
     <article class="summary-card">
       <span class="label">Recent activity</span>
-      <strong>{{ summary().historyCount }}</strong>
+      <strong>{{ summary().historyCount ?? '—' }}</strong>
       <p>ostatnich wpisow aktywnosci</p>
     </article>
   </section>

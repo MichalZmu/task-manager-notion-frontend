@@ -180,29 +180,25 @@ export class DashboardComponent {
   );
 
   historyState = toSignal(
-    this.habiticaHistoryService.getHistory([], 50).pipe(
-      map((data) => ({ data: data?.data ?? [], loading: false, error: null })),
-      catchError(() =>
-        of({
-          data: [] as HabiticaHistoryItemDto[],
-          loading: false,
-          error: 'Nie udalo sie pobrac historii aktywnosci.',
-        }),
-      ),
-      startWith({
-        data: [] as HabiticaHistoryItemDto[],
-        loading: true,
-        error: null,
-      }),
-    ),
+    this.habiticaHistoryService
+      .watchHistory([], 50)
+      .pipe(map((state) => ({ ...state, data: state.data?.data ?? [] }))),
     {
       initialValue: {
         data: [] as HabiticaHistoryItemDto[],
         loading: true,
         error: null,
-      } satisfies ResourceState<HabiticaHistoryItemDto[]>,
+        unauthorized: false,
+      },
     },
   );
+  weekState = toSignal(this.habiticaHistoryService.watchSummary(), {
+    initialValue: { data: undefined, loading: true, error: null, unauthorized: false },
+  });
+  historyCoverage = computed(() => this.weekState().data?.coverage);
+  refreshHistory() {
+    this.habiticaHistoryService.refresh();
+  }
 
   goalsState = toSignal(
     this.refresh$.pipe(
@@ -265,6 +261,7 @@ export class DashboardComponent {
       this.habiticaTasksState().error,
       this.habiticaDailyState().error,
       this.historyState().error,
+      this.weekState().error,
       this.goalsState().error,
     ].filter(Boolean),
   );
@@ -311,8 +308,9 @@ export class DashboardComponent {
         tone: 'blue',
       },
       {
-        label: 'Recent activity',
-        value: String(history.length),
+        label: 'Ostatnie zapisy (do 50)',
+        value:
+          this.historyState().loading || this.historyState().error ? '—' : String(history.length),
         hint: `${habiticaTasks.length} taskow w Habitica`,
         tone: 'slate',
       },
@@ -366,26 +364,7 @@ export class DashboardComponent {
     return Math.round((counts.done / counts.total) * 100);
   });
 
-  activeDaysThisWeek = computed(() => {
-    const today = new Date();
-    const validDates = new Set<string>();
-
-    for (let offset = 0; offset < 7; offset += 1) {
-      const date = new Date(today);
-      date.setDate(today.getDate() - offset);
-      validDates.add(this.toIsoDate(date));
-    }
-
-    const activeDates = new Set(
-      this.historyState()
-        .data.filter(
-          (item) => item.direction === 'up' && validDates.has(this.toIsoDate(item.createdAt)),
-        )
-        .map((item) => this.toIsoDate(item.createdAt)),
-    );
-
-    return activeDates.size;
-  });
+  activeDaysThisWeek = computed(() => this.weekState().data?.activeDays ?? null);
 
   goalsOverview = computed<GoalProgressCard[]>(() => {
     const goals = this.goalsState().data;
@@ -412,11 +391,11 @@ export class DashboardComponent {
       ),
       this.createGoalCard(
         'consistency',
-        'Active days this week',
+        'Aktywne dni tygodnia (pon.–niedz., Europe/Warsaw)',
         activeDays,
         goals.consistencyDaysTarget,
-        'days',
-        true,
+        'dni',
+        !!this.weekState().data && !this.weekState().loading && !this.weekState().error,
       ),
       this.createGoalCard(
         'focus',
@@ -480,7 +459,7 @@ export class DashboardComponent {
     const diffDays = Math.round(diffHours / 24);
     if (diffDays < 7) return `${diffDays} d temu`;
 
-    return date.toLocaleDateString();
+    return date.toLocaleDateString('pl-PL', { timeZone: 'Europe/Warsaw' });
   }
 
   private createGoalCard(
@@ -499,7 +478,7 @@ export class DashboardComponent {
         target,
         unit,
         progress: 0,
-        deltaText: 'Wynik niedostępny — odśwież odczyt czasu.',
+        deltaText: 'Wynik niedostępny — ponów odczyt danych.',
         status: 'untracked',
         tracked,
       };
@@ -537,13 +516,5 @@ export class DashboardComponent {
       status: remaining <= 0 ? 'ahead' : 'behind',
       tracked,
     };
-  }
-
-  private toIsoDate(value: string | Date): string {
-    const date = value instanceof Date ? value : new Date(value);
-    const year = date.getFullYear();
-    const month = `${date.getMonth() + 1}`.padStart(2, '0');
-    const day = `${date.getDate()}`.padStart(2, '0');
-    return `${year}-${month}-${day}`;
   }
 }

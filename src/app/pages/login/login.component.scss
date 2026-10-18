@@ -3,7 +3,7 @@
   justify-content: center;
   align-items: center;
   min-height: 100vh;
-  background-color: #f5f5f5;
+  background-color: var(--bg-app);
   padding: 88px 20px 24px;
   overflow-y: auto;
   position: relative;
@@ -14,7 +14,7 @@
   max-width: 400px;
   margin-top: 56px;
   padding: 30px 30px 30px;
-  background-color: white;
+  background-color: var(--bg-surface);
   border-radius: 8px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
   position: relative;
@@ -35,12 +35,12 @@
 
   h2 {
     margin-bottom: 8px;
-    color: #333;
+    color: var(--text-main);
     font-weight: 600;
   }
 
   p {
-    color: #666;
+    color: var(--text-muted);
     margin: 0;
   }
 }
@@ -68,25 +68,27 @@
     display: block;
     margin-bottom: 6px;
     font-weight: 500;
-    color: #333;
+    color: var(--text-main);
   }
 
   input[type='email'],
   input[type='password'] {
     width: 100%;
+    color: var(--text-strong);
+    background: var(--bg-surface);
     padding: 12px;
-    border: 1px solid #ddd;
+    border: 1px solid var(--border-color);
     border-radius: 4px;
     font-size: 16px;
     transition: border-color 0.2s;
 
     &:focus {
       outline: none;
-      border-color: #4a90e2;
+      border-color: var(--color-secondary);
     }
 
     &.invalid {
-      border-color: #e74c3c;
+      border-color: var(--color-error);
     }
   }
 }
@@ -105,14 +107,14 @@
 }
 
 .validation-message {
-  color: #e74c3c;
+  color: var(--text-danger-strong);
   font-size: 14px;
   margin-top: 4px;
 }
 
 .error-message {
-  background-color: #fdecea;
-  color: #e74c3c;
+  background-color: var(--bg-danger-soft);
+  color: var(--text-danger-strong);
   padding: 12px;
   border-radius: 4px;
   margin-bottom: 20px;
@@ -124,7 +126,7 @@
   margin-bottom: 20px;
 
   a {
-    color: #4a90e2;
+    color: var(--color-secondary-dark);
     text-decoration: none;
     font-size: 14px;
 
@@ -137,8 +139,8 @@
 .login-button {
   width: 100%;
   padding: 12px;
-  background-color: #4a90e2;
-  color: white;
+  background-color: var(--color-secondary-dark);
+  color: var(--text-inverse);
   border: none;
   border-radius: 4px;
   font-size: 16px;
@@ -147,11 +149,12 @@
   transition: background-color 0.2s;
 
   &:hover {
-    background-color: #3a80d2;
+    background-color: var(--color-secondary-dark);
   }
 
   &:disabled {
-    background-color: #a0c3e8;
+    background-color: var(--bg-muted-strong);
+    color: var(--text-subtle);
     cursor: not-allowed;
   }
 }
@@ -160,10 +163,10 @@
   text-align: center;
   margin-top: 24px;
   font-size: 14px;
-  color: #666;
+  color: var(--text-muted);
 
   a {
-    color: #4a90e2;
+    color: var(--color-secondary-dark);
     text-decoration: none;
     font-weight: 500;
 
@@ -177,4 +180,8 @@
   .login-logo {
     width: 103px;
   }
+}
+
+.login-card a {
+  color: var(--color-secondary-dark);
 }

@@ -9,10 +9,39 @@
         </p>
       </div>
 
+      <div aria-live="polite">
+        @if (integrationLoading()) {
+          <p>Sprawdzanie integracji…</p>
+        }
+        @if (integration(); as status) {
+          @switch (status.state) {
+            @case ('missing') {
+              <p>Integracja nie jest skonfigurowana.</p>
+            }
+            @case ('connected') {
+              <p>Połączenie potwierdzone.</p>
+            }
+            @case ('unverified') {
+              <p>Konfiguracja zapisana. Nie udało się potwierdzić bieżącego połączenia.</p>
+            }
+          }
+        }
+        @if (integrationError()) {
+          <p class="error" role="alert">{{ integrationError() }}</p>
+        }
+        <button
+          type="button"
+          (click)="loadIntegration()"
+          [disabled]="integrationLoading() || isSaving()"
+        >
+          Sprawdź ponownie
+        </button>
+      </div>
       <form (submit)="saveSettings(); $event.preventDefault()">
         <div class="form-group">
-          <label>Habitica User ID</label>
+          <label for="habitica-user-id">Habitica User ID</label>
           <input
+            id="habitica-user-id"
             type="text"
             [value]="habiticaUserId()"
             (input)="updateUserId($event)"
@@ -21,16 +50,18 @@
         </div>
 
         <div class="form-group">
-          <label>Habitica API Key</label>
+          <label for="habitica-api-key">Habitica API Key</label>
           <input
-            type="text"
+            id="habitica-api-key"
+            type="password"
+            autocomplete="off"
             [value]="habiticaApiKey()"
             (input)="updateApiKey($event)"
             placeholder="Wklej API Key"
           />
         </div>
 
-        <button type="submit" [disabled]="!isValid() || isSaving()">
+        <button type="submit" [disabled]="!isValid() || isSaving() || integrationLoading()">
           {{ isSaving() ? 'Zapisywanie...' : 'Zapisz ustawienia' }}
         </button>
 
@@ -39,7 +70,9 @@
         }
 
         @if (saveStatus() === 'error') {
-          <p class="error">Wystapil blad podczas zapisu.</p>
+          <p class="error">
+            Nie zapisano nowych danych. Poprzednia konfiguracja pozostała zachowana.
+          </p>
         }
       </form>
     </div>

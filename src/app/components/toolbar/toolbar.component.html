@@ -1,7 +1,14 @@
 <p-toolbar>
-  <p-button (click)="onSideMenuToggle.emit()" icon="pi pi-home" aria-label="Save" />
-  <span>Task manager</span>
-  <span class="spacer"> </span>
-  <span class="nav-element" (click)="logout()">Wyloguj</span>
+  <button
+    class="link-button"
+    type="button"
+    (click)="onSideMenuToggle.emit()"
+    aria-label="Menu nawigacji"
+    aria-controls="main-navigation"
+    [attr.aria-expanded]="menuExpanded()"
+  >
+    Menu
+  </button>
+  <span>Task manager</span><span class="spacer"></span>
+  <button type="button" class="link-button" (click)="logout()">Wyloguj</button>
 </p-toolbar>
-

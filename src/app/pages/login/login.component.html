@@ -49,9 +49,6 @@
               @if (password?.errors?.['required']) {
                 <span>Hasło jest wymagane</span>
               }
-              @if (password?.errors?.['minlength']) {
-                <span>Hasło musi mieć co najmniej 6 znaków</span>
-              }
             </div>
           }
         </div>
@@ -75,7 +72,10 @@
       </form>
 
       <div class="register-link">
-        Nie masz konta? <a (click)="mode.set('register')">Zarejestruj się</a>
+        Nie masz konta?
+        <button class="link-button" type="button" (click)="mode.set('register')">
+          Zarejestruj się
+        </button>
       </div>
     </div>
   } @else {

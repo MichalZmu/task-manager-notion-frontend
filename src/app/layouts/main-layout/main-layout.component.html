@@ -1,9 +1,9 @@
 <div class="layout-wrapper">
   <p-drawer
     [(visible)]="isSidenavOpened"
-    (click)="toggleSidenav()"
+    id="main-navigation"
     styleClass="custom-drawer"
-    header="Drawer"
+    header="Nawigacja"
     position="left"
   >
     <ng-template #headless>
@@ -12,7 +12,10 @@
   </p-drawer>
 
   <div class="layout-content" [class.content-shifted]="isSidenavOpened">
-    <app-toolbar (onSideMenuToggle)="isSidenavOpened = !isSidenavOpened"></app-toolbar>
+    <app-toolbar
+      [menuExpanded]="isSidenavOpened"
+      (onSideMenuToggle)="isSidenavOpened = !isSidenavOpened"
+    ></app-toolbar>
     <app-focus-panel />
     <router-outlet></router-outlet>
   </div>

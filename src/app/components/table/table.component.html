@@ -1,5 +1,4 @@
 <div [class]="containerClass()">
-
   @if (isLoading()) {
     <div class="loading-state">Ładowanie danych...</div>
   }
@@ -9,11 +8,13 @@
   }
 
   @if (!isLoading() && data().length > 0) {
-
     @if (title()) {
       <h2 class="table-title">
-        <i class="pi" [class.pi-check-square]="theme() === 'notion'"
-           [class.pi-star-fill]="theme() === 'habitica'"></i>
+        <i
+          class="pi"
+          [class.pi-check-square]="theme() === 'notion'"
+          [class.pi-star-fill]="theme() === 'habitica'"
+        ></i>
         {{ title() }}
       </h2>
     }
@@ -28,15 +29,19 @@
       </ng-template>
 
       <ng-template pTemplate="body" let-item>
-        <tr (click)="onRowClick(item)" tabindex="0">
-          @for (col of columns(); track col.field) {
+        <tr (click)="onRowClick(item)">
+          @for (col of columns(); track col.field; let first = $first) {
             <td>
               @switch (col.type) {
                 @case ('date') {
-                  <span class="date-cell">{{ getCellValue(item, col.field, col.resolve) | date: 'd/M/yyyy' }}</span>
+                  <span class="date-cell">{{
+                    getCellValue(item, col.field, col.resolve) | date: 'd/M/yyyy'
+                  }}</span>
                 }
                 @case ('timeAgo') {
-                  <span class="date-cell">{{ getCellValue(item, col.field, col.resolve) | timeUntilLastEdit }}</span>
+                  <span class="date-cell">{{
+                    getCellValue(item, col.field, col.resolve) | timeUntilLastEdit
+                  }}</span>
                 }
                 @case ('markAsCompleted') {
                   <button
@@ -50,7 +55,17 @@
                   </button>
                 }
                 @default {
-                  <span class="text-cell">{{ getCellValue(item, col.field, col.resolve) }}</span>
+                  @if (first) {
+                    <button
+                      type="button"
+                      class="link-button"
+                      (click)="$event.stopPropagation(); onRowClick(item)"
+                    >
+                      Otwórz: {{ getCellValue(item, col.field, col.resolve) }}
+                    </button>
+                  } @else {
+                    <span class="text-cell">{{ getCellValue(item, col.field, col.resolve) }}</span>
+                  }
                 }
               }
             </td>

@@ -1,31 +1,52 @@
 import { TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideRouter, Router } from '@angular/router';
+import { of } from 'rxjs';
 import { AppComponent } from './app.component';
+import { routes } from './app.routes';
+import { AuthService } from './services/auth.service';
+import { DEFAULT_APP_ROUTE } from './config/app-modules.config';
 
-describe('AppComponent', () => {
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
+describe('Application entry routing', () => {
+  let authenticated: boolean;
+  beforeEach(() => {
+    authenticated = false;
+    TestBed.configureTestingModule({
       imports: [AppComponent],
-    }).compileComponents();
+      providers: [
+        provideRouter(routes),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        {
+          provide: AuthService,
+          useValue: {
+            authChanges$: of(null),
+            isAuthenticated: () => authenticated,
+            getToken: () => (authenticated ? 'test-session' : null),
+          },
+        },
+      ],
+    });
   });
-
-  it('should create the app', () => {
+  it('redirects an anonymous visit to a protected view to the login form', async () => {
     const fixture = TestBed.createComponent(AppComponent);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
-  });
-
-  it(`should have the 'task-manager-notion-frontend' title`, () => {
-    const fixture = TestBed.createComponent(AppComponent);
-    const app = fixture.componentInstance;
-    expect(app.title).toEqual('task-manager-notion-frontend');
-  });
-
-  it('should render title', () => {
-    const fixture = TestBed.createComponent(AppComponent);
+    const router = TestBed.inject(Router);
     fixture.detectChanges();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain(
-      'Hello, task-manager-notion-frontend',
-    );
+    await router.navigateByUrl('/dashboard');
+    await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    fixture.detectChanges();
+    expect(router.url).toBe('/auth/login');
+    expect(fixture.nativeElement.querySelector('app-login form')).toBeTruthy();
+  });
+  it('renders the default application view for an authenticated account', async () => {
+    authenticated = true;
+    const fixture = TestBed.createComponent(AppComponent);
+    const router = TestBed.inject(Router);
+    fixture.detectChanges();
+    await router.navigateByUrl('/');
+    fixture.detectChanges();
+    expect(router.url).toBe('/' + DEFAULT_APP_ROUTE);
+    expect(fixture.nativeElement.querySelector('app-main-layout app-habitica-tasks')).toBeTruthy();
   });
 });

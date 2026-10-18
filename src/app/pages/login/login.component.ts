@@ -1,6 +1,6 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { NgClass } from '@angular/common';
 import { ApiError } from '../../interfaces/error.interface';
@@ -18,7 +18,7 @@ import { finalize } from 'rxjs/operators';
 export class LoginComponent implements OnInit {
   loginForm = new FormGroup({
     email: new FormControl('', [Validators.required, Validators.email]),
-    password: new FormControl('', [Validators.required, Validators.minLength(6)]),
+    password: new FormControl('', [Validators.required]),
     rememberMe: new FormControl(false),
   });
   isSubmitting = signal<boolean>(false);
@@ -27,12 +27,12 @@ export class LoginComponent implements OnInit {
 
   authService = inject(AuthService);
   router = inject(Router);
+  private route = inject(ActivatedRoute);
 
   ngOnInit(): void {
+    if (this.route.snapshot.queryParamMap.get('mode') === 'register') this.mode.set('register');
     if (this.authService.isAuthenticated()) {
       this.router.navigate([DEFAULT_APP_ROUTE]);
-    } else {
-      this.router.navigate(['/auth/login']);
     }
   }
 
@@ -54,7 +54,6 @@ export class LoginComponent implements OnInit {
           this.router.navigate([DEFAULT_APP_ROUTE]);
         },
         error: (error: ApiError) => {
-          console.log('error: ', error);
           if (error.status === 401) {
             this.errorMessage.set('Nieprawidłowy email lub hasło');
           } else {

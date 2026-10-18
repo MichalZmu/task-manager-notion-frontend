@@ -1,3 +1,5 @@
+import { PasswordRecoveryComponent } from './pages/password-recovery/password-recovery.component';
+import { PublicDocumentComponent } from './pages/public-document/public-document.component';
 import { Routes } from '@angular/router';
 import { LoginComponent } from './pages/login/login.component';
 import { DashboardComponent } from './pages/dashboard/dashboard.component';
@@ -30,7 +32,15 @@ const habiticaRoutes: Routes = isAppModuleEnabled('habitica')
   : [];
 
 export const routes: Routes = [
-  { path: '__habitica-daily-preview', loadComponent: () => import('./pages/habitica-tasks/habitica-preview').then(m => m.HabiticaPreviewComponent) },
+  { path: 'forgot-password', component: PasswordRecoveryComponent },
+  { path: 'reset-password', component: PasswordRecoveryComponent, data: { reset: true } },
+  { path: 'terms', component: PublicDocumentComponent, data: { document: 'terms' } },
+  { path: 'privacy', component: PublicDocumentComponent, data: { document: 'privacy' } },
+  {
+    path: '__habitica-daily-preview',
+    loadComponent: () =>
+      import('./pages/habitica-tasks/habitica-preview').then((m) => m.HabiticaPreviewComponent),
+  },
   {
     path: 'auth',
     component: AuthLayoutComponent,

@@ -8,7 +8,14 @@ describe('Productivity goal settings', () => {
   const goals = { dailyTarget: 3, todoTarget: 5, focusMinutesTarget: 90, consistencyDaysTarget: 5 };
   let user: jasmine.SpyObj<UserService>;
   beforeEach(() => {
-    user = jasmine.createSpyObj('UserService', ['getProductivityGoals', 'updateProductivityGoals']);
+    user = jasmine.createSpyObj('UserService', [
+      'getProductivityGoals',
+      'updateProductivityGoals',
+      'getHabiticaSettings',
+    ]);
+    user.getHabiticaSettings.and.returnValue(
+      of({ integration: { configured: false, state: 'missing' } }),
+    );
     user.getProductivityGoals.and.returnValue(of({ message: '', goals }));
     TestBed.configureTestingModule({
       imports: [SettingsComponent],

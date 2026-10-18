@@ -21,8 +21,7 @@ export class AuthGuard implements CanActivate {
     if (this.authService.isAuthenticated()) {
       return true;
     } else {
-      this.router.navigate(['/auth/login']);
-      return false;
+      return this.router.createUrlTree(['/auth/login']);
     }
   }
 }

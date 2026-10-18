@@ -19,6 +19,14 @@
       </div>
     }
   </header>
+  <p class="banner history-coverage">
+    Historia obejmuje dostępne zapisy operacji z tej aplikacji (Europe/Warsaw). Akcje bezpośrednio w
+    Habitica nie są zbierane.
+    @if (historyCoverage()?.firstRecordedAt; as first) {
+      Najstarszy zapis: {{ first }}.
+    }
+    <button class="link-button" type="button" (click)="refreshHistory()">Odśwież historię</button>
+  </p>
 
   @if (errors().length) {
     <div class="banner warning">

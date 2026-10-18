@@ -29,7 +29,11 @@ describe('StatisticsPageComponent', () => {
         { provide: NotionTasksService, useValue: { getTasks: () => of([]) } },
         {
           provide: HabiticaHistoryService,
-          useValue: { getHistory: () => throwError(() => new Error('offline')) },
+          useValue: {
+            updates$: of(undefined),
+            watchSummary: () => of({ data: undefined, loading: false, error: 'offline' }),
+            refresh: () => {},
+          },
         },
       ],
     })

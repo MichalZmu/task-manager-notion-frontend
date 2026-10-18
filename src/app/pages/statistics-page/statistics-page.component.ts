@@ -1,6 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { map, of, startWith } from 'rxjs';
+import { map, of, startWith, switchMap } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import {
   ApexAxisChartSeries,
@@ -67,20 +67,24 @@ export class StatisticsPageComponent {
   );
 
   habiticaTasksState = toSignal(
-    this.habiticaTasksService.getTasks([], []).pipe(
-      map((data) => ({ data: data ?? [], loading: false, error: null })),
-      catchError(() =>
-        of({
-          data: [] as HabiticaTask[],
-          loading: false,
-          error: 'Nie udalo sie pobrac taskow z Habitica.',
-        }),
+    this.habiticaHistoryService.updates$.pipe(
+      switchMap(() =>
+        this.habiticaTasksService.getTasks([], []).pipe(
+          map((data) => ({ data: data ?? [], loading: false, error: null })),
+          catchError(() =>
+            of({
+              data: [] as HabiticaTask[],
+              loading: false,
+              error: 'Nie udalo sie pobrac taskow z Habitica.',
+            }),
+          ),
+          startWith({
+            data: [] as HabiticaTask[],
+            loading: true,
+            error: null,
+          }),
+        ),
       ),
-      startWith({
-        data: [] as HabiticaTask[],
-        loading: true,
-        error: null,
-      }),
     ),
     {
       initialValue: {
@@ -92,20 +96,24 @@ export class StatisticsPageComponent {
   );
 
   habiticaDailyState = toSignal(
-    this.habiticaTasksService.getDailys().pipe(
-      map((data) => ({ data, loading: false, error: null })),
-      catchError(() =>
-        of({
-          data: undefined,
-          loading: false,
-          error: 'Nie udalo sie pobrac dziennych statystyk Habitica.',
-        }),
+    this.habiticaHistoryService.updates$.pipe(
+      switchMap(() =>
+        this.habiticaTasksService.getDailys([], [], [], true).pipe(
+          map((data) => ({ data, loading: false, error: null })),
+          catchError(() =>
+            of({
+              data: undefined,
+              loading: false,
+              error: 'Nie udalo sie pobrac dziennych statystyk Habitica.',
+            }),
+          ),
+          startWith({
+            data: undefined,
+            loading: true,
+            error: null,
+          }),
+        ),
       ),
-      startWith({
-        data: undefined,
-        loading: true,
-        error: null,
-      }),
     ),
     {
       initialValue: {
@@ -117,29 +125,21 @@ export class StatisticsPageComponent {
   );
 
   historyState = toSignal(
-    this.habiticaHistoryService.getHistory([], 50).pipe(
-      map((data) => ({ data: data?.data ?? [], loading: false, error: null })),
-      catchError(() =>
-        of({
-          data: [] as HabiticaHistoryItemDto[],
-          loading: false,
-          error: 'Nie udalo sie pobrac historii Habitica.',
-        }),
-      ),
-      startWith({
-        data: [] as HabiticaHistoryItemDto[],
-        loading: true,
-        error: null,
-      }),
-    ),
+    this.habiticaHistoryService
+      .watchSummary()
+      .pipe(map((state) => ({ ...state, data: state.data?.days ?? [] }))),
     {
       initialValue: {
-        data: [] as HabiticaHistoryItemDto[],
+        data: [] as import('../../interfaces/habitica-history.interface').HistorySummary['days'],
         loading: true,
         error: null,
-      } satisfies ResourceState<HabiticaHistoryItemDto[]>,
+        unauthorized: false,
+      },
     },
   );
+  refreshHistory() {
+    this.habiticaHistoryService.refresh();
+  }
 
   summary = computed(() => {
     const notion = this.notionState().data;
@@ -159,7 +159,10 @@ export class StatisticsPageComponent {
       habiticaTodosLeft: habiticaDaily?.todos.remaining ?? 0,
       habiticaDailyDone: habiticaDaily?.daily.done ?? 0,
       habiticaTaskCount: habiticaTasks.length,
-      historyCount: history.length,
+      historyCount:
+        this.historyState().loading || this.historyState().error
+          ? null
+          : history.reduce((n, day) => n + day.up + day.down, 0),
     };
   });
 
@@ -230,12 +233,7 @@ export class StatisticsPageComponent {
     const history = this.historyState().data;
     const grouped = new Map<string, { up: number; down: number }>();
 
-    for (const item of history) {
-      const day = item.createdAt.slice(0, 10);
-      const current = grouped.get(day) ?? { up: 0, down: 0 };
-      current[item.direction] += 1;
-      grouped.set(day, current);
-    }
+    for (const item of history) grouped.set(item.date, { up: item.up, down: item.down });
 
     const days = [...grouped.keys()].sort();
 
@@ -247,11 +245,11 @@ export class StatisticsPageComponent {
       },
       series: [
         {
-          name: 'Positive',
+          name: 'Akcje up',
           data: days.map((day) => grouped.get(day)?.up ?? 0),
         },
         {
-          name: 'Negative',
+          name: 'Akcje down',
           data: days.map((day) => grouped.get(day)?.down ?? 0),
         },
       ] as ApexAxisChartSeries,
@@ -274,7 +272,8 @@ export class StatisticsPageComponent {
     const typeCounts = new Map<string, number>();
 
     for (const item of history) {
-      typeCounts.set(item.type, (typeCounts.get(item.type) ?? 0) + 1);
+      for (const [type, count] of Object.entries(item.byType))
+        typeCounts.set(type, (typeCounts.get(type) ?? 0) + count);
     }
 
     return {

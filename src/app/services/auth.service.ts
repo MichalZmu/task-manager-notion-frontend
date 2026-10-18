@@ -42,7 +42,7 @@ export class AuthService {
       );
   }
 
-  register(email: string, password: string, rememberMe: boolean): Observable<any> {
+  register(email: string, password: string, rememberMe = false): Observable<any> {
     return this.http
       .post<{ token: string; user: User }>(`${environment.apiUrl}/api/register`, {
         email,
@@ -86,14 +86,16 @@ export class AuthService {
 
     if (!tokenData) {
       this.removeToken();
+      this.currentUserSubject.next(null);
       return null;
     }
 
     const expirationTime = new Date(tokenData.expirationTime);
     const now = new Date();
 
-    if (now > expirationTime) {
+    if (!Number.isFinite(expirationTime.getTime()) || now >= expirationTime) {
       this.removeToken();
+      this.currentUserSubject.next(null);
       return null;
     }
 
@@ -104,7 +106,12 @@ export class AuthService {
     try {
       const tokenData = JSON.parse(rawToken) as Partial<StoredToken>;
 
-      if (!tokenData.token || !tokenData.expirationTime) {
+      if (
+        typeof tokenData.token !== 'string' ||
+        !tokenData.token ||
+        typeof tokenData.expirationTime !== 'string' ||
+        !tokenData.expirationTime
+      ) {
         return null;
       }
 

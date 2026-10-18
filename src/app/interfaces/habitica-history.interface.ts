@@ -10,6 +10,27 @@ export interface HabiticaHistoryItemDto {
 }
 
 export interface HabiticaHistoryDto {
-  count: number,
-  data: HabiticaHistoryItemDto[]
+  count: number;
+  nextCursor?: string | null;
+  coverage?: HistoryCoverage;
+  data: HabiticaHistoryItemDto[];
+}
+
+export interface HistoryCoverage {
+  firstRecordedAt: string | null;
+  complete: false;
+  source: 'app';
+  note: string;
+}
+export interface HistorySummary {
+  period: { start: string; end: string; timezone: string };
+  coverage: HistoryCoverage;
+  activeDays: number;
+  days: {
+    date: string;
+    up: number;
+    down: number;
+    byType: Record<string, number>;
+    completedDailies: { id: string; text: string }[];
+  }[];
 }

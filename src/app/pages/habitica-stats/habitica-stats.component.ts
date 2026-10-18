@@ -1,5 +1,9 @@
+import { AuthService } from '../../services/auth.service';
+import { catchError, map, merge, of, startWith, Subject, switchMap } from 'rxjs';
+import { RouterLink } from '@angular/router';
+import { warsawDate } from '../../utils/habitica-date';
 import { Component, computed, inject, signal } from '@angular/core';
-import { rxResource, toSignal } from '@angular/core/rxjs-interop';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { HabticiaTasksService } from '../../services/habitica-tasks.service';
 import { StatCategory } from '../../models/habitica.model';
 import { ApexChart, ApexOptions, ChartComponent, ChartType } from 'ng-apexcharts';
@@ -11,21 +15,70 @@ interface DailyCalendarDay {
   inCurrentMonth: boolean;
   isToday: boolean;
   isSelected: boolean;
-  completedDailies: string[];
+  completedDailies: { id: string; text: string }[];
 }
 
 @Component({
   selector: 'app-habitica-stats',
   templateUrl: './habitica-stats.component.html',
   styleUrl: './habitica-stats.component.scss',
-  imports: [ChartComponent],
+  imports: [ChartComponent, RouterLink],
 })
 export class HabiticaStatsComponent {
+  private auth = inject(AuthService);
   habticiaTasksService = inject(HabticiaTasksService);
   habiticaHistoryService = inject(HabiticaHistoryService);
 
-  history = toSignal(this.habiticaHistoryService.getHistory([], 365));
-  calendarMonth = signal(this.startOfMonth(this.getLatestHistoryDate() ?? new Date()));
+  calendarMonth = signal(new Date(`${warsawDate()!.slice(0, 7)}-01T12:00:00`));
+  historyState = toSignal(
+    toObservable(this.calendarMonth).pipe(
+      switchMap((month) => {
+        const start = new Date(month);
+        start.setDate(1 - ((start.getDay() + 6) % 7));
+        const end = new Date(start);
+        end.setDate(end.getDate() + 42);
+        return this.habiticaHistoryService.watchSummary(this.toIsoDate(start), this.toIsoDate(end));
+      }),
+    ),
+    { initialValue: { data: undefined, loading: true, error: null, unauthorized: false } },
+  );
+  history = computed(() => this.historyState().data);
+  private statsRetry = new Subject<void>();
+  statsState = toSignal(
+    merge(this.statsRetry, this.habiticaHistoryService.updates$).pipe(
+      switchMap(() =>
+        this.habticiaTasksService.getDailys([], [], [], true).pipe(
+          map((data) => ({
+            data,
+            loading: false,
+            error: null as string | null,
+            unauthorized: false,
+          })),
+          catchError((error) => {
+            if (error.status === 401 && this.auth.getToken()) this.auth.logout();
+            return of({
+              data: undefined,
+              loading: false,
+              unauthorized: error.status === 401,
+              error:
+                error.status === 401
+                  ? 'Sesja wygasła. Zaloguj się ponownie.'
+                  : 'Nie udało się pobrać bieżącego podsumowania.',
+            });
+          }),
+          startWith({ data: undefined, loading: true, error: null, unauthorized: false }),
+        ),
+      ),
+    ),
+    { initialValue: { data: undefined, loading: true, error: null, unauthorized: false } },
+  );
+  stats = computed(() => this.statsState().data);
+  retryStats() {
+    if (!this.statsState().loading) this.statsRetry.next();
+  }
+  retryHistory() {
+    if (!this.historyState().loading) this.habiticaHistoryService.refresh();
+  }
   selectedDate = signal<string | null>(null);
   weekDays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
@@ -33,21 +86,12 @@ export class HabiticaStatsComponent {
   todoPercentage = computed(() => this.calculatePercentage(this.stats()?.todos));
 
   activityChartOptions = computed<ApexOptions>(() => {
-    const items = this.history()?.data ?? [];
-
-    const uniqueDates = [...new Set(items.map((item) => item.createdAt.split('T')[0]))].sort();
-
-    const types = ['daily', 'todo', 'habit'];
-
-    const series = types.map((type) => {
-      return {
-        name: type,
-        data: uniqueDates.map((date) => {
-          return items.filter((item) => item.createdAt.startsWith(date) && item.type === type)
-            .length;
-        }),
-      };
-    });
+    const days = this.history()?.days ?? [];
+    const uniqueDates = days.map((day) => day.date);
+    const series = ['daily', 'todo', 'habit'].map((type) => ({
+      name: `Akcje ${type} (up i down)`,
+      data: days.map((day) => day.byType[type] ?? 0),
+    }));
 
     return {
       series,
@@ -62,10 +106,10 @@ export class HabiticaStatsComponent {
           enabled: true,
         },
       } as ApexChart,
-      title: { text: 'Dzienna aktywnosc wg kategorii' },
+      title: { text: 'Liczba akcji (up i down) według zapisów' },
       xaxis: {
         categories: uniqueDates,
-        type: 'datetime',
+        type: 'category',
       },
       colors: [
         this.getCssColor('--color-chart-daily', '#ffbe5d'),
@@ -97,11 +141,6 @@ export class HabiticaStatsComponent {
     };
   });
 
-  completedDailyHistory = computed(() => {
-    const items = this.history()?.data ?? [];
-    return items.filter((item) => item.type === 'daily' && item.direction === 'up');
-  });
-
   calendarMonthLabel = computed(() =>
     this.calendarMonth().toLocaleDateString('pl-PL', {
       month: 'long',
@@ -109,22 +148,9 @@ export class HabiticaStatsComponent {
     }),
   );
 
-  dailyHistoryByDate = computed(() => {
-    const grouped = new Map<string, string[]>();
-
-    for (const item of this.completedDailyHistory()) {
-      const isoDate = this.toIsoDate(item.createdAt);
-      const existing = grouped.get(isoDate) ?? [];
-
-      if (!existing.includes(item.text)) {
-        existing.push(item.text);
-      }
-
-      grouped.set(isoDate, existing);
-    }
-
-    return grouped;
-  });
+  dailyHistoryByDate = computed(
+    () => new Map((this.history()?.days ?? []).map((day) => [day.date, day.completedDailies])),
+  );
 
   calendarDays = computed<DailyCalendarDay[]>(() => {
     const monthStart = this.calendarMonth();
@@ -133,7 +159,7 @@ export class HabiticaStatsComponent {
     const mondayOffset = (weekDay + 6) % 7;
     calendarStart.setDate(calendarStart.getDate() - mondayOffset);
 
-    const todayIso = this.toIsoDate(new Date());
+    const todayIso = warsawDate()!;
     const selectedIso = this.getSelectedIsoDate();
 
     return Array.from({ length: 42 }, (_, index) => {
@@ -173,16 +199,6 @@ export class HabiticaStatsComponent {
     });
   });
 
-  statsResource = rxResource({
-    stream: () => this.habticiaTasksService.getDailys(),
-  });
-
-  stats = computed(() => {
-    const data = this.statsResource.value();
-    if (!data) return undefined;
-    return data;
-  });
-
   previousMonth() {
     const nextValue = new Date(this.calendarMonth());
     nextValue.setMonth(nextValue.getMonth() - 1, 1);
@@ -208,17 +224,6 @@ export class HabiticaStatsComponent {
   private calculatePercentage(category?: StatCategory): number {
     if (!category || category.total === 0) return 0;
     return Math.round((category.done / category.total) * 100);
-  }
-
-  private getLatestHistoryDate(): Date | null {
-    const items = this.history()?.data ?? [];
-    if (!items.length) return null;
-
-    const sorted = items
-      .slice()
-      .sort((left, right) => new Date(right.createdAt).getTime() - new Date(left.createdAt).getTime());
-
-    return new Date(sorted[0].createdAt);
   }
 
   private getSelectedIsoDate(): string {
