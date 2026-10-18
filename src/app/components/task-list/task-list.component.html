@@ -120,6 +120,14 @@
               >
                 Skup się
               </button>
+              <button
+                type="button"
+                class="row-action"
+                [attr.aria-label]="'Czas skupienia: ' + item.name"
+                (click)="focusTime.emit(item.id)"
+              >
+                Czas skupienia
+              </button>
             }
             @if (item.tags.length) {
               <div class="task-tags" aria-label="Tagi">

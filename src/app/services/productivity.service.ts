@@ -43,6 +43,7 @@ export class ProductivityService {
   private serverAnchor = 0;
   private expiryRequested = '';
   readonly accountChanged$ = new Subject<void>();
+  readonly focusSaved$ = new Subject<void>();
   readonly preferences = signal<HabiticaPreferences>(defaultPreferences());
   readonly preferencesLoading = signal(false);
   readonly preferencesSaving = signal(0);
@@ -240,9 +241,17 @@ export class ProductivityService {
   }
 
   private applyFocus(result: FocusState) {
+    const previous = this.session();
     this.serverAnchor = Date.parse(result.serverNow);
     this.monotonicAnchor = performance.now();
     this.session.set(result.session);
+    if (
+      result.session?.phase === 'work' &&
+      result.session.state === 'finished' &&
+      (previous?.id !== result.session.id || previous?.version !== result.session.version)
+    ) {
+      this.focusSaved$.next();
+    }
     this.focusConfirmed.set(true);
     this.expiryRequested = '';
     this.tick();

@@ -10,6 +10,7 @@ import { HabiticaTask } from '../../models/habitica.model';
 import { signal } from '@angular/core';
 import { ProductivityService } from '../../services/productivity.service';
 import { defaultPreferences, PreferencesPatch } from '../../models/productivity.model';
+import { provideRouter, Router } from '@angular/router';
 
 describe('Habitica task list', () => {
   let fixture: ComponentFixture<HabiticaTasksComponent>;
@@ -125,6 +126,7 @@ describe('Habitica task list', () => {
     await TestBed.configureTestingModule({
       imports: [HabiticaTasksComponent],
       providers: [
+        provideRouter([]),
         { provide: HabticiaTasksService, useValue: service },
         { provide: ProductivityService, useValue: productivity },
       ],
@@ -150,6 +152,23 @@ describe('Habitica task list', () => {
     expect(rows[2].querySelector('.complete-button').getAttribute('aria-label')).toContain(
       'Cofnij ukończenie',
     );
+  });
+
+  it('opens focus history for completed To Do and Daily without starting or scoring them', () => {
+    const router = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+    fixture.componentInstance.showFocusTime('done');
+    expect(router).toHaveBeenCalledWith(['/statistics'], {
+      queryParams: { taskId: 'done', taskType: 'todo' },
+    });
+    service.getTasks.and.returnValue(of(dailies));
+    fixture.componentInstance.selectType('dailys');
+    fixture.detectChanges();
+    fixture.componentInstance.showFocusTime('daily-open');
+    expect(router).toHaveBeenCalledWith(['/statistics'], {
+      queryParams: { taskId: 'daily-open', taskType: 'daily' },
+    });
+    expect(productivity.start).not.toHaveBeenCalled();
+    expect(service.completeTask).not.toHaveBeenCalled();
   });
 
   it('waits for confirmation and blocks repeated completion while saving', () => {

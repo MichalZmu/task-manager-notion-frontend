@@ -44,6 +44,7 @@ export class TaskListComponent {
   showHabiticaActions = input(false);
   pin = output<string>();
   focusTask = output<string>();
+  focusTime = output<string>();
 
   readonly starStyle = { color: 'var(--color-highlight)', width: '0.9rem', height: '0.9rem' };
 

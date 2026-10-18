@@ -14,6 +14,7 @@ import { TaskListComponent, TaskListItem } from '../../components/task-list/task
 import { HabiticaTask, HabiticaTaskQueryType } from '../../models/habitica.model';
 import { ProductivityService } from '../../services/productivity.service';
 import { warsawDate } from '../../utils/habitica-date';
+import { Router } from '@angular/router';
 
 interface ViewState {
   data: HabiticaTask[];
@@ -29,6 +30,7 @@ interface ViewState {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HabiticaTasksComponent {
+  private router = inject(Router);
   private habiticaTasksService = inject(HabticiaTasksService);
   readonly productivity = inject(ProductivityService);
   private destroyRef = inject(DestroyRef);
@@ -352,6 +354,15 @@ export class HabiticaTasksComponent {
       (task.type === 'todo' || task.type === 'daily')
     ) {
       this.productivity.start({ id, type: task.type });
+    }
+  }
+
+  showFocusTime(id: string) {
+    const task = this.findTask(id);
+    if (task && (task.type === 'todo' || task.type === 'daily')) {
+      void this.router.navigate(['/statistics'], {
+        queryParams: { taskId: task.id, taskType: task.type },
+      });
     }
   }
 

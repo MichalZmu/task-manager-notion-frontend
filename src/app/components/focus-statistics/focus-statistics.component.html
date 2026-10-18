@@ -1,0 +1,185 @@
+<section class="focus-statistics" aria-labelledby="focus-title">
+  <header class="section-head">
+    <div>
+      <p class="eyebrow">Zapisane sesje Pomodoro</p>
+      <h2 id="focus-title">Skupienie</h2>
+      <p class="muted">Ukończona praca, także zakończona wcześniej. Bez pauz i przerw.</p>
+    </div>
+    <button type="button" (click)="state.refresh()">Odśwież</button>
+  </header>
+
+  <nav class="week-navigation" aria-label="Wybór tygodnia skupienia">
+    <a class="control" routerLink="." [queryParams]="weekParams(-7)" aria-label="Poprzedni tydzień"
+      >← Poprzedni</a
+    >
+    <div class="week-range" aria-live="polite">
+      <strong>{{ weekLabel() }}</strong>
+      @if (state.week() === state.currentWeek()) {
+        <span class="badge">w toku</span>
+      }
+      <small>Europe/Warsaw · poniedziałek–niedziela</small>
+    </div>
+    @if (state.week() < state.currentWeek()) {
+      <a class="control" routerLink="." [queryParams]="weekParams(7)" aria-label="Następny tydzień"
+        >Następny →</a
+      >
+    } @else {
+      <button type="button" disabled aria-label="Następny tydzień">Następny →</button>
+    }
+    @if (state.week() !== state.currentWeek()) {
+      <a
+        class="control current-week"
+        routerLink="."
+        [queryParams]="{
+          week: state.currentWeek(),
+          taskId: state.selectedTask()?.taskId,
+          taskType: state.selectedTask()?.taskType,
+        }"
+        >Bieżący tydzień</a
+      >
+    }
+  </nav>
+
+  @if (state.selectedTask(); as task) {
+    <a class="back-link" routerLink="." [queryParams]="{ week: state.week() }"
+      >← Wróć do raportu tygodnia</a
+    >
+    <h3 #viewHeading tabindex="-1">{{ state.details()?.taskName || 'Czas skupienia zadania' }}</h3>
+    <p class="muted task-identity">
+      {{ task.taskType === 'daily' ? 'Daily' : 'To Do' }} · {{ task.taskId }}
+    </p>
+    @if (state.detailsLoading()) {
+      <p class="notice" role="status">Ładowanie czasu i sesji zadania…</p>
+    } @else if (state.detailsError()) {
+      <div class="notice error" role="alert">
+        <p>{{ state.detailsError() }}</p>
+        <button type="button" (click)="state.loadDetails()">Spróbuj ponownie</button>
+      </div>
+    } @else if (state.details(); as details) {
+      <div class="totals">
+        <article>
+          <span>W wybranym tygodniu</span><strong>{{ duration(details.seconds) }}</strong>
+        </article>
+        <article>
+          <span>Łącznie od początku zapisów</span
+          ><strong>{{ duration(details.totalSeconds) }}</strong>
+        </article>
+      </div>
+      <p class="muted">
+        Czas łączny obejmuje wszystkie zachowane sesje tego zadania, również z innych tygodni.
+      </p>
+      <h4>Historia ukończonych sesji</h4>
+      <p class="muted">Daty zakończenia w Europe/Warsaw. Nazwy pochodzą z zapisu każdej sesji.</p>
+      @if (!details.sessions.length) {
+        <p class="notice">To zadanie nie ma jeszcze zapisanych sesji pracy.</p>
+      } @else {
+        <ol class="session-list">
+          @for (session of details.sessions; track session.id) {
+            <li>
+              <div>
+                <strong>{{ session.taskName }}</strong
+                ><time [attr.datetime]="session.endedAt">{{ sessionDate(session.endedAt) }}</time>
+              </div>
+              <div class="session-time">
+                <strong>{{ duration(session.totalSeconds) }}</strong
+                ><span>cała sesja</span
+                ><span>{{ duration(session.seconds) }} w wybranym tygodniu</span>
+              </div>
+            </li>
+          }
+        </ol>
+      }
+      @if (state.moreError()) {
+        <p class="error notice" role="alert">{{ state.moreError() }}</p>
+      }
+      @if (details.nextCursor) {
+        <button type="button" [disabled]="state.moreLoading()" (click)="state.loadDetails(true)">
+          {{ state.moreLoading() ? 'Ładowanie…' : 'Pokaż kolejne sesje' }}
+        </button>
+      }
+    }
+  } @else {
+    <h3 #viewHeading tabindex="-1">Raport tygodnia</h3>
+    @if (state.loading()) {
+      <p class="notice" role="status">Ładowanie raportu skupienia…</p>
+    } @else if (state.error()) {
+      <div class="notice error" role="alert">
+        <p>{{ state.error() }}</p>
+        <button type="button" (click)="state.refresh()">Spróbuj ponownie</button>
+      </div>
+    } @else if (state.report(); as report) {
+      <div class="totals">
+        <article>
+          <span>Skupienie w wybranym tygodniu</span><strong>{{ duration(report.seconds) }}</strong>
+        </article>
+      </div>
+      @if (!report.seconds) {
+        <p class="notice">
+          Brak zapisanej pracy w tym tygodniu. Ukończ sesję Pomodoro, aby zobaczyć czas skupienia.
+        </p>
+      }
+      <div class="daily-chart" aria-hidden="true" inert>
+        <apx-chart
+          [series]="chart().series!"
+          [chart]="chart().chart!"
+          [xaxis]="chart().xaxis!"
+          [yaxis]="chart().yaxis!"
+          [colors]="chart().colors!"
+          [plotOptions]="chart().plotOptions!"
+          [dataLabels]="chart().dataLabels!"
+          [tooltip]="chart().tooltip!"
+        />
+      </div>
+      <ul class="daily-values" aria-label="Czas skupienia w poszczególnych dniach">
+        @for (day of report.days; track day.date) {
+          <li>
+            <time [attr.datetime]="day.date"
+              >{{ day.date.slice(8, 10) }}.{{ day.date.slice(5, 7)
+              }}<span>{{
+                ['Pon.', 'Wt.', 'Śr.', 'Czw.', 'Pt.', 'Sob.', 'Niedz.'][$index]
+              }}</span></time
+            ><strong>{{ duration(day.seconds) }}</strong>
+          </li>
+        }
+      </ul>
+      <h4>Czas według zadań</h4>
+      @if (report.tasks.length) {
+        <div class="table-scroll">
+          <table>
+            <caption class="sr-only">
+              Zadania według czasu skupienia w wybranym tygodniu
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Zadanie</th>
+                <th scope="col">Typ</th>
+                <th scope="col">Czas</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (task of report.tasks; track task.taskType + ':' + task.taskId) {
+                <tr>
+                  <th scope="row">
+                    <a
+                      routerLink="."
+                      [queryParams]="{
+                        week: state.week(),
+                        taskId: task.taskId,
+                        taskType: task.taskType,
+                      }"
+                      >{{ task.taskName }}</a
+                    >
+                  </th>
+                  <td>{{ task.taskType === 'daily' ? 'Daily' : 'To Do' }}</td>
+                  <td class="duration">{{ duration(task.seconds) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="muted">Brak zadań z zapisanym czasem w tym tygodniu.</p>
+      }
+    }
+  }
+</section>

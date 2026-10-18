@@ -47,3 +47,32 @@ export interface FocusSummary {
   minutes: number;
   sessions: (FocusSession & { seconds: number; totalSeconds: number })[];
 }
+
+export interface FocusTaskTime {
+  taskId: string;
+  taskType: 'todo' | 'daily';
+  taskName: string;
+  seconds: number;
+}
+export interface FocusWeekSummary {
+  weekStart: string;
+  weekEnd: string;
+  timezone: string;
+  start: string;
+  end: string;
+  seconds: number;
+  days: { date: string; seconds: number }[];
+  tasks: FocusTaskTime[];
+}
+export interface FocusTaskStatistics {
+  taskId: string;
+  taskType: 'todo' | 'daily';
+  taskName: string | null;
+  weekStart: string;
+  weekEnd: string;
+  timezone: string;
+  seconds: number;
+  totalSeconds: number;
+  sessions: (FocusSession & { seconds: number; totalSeconds: number })[];
+  nextCursor: string | null;
+}

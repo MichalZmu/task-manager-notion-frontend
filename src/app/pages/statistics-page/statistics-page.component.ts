@@ -15,6 +15,7 @@ import { NotionPage } from '../../models/notion-page.model';
 import { HabiticaTask } from '../../models/habitica.model';
 import { HabiticaHistoryItemDto } from '../../interfaces/habitica-history.interface';
 import { isAppModuleEnabled } from '../../config/app-modules.config';
+import { FocusStatisticsComponent } from '../../components/focus-statistics/focus-statistics.component';
 
 interface ResourceState<T> {
   data: T;
@@ -24,7 +25,7 @@ interface ResourceState<T> {
 
 @Component({
   selector: 'app-statistics-page',
-  imports: [ChartComponent],
+  imports: [ChartComponent, FocusStatisticsComponent],
   templateUrl: './statistics-page.component.html',
   styleUrl: './statistics-page.component.scss',
 })
