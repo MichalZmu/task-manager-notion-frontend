@@ -1,10 +1,10 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { BehaviorSubject, Observable, throwError } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, throwError } from 'rxjs';
 import { catchError, tap } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 
-interface User {
+export interface User {
   id: string;
   email: string;
   name: string;
@@ -19,6 +19,22 @@ interface StoredToken {
   providedIn: 'root',
 })
 export class AuthService {
+  readonly pendingAuthCancelled$ = new Subject<void>();
+  private sessionRevision = 0;
+  get revision(): number {
+    return this.sessionRevision;
+  }
+
+  acceptGoogleSession(
+    response: { token: string; user: User },
+    rememberMe: boolean,
+    revision: number,
+  ): boolean {
+    if (revision !== this.sessionRevision) return false;
+    this.storeAuthData(response.token, response.user, rememberMe);
+    return true;
+  }
+
   private readonly TOKEN_KEY = 'auth_token';
   private readonly USER_KEY = 'user_data';
 
@@ -27,6 +43,8 @@ export class AuthService {
   private http = inject(HttpClient);
 
   login(email: string, password: string, rememberMe: boolean): Observable<any> {
+    this.sessionRevision++;
+    this.pendingAuthCancelled$.next();
     return this.http
       .post<{ token: string; user: User }>(`${environment.apiUrl}/api/login`, {
         email,
@@ -43,6 +61,8 @@ export class AuthService {
   }
 
   register(email: string, password: string, rememberMe = false): Observable<any> {
+    this.sessionRevision++;
+    this.pendingAuthCancelled$.next();
     return this.http
       .post<{ token: string; user: User }>(`${environment.apiUrl}/api/register`, {
         email,
@@ -59,6 +79,7 @@ export class AuthService {
   }
 
   private storeAuthData(token: string, user: User, rememberMe: boolean): void {
+    this.sessionRevision++;
     const storage = rememberMe ? localStorage : sessionStorage;
     // A session-only login must replace a previous remembered account as well.
     this.removeToken();
@@ -73,6 +94,7 @@ export class AuthService {
   }
 
   logout(): void {
+    this.sessionRevision++;
     this.removeToken();
     this.currentUserSubject.next(null);
   }

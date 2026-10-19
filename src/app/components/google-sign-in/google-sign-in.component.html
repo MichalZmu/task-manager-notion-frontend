@@ -1,0 +1,80 @@
+<div class="google-auth" [attr.aria-busy]="state() === 'loading' || state() === 'verifying'">
+  @if (!google.configured) {
+    <p role="status">Logowanie Google jest obecnie niedostępne. Użyj hasła.</p>
+  } @else {
+    @if (linking() && (state() === 'idle' || state() === 'error')) {
+      <form (submit)="start(); $event.preventDefault()">
+        <label
+          >Potwierdź hasło obecnego konta
+          <input
+            type="password"
+            name="googleLinkPassword"
+            autocomplete="current-password"
+            [(ngModel)]="password"
+            maxlength="72"
+            required
+          />
+        </label>
+        <button type="submit" [disabled]="!password || disabled()">Wybierz konto Google</button>
+      </form>
+    }
+    <div
+      #googleButton
+      class="google-button"
+      [hidden]="(state() !== 'ready' && state() !== 'waiting') || disabled()"
+    ></div>
+    <div aria-live="polite">
+      @if (state() === 'loading') {
+        <p>Przygotowywanie Google…</p>
+      }
+      @if (state() === 'verifying') {
+        <p>Sprawdzanie konta…</p>
+      }
+      @if (state() === 'waiting') {
+        <p>
+          Dokończ wybór w oknie Google. Jeśli okno zamknięto lub przeglądarka je zablokowała,
+          rozpocznij ponownie.
+        </p>
+      }
+      @if (state() === 'consent') {
+        <p>Google potwierdzone. Zaakceptuj dokumenty, aby utworzyć konto.</p>
+      }
+      @if (state() === 'confirm') {
+        <p>Google potwierdzone. Zatwierdź połączenie kont.</p>
+      }
+      @if (message()) {
+        <p class="error" role="alert">{{ message() }}</p>
+      }
+    </div>
+    @if (state() === 'consent') {
+      <form (submit)="complete(); $event.preventDefault()">
+        <p>
+          Utwórz konto dla <strong>{{ email() }}</strong>
+        </p>
+        <label class="consent"
+          ><input type="checkbox" name="googleTerms" [(ngModel)]="acceptTerms" required />
+          <span
+            >Akceptuję <a routerLink="/terms" target="_blank" rel="noopener">regulamin</a> i
+            <a routerLink="/privacy" target="_blank" rel="noopener">politykę prywatności</a>.</span
+          >
+        </label>
+        <button type="submit" [disabled]="!acceptTerms">Utwórz konto i zaloguj się</button>
+      </form>
+    }
+    @if (state() === 'confirm') {
+      <p>
+        Połączyć Google <strong>{{ email() }}</strong> z obecnym kontem? Dotychczasowe hasło
+        pozostanie dostępne.
+      </p>
+      <button type="button" (click)="complete()">Potwierdź połączenie</button>
+    }
+    @if (state() !== 'idle' && state() !== 'error' && (state() !== 'ready' || linking())) {
+      <button type="button" class="secondary" (click)="cancel()">Anuluj</button>
+    }
+    @if (!linking() && (state() === 'idle' || state() === 'error' || state() === 'waiting')) {
+      <button type="button" class="secondary" (click)="start()" [disabled]="disabled()">
+        {{ state() === 'idle' ? 'Kontynuuj z Google' : 'Rozpocznij ponownie' }}
+      </button>
+    }
+  }
+</div>

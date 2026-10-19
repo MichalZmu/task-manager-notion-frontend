@@ -1,3 +1,4 @@
+import { GoogleAuthService } from '../../services/google-auth.service';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
@@ -9,7 +10,12 @@ describe('Registration password confirmation and session choice', () => {
   beforeEach(() =>
     TestBed.configureTestingModule({
       imports: [RegistrationComponent],
-      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: GoogleAuthService, useValue: { configured: false } },
+      ],
     }),
   );
   afterEach(() => TestBed.inject(AuthService).logout());

@@ -1,3 +1,5 @@
+import { provideHttpClient } from '@angular/common/http';
+import { GoogleAuthService } from '../../services/google-auth.service';
 import { TestBed } from '@angular/core/testing';
 import { of, Subject, throwError } from 'rxjs';
 import { SettingsComponent } from './settings.component';
@@ -20,6 +22,11 @@ describe('Productivity goal settings', () => {
     TestBed.configureTestingModule({
       imports: [SettingsComponent],
       providers: [
+        provideHttpClient(),
+        {
+          provide: GoogleAuthService,
+          useValue: { status: () => of({ connected: true, hasPassword: true }) },
+        },
         { provide: UserService, useValue: user },
         { provide: ProductivityService, useValue: { accountChanged$: new Subject<void>() } },
       ],

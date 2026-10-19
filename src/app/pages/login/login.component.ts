@@ -1,3 +1,4 @@
+import { GoogleSignInComponent } from '../../components/google-sign-in/google-sign-in.component';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -13,7 +14,7 @@ import { finalize } from 'rxjs/operators';
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.scss'],
   standalone: true,
-  imports: [ReactiveFormsModule, NgClass, RouterLink, RegistrationComponent],
+  imports: [GoogleSignInComponent, ReactiveFormsModule, NgClass, RouterLink, RegistrationComponent],
 })
 export class LoginComponent implements OnInit {
   loginForm = new FormGroup({

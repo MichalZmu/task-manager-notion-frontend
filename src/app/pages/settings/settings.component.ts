@@ -1,3 +1,4 @@
+import { GoogleAccountComponent } from '../../components/google-sign-in/google-account.component';
 import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { takeUntil } from 'rxjs';
@@ -7,7 +8,7 @@ import { ProductivityService } from '../../services/productivity.service';
 
 @Component({
   selector: 'app-settings',
-  imports: [ButtonModule],
+  imports: [ButtonModule, GoogleAccountComponent],
   templateUrl: './settings.component.html',
   styleUrl: './settings.component.scss',
 })
@@ -220,7 +221,6 @@ export class SettingsComponent implements OnInit {
     const rawValue = (event.target as HTMLInputElement).value.trim();
     if (!rawValue) return null;
 
-    const value = Number(rawValue);
-    return value;
+    return Number(rawValue);
   }
 }

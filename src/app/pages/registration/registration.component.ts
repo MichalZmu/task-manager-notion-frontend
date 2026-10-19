@@ -1,3 +1,4 @@
+import { GoogleSignInComponent } from '../../components/google-sign-in/google-sign-in.component';
 import { Component, OnInit, output } from '@angular/core';
 import {
   AbstractControl,
@@ -18,7 +19,7 @@ import { finalize } from 'rxjs/operators';
   templateUrl: './registration.component.html',
   styleUrls: ['./registration.component.scss'],
   standalone: true,
-  imports: [ReactiveFormsModule, NgClass, RouterLink],
+  imports: [GoogleSignInComponent, ReactiveFormsModule, NgClass, RouterLink],
 })
 export class RegistrationComponent implements OnInit {
   registerForm: FormGroup;

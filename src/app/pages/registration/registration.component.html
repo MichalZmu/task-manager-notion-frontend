@@ -117,6 +117,9 @@
     </button>
   </form>
 
+  <div class="auth-divider">lub</div>
+  <app-google-sign-in [disabled]="isSubmitting" />
+
   <div class="register-link">
     Masz już konto?
     <button class="link-button" type="button" (click)="modeChangeToLogin.emit()">
