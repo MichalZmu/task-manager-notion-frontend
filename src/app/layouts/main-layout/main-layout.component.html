@@ -7,7 +7,7 @@
     position="left"
   >
     <ng-template #headless>
-      <app-side-navigation></app-side-navigation>
+      <app-side-navigation (itemSelected)="isSidenavOpened = false"></app-side-navigation>
     </ng-template>
   </p-drawer>
 

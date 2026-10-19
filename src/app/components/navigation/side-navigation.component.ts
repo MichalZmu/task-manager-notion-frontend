@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, output, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Menu } from 'primeng/menu';
 import { MenuItem } from 'primeng/api';
@@ -11,10 +11,12 @@ import { isAppModuleEnabled } from '../../config/app-modules.config';
   styleUrl: './side-navigation.component.scss',
 })
 export class SideNavigationComponent {
+  readonly itemSelected = output<void>();
   private router = inject(Router);
   items = signal<MenuItem[]>(this.createMenuItems());
 
   navigation(link: string) {
+    this.itemSelected.emit();
     this.router.navigate([link]);
   }
 

@@ -6,6 +6,20 @@ p-toolbar {
   flex: 1 1 auto;
 }
 
+.menu-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  text-decoration: none;
+
+  svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+}
+
 .nav-element {
   cursor: pointer;
 }

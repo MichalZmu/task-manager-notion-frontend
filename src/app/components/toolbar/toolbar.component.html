@@ -1,13 +1,13 @@
 <p-toolbar>
   <button
-    class="link-button"
+    class="link-button menu-toggle"
     type="button"
     (click)="onSideMenuToggle.emit()"
     aria-label="Menu nawigacji"
     aria-controls="main-navigation"
     [attr.aria-expanded]="menuExpanded()"
   >
-    Menu
+    <svg data-p-icon="bars" aria-hidden="true" focusable="false"></svg>
   </button>
   <span>Task manager</span><span class="spacer"></span>
   <button type="button" class="link-button" (click)="logout()">Wyloguj</button>
