@@ -1,130 +1,358 @@
 <section class="statistics-page">
   <header class="page-head">
     <div>
-      <p class="eyebrow">Metrics</p>
-      <h1>Statistics</h1>
-      <p class="intro">
-        @if (isNotionEnabled) {
-          Szybki przeglad efektywnosci zadan, aktywnosci i rozkladu pracy miedzy Notion oraz
-          Habitica.
-        } @else {
-          Szybki przeglad efektywnosci zadan i aktywnosci w Habitica.
-        }
-      </p>
+      <p class="eyebrow">Twój postęp</p>
+      <h1>Statystyki</h1>
+      <p class="intro">Aktywność, zadania i czas skupienia w jednym miejscu.</p>
     </div>
+    @if (!layout.draft()) {
+      <button type="button" class="primary" [disabled]="!layout.loaded()" (click)="layout.edit()">
+        Dostosuj
+      </button>
+    }
   </header>
-  <p class="warning-box">
-    Akcje z aplikacji w bieżącym tygodniu kalendarzowym (pon.–niedz., Europe/Warsaw). Dostępne
-    zapisy nie obejmują całej historii Habitiki.
-    <button class="link-button" type="button" (click)="refreshHistory()">Odśwież historię</button>
-  </p>
-
-  <app-focus-statistics />
-
-  @if (errors().length) {
-    <div class="warning-box">
-      @for (error of errors(); track error) {
-        <p>{{ error }}</p>
-      }
+  <p class="sr-only" aria-live="polite" aria-atomic="true">{{ layout.announcement() }}</p>
+  @if (!layout.hasSession()) {
+    <p role="alert" class="notice error">
+      Sesja wygasła. <a routerLink="/auth/login">Zaloguj się ponownie</a>, aby zobaczyć statystyki.
+    </p>
+  }
+  @if (layout.loading()) {
+    <p role="status" class="notice">Ładowanie układu…</p>
+  }
+  @if (layout.error()) {
+    <div role="alert" class="notice error">
+      {{ layout.error() }}
+      <button type="button" (click)="layout.load()">Ponów odczyt układu</button>
     </div>
   }
-
-  <section class="summary-grid">
-    @if (isNotionEnabled) {
-      <article class="summary-card">
-        <span class="label">Completed in Notion</span>
-        <strong>{{ summary().completedNotion }}</strong>
-        <p>zamknietych zadan na {{ summary().notionTotal }}</p>
-      </article>
-
-      <article class="summary-card">
-        <span class="label">Active in Notion</span>
-        <strong>{{ summary().activeNotion }}</strong>
-        <p>zadań nadal w ruchu</p>
-      </article>
-    }
-
-    <article class="summary-card">
-      <span class="label">Habitica daily done</span>
-      <strong>{{ summary().habiticaDailyDone }}</strong>
-      <p>daily tasks odhaczone dzisiaj</p>
-    </article>
-
-    <article class="summary-card">
-      <span class="label">Recent activity</span>
-      <strong>{{ summary().historyCount ?? '—' }}</strong>
-      <p>ostatnich wpisow aktywnosci</p>
-    </article>
-  </section>
-
-  @if (loading()) {
-    <div class="loading-box">Ladowanie statystyk...</div>
-  } @else {
-    <section class="charts-grid">
-      @if (isNotionEnabled) {
-        <article class="chart-card">
-          <div class="card-head">
-            <h2>Notion status split</h2>
-            <p>Rozklad taskow wedlug statusu</p>
-          </div>
-
-          <apx-chart
-            [series]="notionStatusChart().series!"
-            [chart]="notionStatusChart().chart!"
-            [labels]="notionStatusChart().labels!"
-            [legend]="notionStatusChart().legend!"
-            [colors]="notionStatusChart().colors!"
-            [dataLabels]="notionStatusChart().dataLabels!"
-            [stroke]="notionStatusChart().stroke!"
-          ></apx-chart>
-        </article>
-
-        <article class="chart-card">
-          <div class="card-head">
-            <h2>Priority distribution</h2>
-            <p>Ktore priorytety dominuja w backlogu</p>
-          </div>
-
-          <apx-chart
-            [series]="notionPriorityChart().series!"
-            [chart]="notionPriorityChart().chart!"
-            [xaxis]="notionPriorityChart().xaxis!"
-            [plotOptions]="notionPriorityChart().plotOptions!"
-            [colors]="notionPriorityChart().colors!"
-          ></apx-chart>
-        </article>
+  @if (layout.draft()) {
+    <section class="layout-editor" aria-label="Dostosowanie układu">
+      <div class="editor-head">
+        <div>
+          <h2>Twój układ</h2>
+          <p>Przeciągaj za uchwyt lub użyj strzałek. Ukrycie kafelka zachowuje dane.</p>
+        </div>
+        <div class="actions">
+          <button type="button" (click)="layout.reset()" [disabled]="layout.saving()">
+            Przywróć domyślny układ</button
+          ><button type="button" (click)="layout.cancel()" [disabled]="layout.saving()">
+            Anuluj</button
+          ><button
+            type="button"
+            class="primary"
+            (click)="layout.save()"
+            [disabled]="layout.saving()"
+          >
+            {{ layout.saving() ? 'Zapisywanie…' : 'Zapisz' }}
+          </button>
+        </div>
+      </div>
+      <h3>Dodaj kafelek</h3>
+      <div class="catalog">
+        @for (tile of layout.hidden(); track tile.id) {
+          <button
+            type="button"
+            (click)="layout.setVisible(tile.id, true)"
+            [disabled]="layout.saving()"
+          >
+            ＋ {{ tile.title }}
+          </button>
+        } @empty {
+          <p>Wszystkie dostępne kafelki są już na ekranie.</p>
+        }
+      </div>
+      @if (layout.saveError()) {
+        <p class="notice error" role="alert">{{ layout.saveError() }}</p>
       }
-
-      <article class="chart-card wide">
-        <div class="card-head">
-          <h2>Habitica activity trend</h2>
-          <p>Pozytywne i negatywne akcje w czasie</p>
-        </div>
-
-        <apx-chart
-          [series]="activityTrendChart().series!"
-          [chart]="activityTrendChart().chart!"
-          [xaxis]="activityTrendChart().xaxis!"
-          [colors]="activityTrendChart().colors!"
-          [stroke]="activityTrendChart().stroke!"
-          [markers]="activityTrendChart().markers!"
-        ></apx-chart>
-      </article>
-
-      <article class="chart-card wide">
-        <div class="card-head">
-          <h2>Habitica action types</h2>
-          <p>Jakie typy aktywnosci pojawiaja sie najczesciej</p>
-        </div>
-
-        <apx-chart
-          [series]="habiticaTypeChart().series!"
-          [chart]="habiticaTypeChart().chart!"
-          [xaxis]="habiticaTypeChart().xaxis!"
-          [plotOptions]="habiticaTypeChart().plotOptions!"
-          [colors]="habiticaTypeChart().colors!"
-        ></apx-chart>
-      </article>
     </section>
   }
+  @if (layout.hasSession() && !layout.loading() && !tiles().length) {
+    <div class="empty-state">
+      <h2>Twój ekran jest pusty</h2>
+      <p>Dodaj kafelki, które chcesz tutaj oglądać.</p>
+      <div class="actions">
+        <button type="button" (click)="layout.edit()" [disabled]="!layout.loaded()">
+          Dodaj kafelek</button
+        ><button type="button" (click)="layout.reset()" [disabled]="!layout.loaded()">
+          Przywróć domyślny układ
+        </button>
+      </div>
+    </div>
+  }
+  <div
+    class="tiles"
+    cdkDropList
+    cdkDropListOrientation="mixed"
+    [cdkDropListDisabled]="!layout.draft() || layout.saving()"
+    (cdkDropListDropped)="drop($event)"
+  >
+    @for (tile of tiles(); track tile.id; let index = $index) {
+      <article
+        class="tile"
+        [class.wide]="tile.wide"
+        cdkDrag
+        [cdkDragDisabled]="!layout.draft() || layout.saving() || tile.temporary"
+        [attr.aria-label]="tile.title"
+        [attr.data-tile]="tile.id"
+      >
+        @if (layout.draft() && !tile.temporary) {
+          <div class="tile-tools">
+            <button
+              type="button"
+              cdkDragHandle
+              [attr.aria-label]="'Przeciągnij kafelek: ' + tile.title"
+              [disabled]="layout.saving()"
+              class="drag-handle"
+            >
+              ⠿
+            </button>
+            <span>{{ tile.title }}</span>
+            <button
+              type="button"
+              (click)="layout.move(tile.id, -1)"
+              [disabled]="index === 0 || layout.saving()"
+              [attr.aria-label]="'Przesuń w górę: ' + tile.title"
+            >
+              ↑
+            </button>
+            <button
+              type="button"
+              (click)="layout.move(tile.id, 1)"
+              [disabled]="index >= layout.visible().length - 1 || layout.saving()"
+              [attr.aria-label]="'Przesuń w dół: ' + tile.title"
+            >
+              ↓
+            </button>
+            <button
+              type="button"
+              (click)="layout.setVisible(tile.id, false)"
+              [disabled]="layout.saving()"
+              [attr.aria-label]="'Ukryj kafelek: ' + tile.title"
+            >
+              Ukryj
+            </button>
+          </div>
+        }
+        @if (tile.temporary) {
+          <p class="notice">
+            Skupienie pokazane z linku do zadania. Zapisany układ pozostaje bez zmian.
+          </p>
+        }
+        @if (tile.id === 'focus-report') {
+          <app-focus-statistics [embedded]="true" />
+        } @else {
+          <div class="tile-body">
+            <h2>{{ tile.title }}</h2>
+            <p class="period">
+              @switch (tile.id) {
+                @case ('daily-summary') {
+                  Habitica · dzisiaj {{ stats()?.date }} · Europe/Warsaw
+                }
+                @case ('todo-summary') {
+                  Habitica · bieżący stan zadań
+                }
+                @case ('daily-calendar') {
+                  Zapisy aplikacji · {{ calendarMonthLabel() }}
+                }
+                @case ('activity-types') {
+                  Zapisy aplikacji ·
+                  {{ activityRange() === 'week' ? weekLabel() : calendarMonthLabel() }}
+                }
+                @case ('activity-count') {
+                  Zapisy aplikacji · {{ weekLabel() }}
+                }
+                @case ('activity-trend') {
+                  Zapisy aplikacji · {{ weekLabel() }}
+                }
+                @default {
+                  Notion · bieżący stan zadań
+                }
+              }
+            </p>
+            @if (isHistory(tile.id)) {
+              <p class="coverage">
+                {{
+                  coverageFor(tile.id)?.note ||
+                    'Dostępne zapisy aplikacji nie obejmują całej historii Habitiki.'
+                }}
+                Strefa: Europe/Warsaw.
+                @if (coverageFor(tile.id)?.firstRecordedAt; as first) {
+                  Najstarszy dostępny zapis: {{ first }}.
+                }
+              </p>
+            }
+            @if (tile.id === 'activity-types') {
+              <div class="chart-controls">
+                <label
+                  >Okres
+                  <select [ngModel]="activityRange()" (ngModelChange)="activityRange.set($event)">
+                    <option value="week">Bieżący tydzień</option>
+                    <option value="month">Miesiąc kalendarza</option>
+                  </select></label
+                >
+                <label
+                  >Widok
+                  <select [ngModel]="activityMode()" (ngModelChange)="activityMode.set($event)">
+                    <option value="total">Suma w okresie</option>
+                    <option value="days">Według dni</option>
+                  </select></label
+                >
+              </div>
+            }
+            @if (
+              tile.id === 'daily-calendar' ||
+              (tile.id === 'activity-types' && activityRange() === 'month')
+            ) {
+              <div class="month-controls">
+                <button type="button" aria-label="Poprzedni miesiąc" (click)="previousMonth()">
+                  ‹</button
+                ><strong aria-live="polite">{{ calendarMonthLabel() }}</strong
+                ><button type="button" aria-label="Następny miesiąc" (click)="nextMonth()">
+                  ›
+                </button>
+              </div>
+            }
+            @if (resourceFor(tile.id).loading) {
+              <p class="notice" role="status">
+                Ładowanie {{ isHistory(tile.id) ? 'zapisów historii' : 'podsumowania' }}…
+              </p>
+            } @else if (resourceFor(tile.id).error) {
+              <div class="notice error" role="alert">
+                {{ resourceFor(tile.id).error }}
+                @if (resourceFor(tile.id).unauthorized) {
+                  <a routerLink="/auth/login">Zaloguj się ponownie</a>
+                } @else {
+                  <button type="button" (click)="retryTile(tile.id)">Spróbuj ponownie</button>
+                }
+              </div>
+            } @else if (resourceFor(tile.id).data) {
+              @switch (tile.id) {
+                @case ('daily-summary') {
+                  <strong class="big-number"
+                    >{{ category(tile.id)?.done }}
+                    <span>/ {{ category(tile.id)?.total }}</span></strong
+                  >
+                  <p>zadań ukończonych · pozostało {{ category(tile.id)?.remaining }}</p>
+                  <progress
+                    [value]="percentage(tile.id)"
+                    max="100"
+                    aria-label="Ukończone Daily"
+                  ></progress>
+                  <p>{{ percentage(tile.id) }}% ukończono</p>
+                }
+                @case ('todo-summary') {
+                  <strong class="big-number"
+                    >{{ category(tile.id)?.done }}
+                    <span>/ {{ category(tile.id)?.total }}</span></strong
+                  >
+                  <p>zadań ukończonych · pozostało {{ category(tile.id)?.remaining }}</p>
+                  <progress
+                    [value]="percentage(tile.id)"
+                    max="100"
+                    aria-label="Ukończone To Do"
+                  ></progress>
+                  <p>{{ percentage(tile.id) }}% ukończono</p>
+                }
+                @case ('activity-count') {
+                  <strong class="big-number">{{ activityCount() }}</strong>
+                  <p>zapisanych akcji up i down w bieżącym tygodniu</p>
+                }
+                @case ('activity-trend') {
+                  <apx-chart
+                    [series]="trendChart().series!"
+                    [chart]="trendChart().chart!"
+                    [xaxis]="trendChart().xaxis!"
+                    [colors]="trendChart().colors!"
+                    [stroke]="trendChart().stroke!"
+                  />
+                }
+                @case ('activity-types') {
+                  <apx-chart
+                    [series]="activityChart().series!"
+                    [chart]="activityChart().chart!"
+                    [xaxis]="activityChart().xaxis!"
+                    [colors]="activityChart().colors!"
+                    [plotOptions]="activityChart().plotOptions!"
+                    [dataLabels]="activityChart().dataLabels!"
+                    [legend]="activityChart().legend!"
+                  />
+                }
+                @case ('daily-calendar') {
+                  <p class="coverage">
+                    Ukończone Daily według ostatniej zapisanej akcji z aplikacji danego dnia.
+                    Późniejsze cofnięcie usuwa ukończenie. To nie jest pełny stan cyklu Habitiki.
+                  </p>
+                  <div class="calendar-weekdays">
+                    @for (label of weekDays; track label) {
+                      <span>{{ label }}</span>
+                    }
+                  </div>
+                  <div class="calendar-month">
+                    @for (day of calendarDays(); track day.isoDate) {
+                      <button
+                        type="button"
+                        class="calendar-day"
+                        [class.is-outside]="!day.inCurrentMonth"
+                        [class.is-today]="day.isToday"
+                        [class.is-active]="day.isSelected"
+                        [attr.aria-pressed]="day.isSelected"
+                        [attr.aria-label]="
+                          day.isoDate + ', ukończone Daily: ' + day.completedDailies.length
+                        "
+                        (click)="selectDay(day.isoDate)"
+                      >
+                        <span>{{ day.dayNumber }}</span
+                        ><small>{{ day.completedDailies.length }}</small>
+                      </button>
+                    }
+                  </div>
+                  <div class="selected-day" aria-live="polite">
+                    <h3>{{ selectedDayLabel() }}</h3>
+                    <p>{{ selectedDayDetails().completedDailies.length }} Daily według zapisów</p>
+                    @if (selectedDayDetails().completedDailies.length) {
+                      <ul>
+                        @for (daily of selectedDayDetails().completedDailies; track daily.id) {
+                          <li>{{ daily.text }}</li>
+                        }
+                      </ul>
+                    } @else {
+                      <p>Brak ukończonych Daily w dostępnych zapisach tego dnia.</p>
+                    }
+                  </div>
+                }
+                @case ('notion-summary') {
+                  <dl>
+                    <dt>Ukończone</dt>
+                    <dd>{{ notionSummary().done }}</dd>
+                    <dt>Aktywne</dt>
+                    <dd>{{ notionSummary().active }}</dd>
+                    <dt>Wszystkie</dt>
+                    <dd>{{ notionSummary().total }}</dd>
+                  </dl>
+                }
+                @default {
+                  <apx-chart
+                    [series]="notionChart(tile.id).series!"
+                    [chart]="notionChart(tile.id).chart!"
+                    [xaxis]="notionChart(tile.id).xaxis!"
+                    [colors]="notionChart(tile.id).colors!"
+                  />
+                }
+              }
+              @if (isHistory(tile.id)) {
+                <button class="refresh" type="button" (click)="retryTile(tile.id)">
+                  Odśwież historię
+                </button>
+              } @else {
+                <button class="refresh" type="button" (click)="retryTile(tile.id)">
+                  Odśwież podsumowanie
+                </button>
+              }
+            }
+          </div>
+        }
+      </article>
+    }
+  </div>
 </section>

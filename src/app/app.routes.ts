@@ -1,6 +1,8 @@
 import { PasswordRecoveryComponent } from './pages/password-recovery/password-recovery.component';
 import { PublicDocumentComponent } from './pages/public-document/public-document.component';
-import { Routes } from '@angular/router';
+import { CanMatchFn, Routes, Router } from '@angular/router';
+import { environment } from '../environments/environment';
+import { inject } from '@angular/core';
 import { LoginComponent } from './pages/login/login.component';
 import { DashboardComponent } from './pages/dashboard/dashboard.component';
 import { AuthGuard } from './services/auth-guard.service';
@@ -9,7 +11,6 @@ import { AuthLayoutComponent } from './layouts/auth-layout/auth-layout.component
 import { StatisticsPageComponent } from './pages/statistics-page/statistics-page.component';
 import { SettingsComponent } from './pages/settings/settings.component';
 import { HabiticaTasksComponent } from './pages/habitica-tasks/habitica-tasks.component';
-import { HabiticaStatsComponent } from './pages/habitica-stats/habitica-stats.component';
 import { DEFAULT_APP_ROUTE, isAppModuleEnabled } from './config/app-modules.config';
 
 const notionRoutes: Routes = isAppModuleEnabled('notion')
@@ -27,15 +28,36 @@ const notionRoutes: Routes = isAppModuleEnabled('notion')
 const habiticaRoutes: Routes = isAppModuleEnabled('habitica')
   ? [
       { path: 'habitica-tasks', component: HabiticaTasksComponent },
-      { path: 'habitica-stats', component: HabiticaStatsComponent },
+      {
+        path: 'habitica-stats',
+        pathMatch: 'full',
+        redirectTo: ({ queryParams, fragment }) =>
+          inject(Router).createUrlTree(['/statistics'], {
+            queryParams,
+            fragment: fragment ?? undefined,
+          }),
+      },
     ]
   : [];
+
+const publicDocumentsGuard: CanMatchFn = () =>
+  environment.publicDocumentsEnabled || inject(Router).createUrlTree(['/auth/login']);
 
 export const routes: Routes = [
   { path: 'forgot-password', component: PasswordRecoveryComponent },
   { path: 'reset-password', component: PasswordRecoveryComponent, data: { reset: true } },
-  { path: 'terms', component: PublicDocumentComponent, data: { document: 'terms' } },
-  { path: 'privacy', component: PublicDocumentComponent, data: { document: 'privacy' } },
+  {
+    path: 'terms',
+    component: PublicDocumentComponent,
+    canMatch: [publicDocumentsGuard],
+    data: { document: 'terms' },
+  },
+  {
+    path: 'privacy',
+    component: PublicDocumentComponent,
+    canMatch: [publicDocumentsGuard],
+    data: { document: 'privacy' },
+  },
   {
     path: '__habitica-daily-preview',
     loadComponent: () =>

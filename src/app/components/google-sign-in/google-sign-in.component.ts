@@ -19,6 +19,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthService } from '../../services/auth.service';
 import { GoogleAttempt, GoogleAuthService, GoogleResult } from '../../services/google-auth.service';
 import { DEFAULT_APP_ROUTE } from '../../config/app-modules.config';
+import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-google-sign-in',
@@ -27,6 +28,7 @@ import { DEFAULT_APP_ROUTE } from '../../config/app-modules.config';
   styleUrl: './google-sign-in.component.scss',
 })
 export class GoogleSignInComponent implements AfterViewInit {
+  readonly publicDocumentsEnabled = environment.publicDocumentsEnabled;
   readonly linking = input(false);
   readonly rememberMe = input(false);
   readonly disabled = input(false);
@@ -138,14 +140,19 @@ export class GoogleSignInComponent implements AfterViewInit {
   complete() {
     if (
       !this.attempt ||
-      (!this.linking() && !this.acceptTerms) ||
+      (!this.linking() && this.publicDocumentsEnabled && !this.acceptTerms) ||
       !['consent', 'confirm'].includes(this.state())
     )
       return;
     const generation = this.generation;
     this.state.set('verifying');
     this.google
-      .complete(this.attempt, this.linking(), this.password)
+      .complete(
+        this.attempt,
+        this.linking(),
+        this.password,
+        this.publicDocumentsEnabled && this.acceptTerms,
+      )
       .pipe(takeUntil(this.cancelled$), takeUntilDestroyed(this.destroy))
       .subscribe({
         next: (result) => {

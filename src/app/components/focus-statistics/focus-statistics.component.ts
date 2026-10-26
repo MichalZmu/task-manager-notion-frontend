@@ -5,6 +5,7 @@ import {
   ViewChild,
   computed,
   inject,
+  input,
 } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -19,12 +20,14 @@ import {
 
 @Component({
   selector: 'app-focus-statistics',
+  host: { '[class.embedded]': 'embedded()' },
   imports: [ChartComponent, RouterLink],
   providers: [FocusStatisticsService],
   templateUrl: './focus-statistics.component.html',
   styleUrl: './focus-statistics.component.scss',
 })
 export class FocusStatisticsComponent implements AfterViewChecked {
+  readonly embedded = input(false);
   readonly state = inject(FocusStatisticsService);
   private route = inject(ActivatedRoute);
   @ViewChild('viewHeading') private heading?: ElementRef<HTMLElement>;

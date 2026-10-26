@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { SideNavigationComponent } from '../../components/navigation/side-navigation.component';
@@ -21,9 +22,20 @@ import { FocusPanelComponent } from '../../components/focus-panel/focus-panel.co
   styleUrl: './main-layout.component.scss',
 })
 export class MainLayoutComponent {
+  private document = inject(DOCUMENT);
   isSidenavOpened = false;
 
   toggleSidenav(): void {
-    this.isSidenavOpened = !this.isSidenavOpened;
+    this.setSidenav(!this.isSidenavOpened);
+  }
+  setSidenav(open: boolean) {
+    this.isSidenavOpened = open;
+    if (!open)
+      this.document
+        .querySelector<HTMLButtonElement>('button[aria-controls="main-navigation"]')
+        ?.focus();
+  }
+  focusNavigation() {
+    this.document.querySelector<HTMLButtonElement>('app-side-navigation button')?.focus();
   }
 }

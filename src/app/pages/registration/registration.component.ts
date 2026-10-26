@@ -13,6 +13,7 @@ import { NgClass } from '@angular/common';
 import { ApiError } from '../../interfaces/error.interface';
 import { DEFAULT_APP_ROUTE } from '../../config/app-modules.config';
 import { finalize } from 'rxjs/operators';
+import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-registration',
@@ -22,6 +23,7 @@ import { finalize } from 'rxjs/operators';
   imports: [GoogleSignInComponent, ReactiveFormsModule, NgClass, RouterLink],
 })
 export class RegistrationComponent implements OnInit {
+  readonly publicDocumentsEnabled = environment.publicDocumentsEnabled;
   registerForm: FormGroup;
   isSubmitting = false;
   errorMessage: string | null = null;
@@ -40,7 +42,7 @@ export class RegistrationComponent implements OnInit {
           '',
           [Validators.required, Validators.minLength(6), Validators.maxLength(72)],
         ],
-        acceptTerms: [false, [Validators.requiredTrue]],
+        acceptTerms: [false, this.publicDocumentsEnabled ? [Validators.requiredTrue] : []],
       },
       {
         validators: (group: AbstractControl) =>

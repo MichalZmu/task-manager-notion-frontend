@@ -5,6 +5,7 @@ import { of, Subject, throwError } from 'rxjs';
 import { GoogleSignInComponent } from './google-sign-in.component';
 import { GoogleAuthService, GoogleResult } from '../../services/google-auth.service';
 import { AuthService } from '../../services/auth.service';
+import { environment } from '../../../environments/environment';
 
 describe('Google sign in and explicit consent', () => {
   let google: jasmine.SpyObj<GoogleAuthService>;
@@ -18,7 +19,9 @@ describe('Google sign in and explicit consent', () => {
     token: 'google-session',
     user: { id: 'g', email: 'g@example.test', name: 'G' },
   };
+  const originalDocumentsEnabled = environment.publicDocumentsEnabled;
   beforeEach(() => {
+    environment.publicDocumentsEnabled = true;
     google = jasmine.createSpyObj(
       'GoogleAuthService',
       ['loadSdk', 'render', 'begin', 'verify', 'complete'],
@@ -42,7 +45,10 @@ describe('Google sign in and explicit consent', () => {
     spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
     TestBed.inject(AuthService).logout();
   });
-  afterEach(() => TestBed.inject(AuthService).logout());
+  afterEach(() => {
+    TestBed.inject(AuthService).logout();
+    environment.publicDocumentsEnabled = originalDocumentsEnabled;
+  });
   async function ready() {
     const fixture = TestBed.createComponent(GoogleSignInComponent);
     fixture.detectChanges();
@@ -61,8 +67,25 @@ describe('Google sign in and explicit consent', () => {
     expect(google.complete).not.toHaveBeenCalled();
     fixture.componentInstance.acceptTerms = true;
     fixture.componentInstance.complete();
+    expect(google.complete).toHaveBeenCalledWith(jasmine.anything(), false, '', true);
     expect(localStorage.getItem('auth_token')).toContain('google-session');
     expect(TestBed.inject(Router).navigate).toHaveBeenCalled();
+  });
+  it('requires account confirmation without document acceptance in portfolio mode', async () => {
+    environment.publicDocumentsEnabled = false;
+    const fixture = await ready();
+    receive('credential');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('input[name="googleTerms"]')).toBeNull();
+    expect(fixture.nativeElement.querySelector('a[href="/terms"], a[href="/privacy"]')).toBeNull();
+    expect(fixture.nativeElement.textContent).not.toContain('Zaakceptuj dokumenty');
+    expect(google.complete).not.toHaveBeenCalled();
+    expect(TestBed.inject(AuthService).getToken()).toBeNull();
+    const submit = fixture.nativeElement.querySelector('button[type="submit"]');
+    expect(submit.disabled).toBeFalse();
+    submit.click();
+    expect(google.complete).toHaveBeenCalledWith(jasmine.anything(), false, '', false);
+    expect(TestBed.inject(AuthService).getToken()).toBe('google-session');
   });
   it('ignores SDK callbacks after cancel, leaving the view or logout', async () => {
     const fixture = await ready();

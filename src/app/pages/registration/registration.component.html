@@ -95,17 +95,19 @@
       }
     </div>
 
-    <div class="form-group checkbox-group">
-      <input type="checkbox" id="acceptTerms" formControlName="acceptTerms" />
-      <label for="acceptTerms">
-        Akceptuję <a routerLink="/terms" target="_blank">regulamin</a> i
-        <a routerLink="/privacy" target="_blank">politykę prywatności</a>
-      </label>
-    </div>
-    @if (acceptTerms?.invalid && (acceptTerms?.dirty || acceptTerms?.touched)) {
-      <div class="validation-message checkbox-error">
-        <span>Musisz zaakceptować regulamin</span>
+    @if (publicDocumentsEnabled) {
+      <div class="form-group checkbox-group">
+        <input type="checkbox" id="acceptTerms" formControlName="acceptTerms" />
+        <label for="acceptTerms">
+          Akceptuję <a routerLink="/terms" target="_blank">regulamin</a> i
+          <a routerLink="/privacy" target="_blank">politykę prywatności</a>
+        </label>
       </div>
+      @if (acceptTerms?.invalid && (acceptTerms?.dirty || acceptTerms?.touched)) {
+        <div class="validation-message checkbox-error">
+          <span>Musisz zaakceptować regulamin</span>
+        </div>
+      }
     }
 
     <button type="submit" class="login-button" [disabled]="registerForm.invalid || isSubmitting">

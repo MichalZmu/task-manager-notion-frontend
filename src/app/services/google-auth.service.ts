@@ -124,12 +124,12 @@ export class GoogleAuthService {
       this.options(linking),
     );
   }
-  complete(attempt: GoogleAttempt, linking: boolean, password: string) {
+  complete(attempt: GoogleAttempt, linking: boolean, password: string, acceptTerms: boolean) {
     return this.http.post<GoogleResult | GoogleStatus>(
       `${environment.apiUrl}/api/google/${linking ? 'link/complete' : 'complete'}`,
       {
         ...this.proof(attempt),
-        ...(linking ? { password, confirm: true } : { acceptTerms: true }),
+        ...(linking ? { password, confirm: true } : { acceptTerms }),
       },
       this.options(linking),
     );

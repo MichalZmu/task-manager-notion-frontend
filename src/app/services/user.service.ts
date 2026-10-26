@@ -1,3 +1,4 @@
+import { StatisticsLayout } from '../models/statistics-layout.model';
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, Subject, tap } from 'rxjs';
@@ -64,6 +65,21 @@ export class UserService {
     return this.http.put<ProductivityGoalsResponse>(`${this.apiUrl}/api/user/goals`, goals, {
       headers: this.getAuthHeaders(),
     });
+  }
+
+  getStatisticsLayout(): Observable<{ layout: StatisticsLayout }> {
+    return this.http.get<{ layout: StatisticsLayout }>(
+      `${this.apiUrl}/api/user/statistics-layout`,
+      { headers: this.getAuthHeaders() },
+    );
+  }
+
+  updateStatisticsLayout(layout: StatisticsLayout): Observable<{ layout: StatisticsLayout }> {
+    return this.http.put<{ layout: StatisticsLayout }>(
+      `${this.apiUrl}/api/user/statistics-layout`,
+      layout,
+      { headers: this.getAuthHeaders() },
+    );
   }
 
   private getAuthHeaders() {

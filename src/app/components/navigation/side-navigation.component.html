@@ -1,4 +1,32 @@
-<p-menu
-  [model]="items()"
-  styleClass="w-full border-none">
-</p-menu>
+<div class="navigation-panel">
+  <header class="navigation-head">
+    <div>
+      <p>Task manager</p>
+      <h2>Nawigacja</h2>
+    </div>
+    <button type="button" aria-label="Zamknij nawigację" (click)="closeRequested.emit()">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6" /></svg>
+    </button>
+  </header>
+  <nav aria-label="Nawigacja główna">
+    @for (item of items; track item.link) {
+      <a
+        [routerLink]="item.link"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+        [routerLinkActiveOptions]="{
+          paths: 'exact',
+          queryParams: 'ignored',
+          fragment: 'ignored',
+          matrixParams: 'ignored',
+        }"
+        [class.settings]="item.settings"
+        (click)="itemSelected.emit()"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="item.icon" /></svg
+        ><span>{{ item.label }}</span>
+      </a>
+    }
+  </nav>
+  <p class="navigation-footer">Zaplanuj dzień. Zobacz swój postęp.</p>
+</div>

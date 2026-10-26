@@ -5,16 +5,23 @@
     styleClass="custom-drawer"
     header="Nawigacja"
     position="left"
+    [style]="{ width: 'min(21rem, 100vw)' }"
+    [blockScroll]="true"
+    (onShow)="focusNavigation()"
+    (visibleChange)="setSidenav($event)"
   >
     <ng-template #headless>
-      <app-side-navigation (itemSelected)="isSidenavOpened = false"></app-side-navigation>
+      <app-side-navigation
+        (itemSelected)="setSidenav(false)"
+        (closeRequested)="setSidenav(false)"
+      ></app-side-navigation>
     </ng-template>
   </p-drawer>
 
-  <div class="layout-content" [class.content-shifted]="isSidenavOpened">
+  <div class="layout-content">
     <app-toolbar
       [menuExpanded]="isSidenavOpened"
-      (onSideMenuToggle)="isSidenavOpened = !isSidenavOpened"
+      (onSideMenuToggle)="toggleSidenav()"
     ></app-toolbar>
     <app-focus-panel />
     <router-outlet></router-outlet>

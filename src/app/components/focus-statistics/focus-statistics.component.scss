@@ -4,6 +4,7 @@
   min-width: 0;
 }
 .focus-statistics {
+  overflow-wrap: anywhere;
   background: var(--bg-surface);
   color: var(--text-strong);
   border: 1px solid var(--border-soft);
@@ -24,7 +25,6 @@ h2 {
 h3 {
   margin: 1.5rem 0 0.5rem;
   font-size: 1.2rem;
-  overflow-wrap: anywhere;
 }
 h4 {
   margin: 1.5rem 0 0.5rem;
@@ -195,7 +195,6 @@ thead {
 }
 tbody th {
   font-weight: 500;
-  overflow-wrap: anywhere;
   min-width: 8rem;
 }
 .duration {
@@ -220,15 +219,9 @@ tbody th {
   font-size: 0.875rem;
   margin-top: 0.3rem;
 }
-.session-list strong {
-  overflow-wrap: anywhere;
-}
 .session-time {
   text-align: right;
   flex-shrink: 0;
-}
-.task-identity {
-  overflow-wrap: anywhere;
 }
 .sr-only {
   position: absolute;
@@ -271,5 +264,13 @@ tbody th {
   }
   .session-time {
     text-align: left;
+  }
+}
+
+:host(.embedded) {
+  margin-top: 0;
+  .focus-statistics {
+    border: 0;
+    box-shadow: none;
   }
 }

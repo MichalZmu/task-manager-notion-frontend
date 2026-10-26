@@ -1,0 +1,105 @@
+:host {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  color: var(--text-main);
+  background: var(--bg-surface);
+}
+.navigation-panel {
+  padding: 1.25rem;
+  width: 100%;
+  overflow-y: auto;
+}
+.navigation-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border-soft);
+}
+h2,
+p {
+  margin: 0;
+}
+h2 {
+  font-size: 1.35rem;
+  color: var(--color-primary-dark);
+  margin-top: 0.25rem;
+}
+.navigation-head p {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-primary);
+  font-weight: 700;
+}
+button {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  color: var(--color-primary);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--border-radius);
+  cursor: pointer;
+}
+nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}
+a {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-height: 48px;
+  padding: 0.8rem;
+  border-radius: var(--border-radius);
+  color: var(--text-secondary);
+  text-decoration: none;
+  border-left: 3px solid transparent;
+  overflow-wrap: anywhere;
+}
+a:hover,
+button:hover {
+  background: var(--bg-muted);
+  color: var(--color-primary-dark);
+}
+a.active {
+  color: var(--color-primary-dark);
+  background: var(--bg-highlight-soft);
+  border-left-color: var(--color-highlight);
+  font-weight: 700;
+}
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+a.settings {
+  margin-top: 1rem;
+  border-top: 1px solid var(--border-soft);
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+  padding-top: 1rem;
+}
+.navigation-footer {
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  line-height: 1.6;
+  margin-top: 2rem;
+}

@@ -5,6 +5,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { RegistrationComponent } from './registration.component';
 import { AuthService } from '../../services/auth.service';
+import { environment } from '../../../environments/environment';
 
 describe('Registration password confirmation and session choice', () => {
   beforeEach(() =>
@@ -18,7 +19,14 @@ describe('Registration password confirmation and session choice', () => {
       ],
     }),
   );
-  afterEach(() => TestBed.inject(AuthService).logout());
+  const originalDocumentsEnabled = environment.publicDocumentsEnabled;
+  beforeEach(() => {
+    environment.publicDocumentsEnabled = true;
+  });
+  afterEach(() => {
+    TestBed.inject(AuthService).logout();
+    environment.publicDocumentsEnabled = originalDocumentsEnabled;
+  });
   it('blocks unequal passwords, exposes the error and preserves session-only storage after consent', () => {
     const fixture = TestBed.createComponent(RegistrationComponent);
     const auth = TestBed.inject(AuthService);
@@ -50,6 +58,26 @@ describe('Registration password confirmation and session choice', () => {
     expect(auth.getToken()).toBe('new-session');
     expect(localStorage.getItem('auth_token')).toBeNull();
     expect(sessionStorage.getItem('auth_token')).toContain('new-session');
+    http.verify();
+  });
+  it('hides document links and permits password registration without consent in portfolio mode', () => {
+    environment.publicDocumentsEnabled = false;
+    const fixture = TestBed.createComponent(RegistrationComponent);
+    spyOn(TestBed.inject(AuthService), 'isAuthenticated').and.returnValue(false);
+    const http = TestBed.inject(HttpTestingController);
+    fixture.componentInstance.registerForm.patchValue({
+      email: 'portfolio@example.test',
+      password: 'abcdef',
+      confirmPassword: 'abcdef',
+    });
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('#acceptTerms')).toBeNull();
+    expect(fixture.nativeElement.querySelector('a[href="/terms"], a[href="/privacy"]')).toBeNull();
+    expect(fixture.nativeElement.querySelector('button[type="submit"]').disabled).toBeFalse();
+    fixture.componentInstance.onSubmit();
+    const request = http.expectOne((r) => r.url.endsWith('/register'));
+    expect(request.request.body).toEqual({ email: 'portfolio@example.test', password: 'abcdef' });
+    request.flush({ message: 'test error' }, { status: 503, statusText: 'Unavailable' });
     http.verify();
   });
 });
