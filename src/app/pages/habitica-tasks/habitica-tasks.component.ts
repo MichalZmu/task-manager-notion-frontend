@@ -11,6 +11,10 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { catchError, finalize, map, of, startWith, Subject, switchMap, takeUntil } from 'rxjs';
 import { HabticiaTasksService } from '../../services/habitica-tasks.service';
 import { TaskListComponent, TaskListItem } from '../../components/task-list/task-list.component';
+import {
+  TaskDetailsComponent,
+  TaskDetailsItem,
+} from '../../components/task-details/task-details.component';
 import { HabiticaTask, HabiticaTaskQueryType } from '../../models/habitica.model';
 import { ProductivityService } from '../../services/productivity.service';
 import { warsawDate } from '../../utils/habitica-date';
@@ -24,7 +28,7 @@ interface ViewState {
 
 @Component({
   selector: 'app-habitica-tasks',
-  imports: [TaskListComponent],
+  imports: [TaskListComponent, TaskDetailsComponent],
   templateUrl: './habitica-tasks.component.html',
   styleUrl: './habitica-tasks.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -60,6 +64,31 @@ export class HabiticaTasksComponent {
   difficultyPendingIds = signal<ReadonlySet<string>>(new Set());
   difficultyErrors = signal<Record<string, string>>({});
   lastCompletedTask = signal<HabiticaTask | null>(null);
+  selectedTaskId = signal<string | null>(null);
+  private detailsTrigger: HTMLElement | null = null;
+  selectedTask = computed<TaskDetailsItem | null>(() => {
+    const id = this.selectedTaskId();
+    const task = id ? this.findTask(id) : undefined;
+    return task ? { ...this.toListItem(task), notes: task.notes ?? '' } : null;
+  });
+
+  openTaskDetails(id: string) {
+    if (!this.findTask(id)) return;
+    this.detailsTrigger = document.activeElement as HTMLElement | null;
+    this.selectedTaskId.set(id);
+  }
+
+  closeTaskDetails() {
+    this.selectedTaskId.set(null);
+  }
+
+  restoreDetailsFocus() {
+    const target = this.detailsTrigger?.isConnected
+      ? this.detailsTrigger
+      : document.getElementById('habitica-task-panel');
+    target?.focus();
+    this.detailsTrigger = null;
+  }
 
   constructor() {
     effect(() => {
@@ -478,6 +507,7 @@ export class HabiticaTasksComponent {
   }
 
   private resetViewFeedback() {
+    this.closeTaskDetails();
     this.viewVersion++;
     this.lastCompletedTask.set(null);
     this.completionNotice.set('');
@@ -574,7 +604,7 @@ export class HabiticaTasksComponent {
           if (version !== this.viewVersion) return;
           this.difficultyErrors.update((errors) => ({
             ...errors,
-            [id]: 'Nie udało się zmienić trudności. Kliknij gwiazdkę, aby spróbować ponownie.',
+            [id]: 'Nie udało się zmienić trudności. Wybierz poziom ponownie, aby spróbować jeszcze raz.',
           }));
         },
       });

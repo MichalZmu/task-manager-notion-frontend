@@ -1,6 +1,4 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import { FormsModule, NgModel } from '@angular/forms';
-import { Rating, RatingModule } from 'primeng/rating';
 import { TagModule } from 'primeng/tag';
 
 export interface TaskListItem {
@@ -23,7 +21,7 @@ export interface TaskListItem {
 
 @Component({
   selector: 'app-task-list',
-  imports: [FormsModule, RatingModule, TagModule],
+  imports: [TagModule],
   templateUrl: './task-list.component.html',
   styleUrl: './task-list.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -36,8 +34,7 @@ export class TaskListComponent {
   pendingIds = input<ReadonlySet<string>>(new Set());
   completionErrors = input<Readonly<Record<string, string>>>({});
   difficultyPendingIds = input<ReadonlySet<string>>(new Set());
-  difficultyErrors = input<Readonly<Record<string, string>>>({});
-  difficultyChange = output<{ id: string; difficulty: number }>();
+  openDetails = output<string>();
   complete = output<string>();
   reopen = output<string>();
   retry = output<void>();
@@ -45,8 +42,6 @@ export class TaskListComponent {
   pin = output<string>();
   focusTask = output<string>();
   focusTime = output<string>();
-
-  readonly starStyle = { color: 'var(--color-highlight)', width: '0.9rem', height: '0.9rem' };
 
   private readonly dateFormatter = new Intl.DateTimeFormat('pl-PL', {
     timeZone: 'Europe/Warsaw',
@@ -78,57 +73,10 @@ export class TaskListComponent {
       : { background: 'var(--bg-success-strong-soft)', color: 'var(--text-success-dark)' };
   }
 
-  onDifficultyKeydown(event: KeyboardEvent, item: TaskListItem, rating: Rating, model: NgModel) {
-    const current = item.difficulty ?? 0;
-    let value: number;
-    switch (event.key) {
-      case 'ArrowRight':
-      case 'ArrowUp':
-        value = Math.min(4, current + 1);
-        break;
-      case 'ArrowLeft':
-      case 'ArrowDown':
-        value = Math.max(1, current - 1);
-        break;
-      case 'Home':
-        value = 1;
-        break;
-      case 'End':
-        value = 4;
-        break;
-      case ' ':
-      case 'Enter':
-        value = rating.focusedOptionIndex();
-        break;
-      default:
-        return;
-    }
-    event.preventDefault();
-    this.requestDifficultyChange(item, value, model, rating);
-  }
-
-  requestDifficultyChange(
-    item: TaskListItem,
-    value: number | null,
-    model: NgModel,
-    rating: Rating,
-  ) {
-    // Keep the confirmed value visible until the server accepts the change.
-    // Clicking the selected star can emit null; difficulty always stays between 1 and 4.
-    model.reset(item.difficulty ?? 0);
-    rating.focusedOptionIndex.set(item.difficulty ?? -1);
-    if (
-      value === null ||
-      !Number.isInteger(value) ||
-      value < 1 ||
-      value > 4 ||
-      value === item.difficulty ||
-      item.difficultyReadonly ||
-      this.pendingIds().has(item.id) ||
-      this.difficultyPendingIds().has(item.id)
-    )
-      return;
-    this.difficultyChange.emit({ id: item.id, difficulty: value });
+  openTask(item: TaskListItem, event: Event) {
+    // Keep a concrete focus target for returning from the modal, including pointer clicks.
+    (event.currentTarget as HTMLButtonElement).focus();
+    this.openDetails.emit(item.id);
   }
 
   requestCompletion(item: TaskListItem) {

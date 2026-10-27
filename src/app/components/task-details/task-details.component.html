@@ -1,0 +1,139 @@
+<p-dialog
+  appendTo="body"
+  [visible]="!!task()"
+  (visibleChange)="!$event && close.emit()"
+  (onHide)="afterClose.emit()"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [dismissableMask]="true"
+  [blockScroll]="true"
+  [focusTrap]="true"
+  closeAriaLabel="Zamknij szczegóły zadania"
+  [style]="{ width: '42rem', maxWidth: 'calc(100vw - 2rem)', maxHeight: '90dvh' }"
+  [contentStyle]="{ paddingTop: '0' }"
+>
+  <ng-template #header let-titleId="ariaLabelledBy">
+    <div class="details-heading">
+      <p class="eyebrow">Habitica · {{ task()?.typeLabel }}</p>
+      <h2 [id]="titleId">{{ task()?.name }}</h2>
+    </div>
+  </ng-template>
+
+  @if (task(); as item) {
+    <div class="details-body">
+      <dl class="task-facts">
+        <div>
+          <dt>Status</dt>
+          <dd>
+            <span class="status-badge" [class.is-completed]="item.completed">
+              <span aria-hidden="true">{{ item.completed ? '✓' : '○' }}</span>
+              {{ item.completed ? 'Ukończone' : 'Otwarte' }}
+            </span>
+          </dd>
+        </div>
+        @if (item.hideDates) {
+          <div>
+            <dt>Harmonogram</dt>
+            <dd>{{ item.scheduleLabel }}</dd>
+          </div>
+        } @else {
+          <div>
+            <dt>Termin</dt>
+            <dd>
+              @if (item.date) {
+                <time [attr.datetime]="item.date">{{ formatDate(item.date) }}</time>
+              } @else {
+                <span class="muted">Brak terminu</span>
+              }
+            </dd>
+          </div>
+        }
+        <div>
+          <dt>Utworzono</dt>
+          <dd>
+            @if (item.createdAt) {
+              <time [attr.datetime]="item.createdAt">{{ formatDate(item.createdAt) }}</time>
+            } @else {
+              <span class="muted">Brak daty utworzenia</span>
+            }
+          </dd>
+        </div>
+      </dl>
+
+      @if (item.completionDisabledReason) {
+        <p class="task-info">{{ item.completionDisabledReason }}</p>
+      }
+
+      <section class="details-section" aria-labelledby="task-notes-heading">
+        <h3 id="task-notes-heading">Notatka</h3>
+        @if (item.notes.trim()) {
+          <p class="task-notes">{{ item.notes }}</p>
+        } @else {
+          <p class="muted">To zadanie nie ma jeszcze notatki.</p>
+        }
+      </section>
+
+      <section
+        class="difficulty-section"
+        aria-labelledby="task-difficulty-heading"
+        [attr.aria-busy]="pending()"
+      >
+        <div class="difficulty-row">
+          @if (item.difficultyReadonly) {
+            <h3 id="task-difficulty-heading">Trudność</h3>
+            <span class="readonly-difficulty">{{ difficultyLabel(item.difficulty) }}</span>
+          } @else {
+            <label id="task-difficulty-heading" for="task-difficulty">Trudność</label>
+            <select
+              id="task-difficulty"
+              class="difficulty-select"
+              [disabled]="pending()"
+              [attr.aria-invalid]="difficultyError() ? true : null"
+              [attr.aria-describedby]="difficultyError() ? 'difficulty-error' : null"
+              (change)="selectDifficulty($event)"
+            >
+              @if (item.difficulty === null) {
+                <option value="" disabled [selected]="true">Nie ustawiono</option>
+              }
+              @for (level of levels; track level.value) {
+                <option [value]="level.value" [selected]="item.difficulty === level.value">
+                  {{ level.label }}
+                </option>
+              }
+            </select>
+          }
+        </div>
+        @if (item.difficultyReadonly) {
+          <p class="muted">Poziom trudności Daily możesz zmienić w Habitica.</p>
+        } @else {
+          @if (pending()) {
+            <p class="save-status" role="status">Zapisywanie zmiany…</p>
+          }
+          @if (difficultyError()) {
+            <p id="difficulty-error" class="save-error" role="alert">{{ difficultyError() }}</p>
+          }
+        }
+      </section>
+
+      <section class="details-section" aria-labelledby="task-tags-heading">
+        <h3 id="task-tags-heading">Tagi</h3>
+        @if (item.tags.length) {
+          <div class="task-tags">
+            @for (tag of item.tags; track $index) {
+              <p-tag
+                [value]="tag"
+                [style]="{ background: 'var(--bg-highlight-soft)', color: 'var(--color-primary)' }"
+              />
+            }
+          </div>
+        } @else {
+          <p class="muted">Brak tagów</p>
+        }
+      </section>
+    </div>
+  }
+  <ng-template #footer>
+    <button type="button" class="close-button" (click)="close.emit()">Zamknij</button>
+  </ng-template>
+</p-dialog>

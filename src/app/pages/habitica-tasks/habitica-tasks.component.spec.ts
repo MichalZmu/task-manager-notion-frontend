@@ -352,20 +352,61 @@ describe('Habitica task list', () => {
     expect(button.disabled).toBeFalse();
   });
 
-  it('saves clicked stars and blocks conflicting actions until confirmation', async () => {
+  function openDetails(index = 0): HTMLElement {
+    const button = fixture.nativeElement.querySelectorAll('.task-open-button')[
+      index
+    ] as HTMLButtonElement;
+    button.click();
+    fixture.detectChanges();
+    return document.body.querySelector('[role="dialog"]') as HTMLElement;
+  }
+
+  function chooseDifficulty(dialog: HTMLElement, value: number) {
+    const select = dialog.querySelector('.difficulty-select') as HTMLSelectElement;
+    select.value = String(value);
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  function selectedDifficulty(dialog: HTMLElement): string {
+    return (dialog.querySelector('.difficulty-select') as HTMLSelectElement).value;
+  }
+
+  it('opens task details from the row and removes difficulty controls from the list', () => {
+    const row: HTMLElement = fixture.nativeElement.querySelector('.task-row');
+    expect(row.querySelector('p-rating')).toBeNull();
+    expect(row.querySelector('.difficulty-select')).toBeNull();
+    const dialog = openDetails();
+    expect(fixture.componentInstance.selectedTaskId()).toBe('one');
+    expect(dialog.textContent).toContain('Plan travel');
+    expect(dialog.textContent).toContain('14.07.2026');
+    expect(dialog.textContent).toContain('01.08.2026');
+    expect(dialog.textContent).toContain('Travel');
+    expect(dialog.textContent).toContain('To zadanie nie ma jeszcze notatki');
+    expect(dialog.querySelectorAll('.difficulty-select option').length).toBe(4);
+    expect(service.updateTaskDifficulty).not.toHaveBeenCalled();
+  });
+
+  it('keeps completion and row actions separate from opening details', () => {
+    const row: HTMLElement = fixture.nativeElement.querySelector('.task-row');
+    (row.querySelector('.complete-button') as HTMLButtonElement).click();
+    expect(fixture.componentInstance.selectedTaskId()).toBeNull();
+    (row.querySelector('.row-action') as HTMLButtonElement).click();
+    expect(fixture.componentInstance.selectedTaskId()).toBeNull();
+    expect(service.completeTask).toHaveBeenCalledOnceWith('one');
+  });
+
+  it('saves difficulty in the modal and blocks conflicting actions until confirmation', () => {
     const component = fixture.componentInstance;
     const row: HTMLElement = fixture.nativeElement.querySelector('.task-row');
-    (row.querySelectorAll('.p-rating-option')[2] as HTMLElement).click();
+    const dialog = openDetails();
+    chooseDifficulty(dialog, 3);
     fixture.detectChanges();
-    await fixture.whenStable();
     expect(service.updateTaskDifficulty).toHaveBeenCalledOnceWith('one', 1.5);
     expect(component.listItems()[0].difficulty).toBe(1);
     expect((row.querySelector('.complete-button') as HTMLButtonElement).disabled).toBeTrue();
-    expect(
-      Array.from(row.querySelectorAll('input[type="radio"]')).every(
-        (input) => (input as HTMLInputElement).disabled,
-      ),
-    ).toBeTrue();
+    expect((dialog.querySelector('.difficulty-select') as HTMLSelectElement).disabled).toBeTrue();
+    expect(dialog.querySelector('.save-status')?.textContent).toContain('Zapisywanie');
+    expect(selectedDifficulty(dialog)).toBe('1');
     expect(fixture.nativeElement.querySelector('.refresh-button').disabled).toBeTrue();
     component.completeTask('one');
     component.changeDifficulty({ id: 'one', difficulty: 4 });
@@ -376,54 +417,113 @@ describe('Habitica task list', () => {
     difficultyUpdate.next({ id: 'one', priority: 1.5 });
     difficultyUpdate.complete();
     fixture.detectChanges();
-    await fixture.whenStable();
-    fixture.detectChanges();
     expect(component.listItems()[0].difficulty).toBe(3);
-    expect(row.querySelectorAll('.p-rating-option-active').length).toBe(3);
+    expect(selectedDifficulty(dialog)).toBe('3');
     expect((row.querySelector('.complete-button') as HTMLButtonElement).disabled).toBeFalse();
     expect(component.difficultyPendingIds().size).toBe(0);
   });
 
-  it('keeps the previous stars on failure and retries by clicking a star', async () => {
-    const row: HTMLElement = fixture.nativeElement.querySelector('.task-row');
-    (row.querySelectorAll('.p-rating-option')[3] as HTMLElement).click();
+  it('keeps the confirmed difficulty on failure and retries in the modal', () => {
+    const dialog = openDetails();
+    chooseDifficulty(dialog, 4);
     difficultyUpdate.error(new Error('Network failed'));
     fixture.detectChanges();
-    await fixture.whenStable();
-    fixture.detectChanges();
     expect(fixture.componentInstance.listItems()[0].difficulty).toBe(1);
-    expect(row.querySelectorAll('.p-rating-option-active').length).toBe(1);
-    expect(row.textContent).toContain('Nie udało się zmienić trudności');
+    expect(selectedDifficulty(dialog)).toBe('1');
+    expect(dialog.textContent).toContain('Nie udało się zmienić trudności');
     service.updateTaskDifficulty.and.returnValue(of({ id: 'one', priority: 2 }));
-    (row.querySelectorAll('.p-rating-option')[3] as HTMLElement).click();
+    chooseDifficulty(dialog, 4);
     fixture.detectChanges();
-    await fixture.whenStable();
-    fixture.detectChanges();
-    expect(row.querySelectorAll('.p-rating-option-active').length).toBe(4);
-    expect(row.textContent).not.toContain('Nie udało się zmienić trudności');
+    expect(selectedDifficulty(dialog)).toBe('4');
+    expect(dialog.textContent).not.toContain('Nie udało się zmienić trudności');
   });
 
-  it('does not clear difficulty when clicking the selected star and supports keyboard changes', async () => {
-    const row: HTMLElement = fixture.nativeElement.querySelector('.task-row');
-    (row.querySelector('.p-rating-option') as HTMLElement).click();
+  it('does not clear difficulty when selecting the current level', () => {
+    const dialog = openDetails();
+    chooseDifficulty(dialog, 1);
     fixture.detectChanges();
-    await fixture.whenStable();
     expect(service.updateTaskDifficulty).not.toHaveBeenCalled();
-    expect(row.querySelectorAll('.p-rating-option-active').length).toBe(1);
-    service.updateTaskDifficulty.and.returnValue(of({ id: 'one', priority: 1 }));
-    const input = row.querySelector('input[type="radio"]') as HTMLInputElement;
-    input.focus();
-    input.dispatchEvent(
-      new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }),
-    );
-    fixture.detectChanges();
-    await fixture.whenStable();
-    fixture.detectChanges();
-    expect(service.updateTaskDifficulty).toHaveBeenCalledOnceWith('one', 1);
-    expect(row.querySelectorAll('.p-rating-option-active').length).toBe(2);
+    expect(selectedDifficulty(dialog)).toBe('1');
   });
 
-  it('maps four star levels to Habitica priorities and respects refreshed data', () => {
+  it('uses the confirmed difficulty when reopening details after a pending save', () => {
+    const component = fixture.componentInstance;
+    let dialog = openDetails();
+    chooseDifficulty(dialog, 4);
+    component.closeTaskDetails();
+    fixture.detectChanges();
+    difficultyUpdate.next({ id: 'one', priority: 2 });
+    difficultyUpdate.complete();
+    fixture.detectChanges();
+    dialog = openDetails();
+    expect(selectedDifficulty(dialog)).toBe('4');
+    expect(component.selectedTask()?.difficulty).toBe(4);
+  });
+
+  it('closes details on account changes and ignores the previous account save', () => {
+    const dialog = openDetails();
+    chooseDifficulty(dialog, 4);
+    productivity.accountChanged$.next();
+    difficultyUpdate.next({ id: 'one', priority: 2 });
+    difficultyUpdate.complete();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.selectedTaskId()).toBeNull();
+    expect(fixture.componentInstance.listItems()[0].difficulty).toBe(1);
+  });
+
+  it('keeps modal data current when sorting or filtering hides the selected task', () => {
+    const component = fixture.componentInstance;
+    openDetails();
+    component.query.set('report');
+    component.setSort('difficulty');
+    fixture.detectChanges();
+    expect(component.listItems().map((item) => item.id)).toEqual(['two']);
+    expect(component.selectedTask()?.id).toBe('one');
+    service.updateTaskDifficulty.and.returnValue(of({ id: 'one', priority: 2 }));
+    component.changeDifficulty({ id: 'one', difficulty: 4 });
+    expect(component.selectedTask()?.difficulty).toBe(4);
+  });
+
+  it('opens the same current task from Today sections and updates all occurrences', () => {
+    const component = fixture.componentInstance;
+    const todayTask = {
+      ...tasks[0],
+      date: new Date().toISOString(),
+      notes: 'Choose a destination',
+    };
+    service.getTasks.and.callFake((_priorities, _sort, type) =>
+      of(type === 'dailys' ? dailies : [todayTask]),
+    );
+    productivity.preferences.update((value) => ({ ...value, pinnedTaskIds: ['one'] }));
+    component.selectToday();
+    fixture.detectChanges();
+    const dialog = openDetails();
+    expect(component.selectedTask()?.id).toBe('one');
+    expect(dialog.textContent).toContain('Choose a destination');
+    service.updateTaskDifficulty.and.returnValue(of({ id: 'one', priority: 2 }));
+    chooseDifficulty(dialog, 4);
+    fixture.detectChanges();
+    const occurrences = component
+      .todaySections()
+      .flatMap((section) => section.items)
+      .filter((item) => item.id === 'one');
+    expect(occurrences.length).toBe(2);
+    expect(occurrences.every((item) => item.difficulty === 4)).toBeTrue();
+    expect(component.selectedTask()?.difficulty).toBe(4);
+    component.selectType('dailys');
+    expect(component.selectedTaskId()).toBeNull();
+  });
+
+  it('restores focus to the task trigger after closing details', () => {
+    const trigger = fixture.nativeElement.querySelector('.task-open-button') as HTMLButtonElement;
+    openDetails();
+    fixture.componentInstance.closeTaskDetails();
+    fixture.detectChanges();
+    fixture.componentInstance.restoreDetailsFocus();
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it('maps four difficulty levels to Habitica priorities and respects refreshed data', () => {
     const component = fixture.componentInstance;
     for (const [difficulty, priority] of [
       [4, 2],
@@ -505,9 +605,11 @@ describe('Habitica task list', () => {
     fixture.componentInstance.retryLoad();
     fixture.detectChanges();
     expect(fixture.componentInstance.listItems()[0].difficulty).toBeNull();
-    expect(fixture.nativeElement.querySelector('.task-difficulty').getAttribute('aria-label')).toBe(
-      'Zmień trudność zadania: Plan travel. Brak poziomu trudności',
-    );
+    const dialog = openDetails();
+    expect(dialog.textContent).toContain('Nie ustawiono');
+    expect(selectedDifficulty(dialog)).toBe('');
+    expect(dialog.textContent).toContain('Brak daty utworzenia');
+    expect(dialog.textContent).toContain('Brak terminu');
     expect(fixture.nativeElement.textContent).toContain('Brak daty utworzenia');
     expect(fixture.nativeElement.querySelector('.task-due-date')).toBeNull();
   });
@@ -534,8 +636,10 @@ describe('Habitica task list', () => {
     expect(fixture.nativeElement.querySelector('.task-due-date')).toBeNull();
     expect(fixture.nativeElement.querySelector('.task-dates')).toBeNull();
     component.changeDifficulty({ id: 'daily-open', difficulty: 4 });
-    const row: HTMLElement = fixture.nativeElement.querySelector('.task-row');
-    (row.querySelectorAll('.p-rating-option')[3] as HTMLElement).click();
+    const dialog = openDetails();
+    expect(dialog.querySelector('.difficulty-select')).toBeNull();
+    expect(dialog.textContent).toContain('Poziom trudności Daily możesz zmienić w Habitica');
+    expect(dialog.textContent).toContain('Evening routine');
     expect(service.updateTaskDifficulty).not.toHaveBeenCalled();
     expect(fixture.nativeElement.textContent).toContain('Rozpocznij nowy dzień w Habitica');
   });

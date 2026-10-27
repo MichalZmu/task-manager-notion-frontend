@@ -47,9 +47,15 @@
             }
           </button>
 
-          <div class="task-copy">
+          <button
+            type="button"
+            class="task-copy task-open-button"
+            aria-haspopup="dialog"
+            [attr.aria-label]="'Otwórz szczegóły: ' + item.name"
+            (click)="openTask(item, $event)"
+          >
             @if (!item.hideDates) {
-              <div class="task-dates">
+              <span class="task-dates">
                 @if (item.createdAt) {
                   <time class="task-date" [attr.datetime]="item.createdAt">
                     Utworzono: {{ formatDate(item.createdAt) }}
@@ -67,7 +73,7 @@
                     {{ formatDate(item.date) }}
                   </time>
                 }
-              </div>
+              </span>
             }
             <span class="task-name">{{ item.name }}</span>
             @if (item.typeLabel) {
@@ -82,12 +88,9 @@
               }}</span>
             }
             @if (completionErrors()[item.id]) {
-              <p class="completion-error" role="alert">{{ completionErrors()[item.id] }}</p>
+              <span class="completion-error" role="alert">{{ completionErrors()[item.id] }}</span>
             }
-            @if (difficultyErrors()[item.id]) {
-              <p class="completion-error" role="alert">{{ difficultyErrors()[item.id] }}</p>
-            }
-          </div>
+          </button>
 
           <div class="task-meta">
             @if (showHabiticaActions()) {
@@ -136,51 +139,6 @@
                 }
               </div>
             }
-            <span
-              class="task-difficulty"
-              role="group"
-              [attr.aria-label]="
-                item.difficultyReadonly
-                  ? 'Trudność zadania: ' +
-                    item.name +
-                    '. ' +
-                    (item.difficulty === null ? 'Brak poziomu trudności' : item.difficulty + ' z 4')
-                  : item.difficulty === null
-                    ? 'Zmień trudność zadania: ' + item.name + '. Brak poziomu trudności'
-                    : 'Zmień trudność zadania: ' +
-                      item.name +
-                      '. Poziom trudności: ' +
-                      item.difficulty +
-                      ' z 4'
-              "
-              [title]="
-                item.difficultyReadonly
-                  ? 'Trudność tylko do odczytu'
-                  : item.difficulty === null
-                    ? 'Zmień trudność zadania: ' + item.name + '. Brak poziomu trudności'
-                    : 'Trudność: ' + item.difficulty + '/4'
-              "
-            >
-              <span class="difficulty-label" aria-hidden="true">Trudność</span>
-              <p-rating
-                #difficultyRating
-                #difficultyModel="ngModel"
-                [ngModel]="item.difficulty ?? 0"
-                [readonly]="!!item.difficultyReadonly"
-                [disabled]="pendingIds().has(item.id) || difficultyPendingIds().has(item.id)"
-                (onRate)="
-                  requestDifficultyChange(item, $event.value, difficultyModel, difficultyRating)
-                "
-                (keydown)="onDifficultyKeydown($event, item, difficultyRating, difficultyModel)"
-                (onFocus)="difficultyRating.focusedOptionIndex.set(item.difficulty ?? -1)"
-                [stars]="4"
-                [iconOnStyle]="starStyle"
-                [iconOffStyle]="starStyle"
-              />
-              @if (difficultyPendingIds().has(item.id)) {
-                <span class="spinner" role="status" aria-label="Zapisywanie trudności"></span>
-              }
-            </span>
           </div>
         </li>
       }

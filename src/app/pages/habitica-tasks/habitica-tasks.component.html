@@ -109,12 +109,11 @@
               [pendingIds]="completingIds()"
               [completionErrors]="completionErrors()"
               [difficultyPendingIds]="difficultyPendingIds()"
-              [difficultyErrors]="difficultyErrors()"
               [showHabiticaActions]="true"
               (pin)="pinTask($event)"
               (focusTask)="focusTask($event)"
               (focusTime)="showFocusTime($event)"
-              (difficultyChange)="changeDifficulty($event)"
+              (openDetails)="openTaskDetails($event)"
               (complete)="completeTask($event)"
               (reopen)="reopenTask($event)"
               (retry)="retryLoad()"
@@ -261,12 +260,11 @@
         [pendingIds]="completingIds()"
         [completionErrors]="completionErrors()"
         [difficultyPendingIds]="difficultyPendingIds()"
-        [difficultyErrors]="difficultyErrors()"
         [showHabiticaActions]="true"
         (pin)="pinTask($event)"
         (focusTask)="focusTask($event)"
         (focusTime)="showFocusTime($event)"
-        (difficultyChange)="changeDifficulty($event)"
+        (openDetails)="openTaskDetails($event)"
         (complete)="completeTask($event)"
         (reopen)="reopenTask($event)"
         (retry)="retryLoad()"
@@ -291,3 +289,15 @@
     </div>
   </section>
 </section>
+
+<app-task-details
+  [task]="selectedTask()"
+  [pending]="
+    !!selectedTaskId() &&
+    (difficultyPendingIds().has(selectedTaskId()!) || completingIds().has(selectedTaskId()!))
+  "
+  [difficultyError]="difficultyErrors()[selectedTaskId() ?? ''] || null"
+  (difficultyChange)="changeDifficulty($event)"
+  (close)="closeTaskDetails()"
+  (afterClose)="restoreDetailsFocus()"
+/>
