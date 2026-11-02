@@ -1,0 +1,60 @@
+<form #form="ngForm" (ngSubmit)="form.valid && submit()" class="entry-form">
+  <h3>{{ entry() ? 'Edytuj wpis' : 'Co udało się zrobić?' }}</h3>
+  <fieldset [disabled]="pending()">
+    <div class="fields">
+      <div class="date-field">
+        <label for="progress-work-date">Data pracy</label>
+        <p-datepicker
+          inputId="progress-work-date"
+          name="workDate"
+          [(ngModel)]="workDate"
+          dateFormat="dd.mm.yy"
+          [showIcon]="true"
+          iconDisplay="input"
+          [readonlyInput]="true"
+          [firstDayOfWeek]="1"
+          [fluid]="true"
+          [disabled]="pending()"
+          appendTo="body"
+          required
+        />
+      </div>
+      <label
+        >Czas <span class="optional">(opcjonalnie)</span>
+        <span class="time-input"
+          ><input
+            type="number"
+            name="duration"
+            [(ngModel)]="durationMinutes"
+            min="1"
+            step="1"
+            placeholder="np. 45"
+          /><span>min</span></span
+        >
+      </label>
+    </div>
+    <label
+      >Opis wykonanej pracy
+      <textarea
+        name="description"
+        [(ngModel)]="description"
+        required
+        rows="4"
+        placeholder="Np. dodałem logowanie i obsługę błędów…"
+      ></textarea>
+    </label>
+  </fieldset>
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+  <div class="form-actions">
+    <button
+      type="submit"
+      class="primary"
+      [disabled]="pending() || !form.valid || !description.trim()"
+    >
+      {{ pending() ? 'Zapisywanie…' : 'Zapisz wpis' }}
+    </button>
+    <button type="button" (click)="cancel.emit()" [disabled]="pending()">Anuluj</button>
+  </div>
+</form>

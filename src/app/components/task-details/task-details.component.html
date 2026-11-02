@@ -10,7 +10,13 @@
   [blockScroll]="true"
   [focusTrap]="true"
   closeAriaLabel="Zamknij szczegóły zadania"
-  [style]="{ width: '42rem', maxWidth: 'calc(100vw - 2rem)', maxHeight: '90dvh' }"
+  [style]="{
+    width: '42rem',
+    maxWidth: 'calc(100vw - 2rem)',
+    maxHeight: '90dvh',
+    background: 'var(--bg-surface)',
+    color: 'var(--text-main)',
+  }"
   [contentStyle]="{ paddingTop: '0' }"
 >
   <ng-template #header let-titleId="ariaLabelledBy">
@@ -115,6 +121,10 @@
           }
         }
       </section>
+
+      @if (item.typeLabel === 'To Do') {
+        <app-task-progress [taskId]="item.id" />
+      }
 
       <section class="details-section" aria-labelledby="task-tags-heading">
         <h3 id="task-tags-heading">Tagi</h3>

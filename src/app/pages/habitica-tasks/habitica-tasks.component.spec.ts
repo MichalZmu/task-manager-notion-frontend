@@ -11,6 +11,8 @@ import { signal } from '@angular/core';
 import { ProductivityService } from '../../services/productivity.service';
 import { defaultPreferences, PreferencesPatch } from '../../models/productivity.model';
 import { provideRouter, Router } from '@angular/router';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 
 describe('Habitica task list', () => {
   let fixture: ComponentFixture<HabiticaTasksComponent>;
@@ -127,6 +129,8 @@ describe('Habitica task list', () => {
       imports: [HabiticaTasksComponent],
       providers: [
         provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
         { provide: HabticiaTasksService, useValue: service },
         { provide: ProductivityService, useValue: productivity },
       ],

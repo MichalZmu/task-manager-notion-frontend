@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 import { DialogModule } from 'primeng/dialog';
 import { TagModule } from 'primeng/tag';
 import { TaskListItem } from '../task-list/task-list.component';
+import { TaskProgressComponent } from '../task-progress/task-progress.component';
 
 export interface TaskDetailsItem extends TaskListItem {
   notes: string;
@@ -9,7 +10,7 @@ export interface TaskDetailsItem extends TaskListItem {
 
 @Component({
   selector: 'app-task-details',
-  imports: [DialogModule, TagModule],
+  imports: [DialogModule, TagModule, TaskProgressComponent],
   templateUrl: './task-details.component.html',
   styleUrl: './task-details.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

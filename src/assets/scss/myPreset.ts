@@ -1,6 +1,38 @@
 import { definePreset } from '@primeuix/themes';
 import Aura from '@primeuix/themes/aura';
 
+const datePickerColors = {
+  panel: {
+    background: 'var(--bg-surface)',
+    borderColor: 'var(--border-soft)',
+    color: 'var(--text-main)',
+  },
+  header: {
+    background: 'var(--bg-surface)',
+    borderColor: 'var(--border-soft)',
+    color: 'var(--text-main)',
+  },
+  selectMonth: {
+    color: 'var(--text-main)',
+    hoverBackground: 'var(--bg-highlight-soft)',
+    hoverColor: 'var(--color-primary)',
+  },
+  selectYear: {
+    color: 'var(--text-main)',
+    hoverBackground: 'var(--bg-highlight-soft)',
+    hoverColor: 'var(--color-primary)',
+  },
+  weekDay: { color: 'var(--text-muted)' },
+  date: {
+    color: 'var(--text-main)',
+    hoverBackground: 'var(--bg-highlight-soft)',
+    hoverColor: 'var(--color-primary)',
+    selectedBackground: 'var(--color-primary)',
+    selectedColor: 'var(--text-inverse)',
+  },
+  today: { background: 'var(--bg-highlight-soft)', color: 'var(--color-primary)' },
+};
+
 const MyPreset = definePreset(Aura, {
   semantic: {
     primary: {
@@ -12,6 +44,20 @@ const MyPreset = definePreset(Aura, {
     },
   },
   components: {
+    datepicker: {
+      colorScheme: { light: datePickerColors, dark: datePickerColors },
+    },
+    confirmpopup: {
+      root: {
+        background: 'var(--bg-surface)',
+        borderColor: 'var(--border-soft)',
+        color: 'var(--text-main)',
+        borderRadius: 'var(--border-radius)',
+        shadow: 'var(--shadow-panel-lg)',
+      },
+      content: { padding: '0.75rem 1rem' },
+      footer: { padding: '0 1rem 0.75rem', gap: '0.5rem' },
+    },
     drawer: {
       colorScheme: {
         light: {
@@ -50,7 +96,7 @@ const MyPreset = definePreset(Aura, {
       .p-menu-separator {
         margin: 10px 0;
         border-color: var(--border-color);
-      }`
+      }`,
     },
     toolbar: {
       root: {

@@ -1,0 +1,127 @@
+<section class="progress-panel" [class.full]="full()" aria-label="Dziennik postępów zadania">
+  <header class="progress-header">
+    <div>
+      @if (full()) {
+        <p class="eyebrow">Habitica · To Do</p>
+        <h1>{{ store.task()?.name || 'Dziennik postępów' }}</h1>
+        <p class="intro">Postępy prac · historia wykonanych kroków</p>
+      } @else {
+        <h3>Postępy prac</h3>
+        <p class="intro">Ostatnie wpisy w dzienniku zadania</p>
+      }
+    </div>
+    <div class="header-actions">
+      @if (store.task() && !store.unavailable()) {
+        <button
+          class="primary add-progress"
+          type="button"
+          (click)="edit(null)"
+          [disabled]="store.pending() || store.loading() || editing() !== undefined"
+        >
+          <span aria-hidden="true">＋</span> Dodaj postęp
+        </button>
+      }
+      @if (full()) {
+        <button
+          type="button"
+          (click)="store.refresh()"
+          [disabled]="store.pending() || store.loading()"
+          aria-label="Odśwież historię postępów"
+        >
+          Odśwież
+        </button>
+      }
+    </div>
+  </header>
+
+  @if (store.notice()) {
+    <p class="notice success" role="status">{{ store.notice() }}</p>
+  }
+  @if (editing() !== undefined && store.task() && !store.unavailable()) {
+    <app-progress-entry-form
+      [entry]="editing() ?? null"
+      [pending]="store.pending()"
+      [error]="store.actionError()"
+      (save)="save($event)"
+      (cancel)="closeEditor()"
+    />
+  } @else if (store.actionError() && !store.unavailable()) {
+    <p class="notice error" role="alert">{{ store.actionError() }}</p>
+  }
+
+  @if (store.loading()) {
+    <p class="notice" role="status">Wczytywanie postępów…</p>
+  } @else if (store.error()) {
+    <div class="notice error" role="alert">
+      <p>{{ store.error() }}</p>
+      <button type="button" (click)="store.refresh()">Spróbuj ponownie</button>
+    </div>
+  } @else if (!store.entries().length) {
+    <div class="empty-state">
+      <span class="empty-mark" aria-hidden="true">＋</span>
+      <p class="empty-title">Pierwszy krok czeka na zapisanie</p>
+      <p>Dodaj, co udało się zrobić. Kolejne wpisy utworzą historię tego zadania.</p>
+    </div>
+  } @else if (full()) {
+    <app-progress-timeline [groups]="groups()" [entryTemplate]="entryContent" />
+    @if (store.nextCursor()) {
+      <button
+        type="button"
+        class="load-more"
+        (click)="store.loadMore()"
+        [disabled]="store.moreLoading() || store.pending()"
+      >
+        {{ store.moreLoading() ? 'Wczytywanie…' : 'Pokaż wcześniejsze wpisy' }}
+      </button>
+    }
+  } @else {
+    <ol class="recent-entries">
+      @for (entry of store.entries(); track entry.id) {
+        <li>
+          <time class="recent-date" [attr.datetime]="entry.workDate">{{
+            dateLabel(entry.workDate)
+          }}</time
+          ><ng-container *ngTemplateOutlet="entryContent; context: { $implicit: entry }" />
+        </li>
+      }
+    </ol>
+  }
+
+  @if (!full() && !store.unavailable()) {
+    <a class="history-link" [routerLink]="['/habitica-tasks', taskId(), 'progress']"
+      >Zobacz całą historię <span aria-hidden="true">→</span></a
+    >
+  }
+</section>
+
+<ng-template #entryContent let-entry>
+  <p class="entry-description">{{ entry.description }}</p>
+  <div class="entry-footer">
+    @if (entry.durationMinutes !== null) {
+      <span class="duration"
+        ><span aria-hidden="true">◷</span> {{ durationLabel(entry.durationMinutes) }}</span
+      >
+    }
+    <div class="entry-actions">
+      <button
+        type="button"
+        (click)="edit(entry)"
+        [disabled]="store.pending()"
+        [attr.aria-label]="'Edytuj wpis: ' + entry.description"
+      >
+        Edytuj
+      </button>
+      <button
+        type="button"
+        class="delete"
+        (click)="confirmRemove($event, entry)"
+        [disabled]="store.pending()"
+        [attr.aria-label]="'Usuń wpis: ' + entry.description"
+      >
+        Usuń
+      </button>
+    </div>
+  </div>
+</ng-template>
+
+<p-confirmpopup defaultFocus="reject" [style]="{ maxWidth: 'calc(100vw - 2rem)' }" />

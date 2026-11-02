@@ -29,6 +29,13 @@ const habiticaRoutes: Routes = isAppModuleEnabled('habitica')
   ? [
       { path: 'habitica-tasks', component: HabiticaTasksComponent },
       {
+        path: 'habitica-tasks/:taskId/progress',
+        loadComponent: () =>
+          import('./pages/task-progress/task-progress-page.component').then(
+            (m) => m.TaskProgressPageComponent,
+          ),
+      },
+      {
         path: 'habitica-stats',
         pathMatch: 'full',
         redirectTo: ({ queryParams, fragment }) =>

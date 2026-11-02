@@ -1,0 +1,27 @@
+<div
+  class="timeline-scroll"
+  tabindex="0"
+  role="region"
+  aria-label="Oś czasu postępów — przewijaj, aby zobaczyć kolejne dni"
+>
+  <ol class="timeline">
+    @for (group of groups(); track group.date) {
+      <li class="timeline-day">
+        <div class="day-card">
+          <div class="day-heading">
+            <time [attr.datetime]="group.date">{{ dateLabel(group.date) }}</time
+            ><span>{{ entryCount(group.entries.length) }}</span>
+          </div>
+          <ol class="day-entries">
+            @for (entry of group.entries; track entry.id) {
+              <li>
+                <ng-container *ngTemplateOutlet="entryTemplate(); context: { $implicit: entry }" />
+              </li>
+            }
+          </ol>
+        </div>
+        <span class="timeline-point" aria-hidden="true"></span>
+      </li>
+    }
+  </ol>
+</div>
