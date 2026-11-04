@@ -62,15 +62,6 @@ export class DashboardComponent {
     this.productivity.accountChanged$
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.refresh$.next());
-    const resume = () => {
-      if (!document.hidden) this.refresh$.next();
-    };
-    document.addEventListener('visibilitychange', resume);
-    window.addEventListener('focus', resume);
-    this.destroyRef.onDestroy(() => {
-      document.removeEventListener('visibilitychange', resume);
-      window.removeEventListener('focus', resume);
-    });
   }
 
   retryGoals() {

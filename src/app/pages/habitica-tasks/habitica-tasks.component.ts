@@ -149,15 +149,6 @@ export class HabiticaTasksComponent {
             new Map(states).set(change.id, change.priority),
           );
       });
-    const resume = () => {
-      if (!document.hidden) this.retryLoad();
-    };
-    document.addEventListener('visibilitychange', resume);
-    window.addEventListener('focus', resume);
-    this.destroyRef.onDestroy(() => {
-      document.removeEventListener('visibilitychange', resume);
-      window.removeEventListener('focus', resume);
-    });
   }
 
   private todaySource(type: HabiticaTaskQueryType) {
