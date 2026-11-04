@@ -11,7 +11,7 @@ import { signal } from '@angular/core';
 import { ProductivityService } from '../../services/productivity.service';
 import { defaultPreferences, PreferencesPatch } from '../../models/productivity.model';
 import { provideRouter, Router } from '@angular/router';
-import { provideHttpClient } from '@angular/common/http';
+import { HttpErrorResponse, provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 
 describe('Habitica task list', () => {
@@ -118,7 +118,15 @@ describe('Habitica task list', () => {
     productivity = makeProductivity();
     service = jasmine.createSpyObj(
       'HabiticaTasksService',
-      ['getTasks', 'completeTask', 'reopenTask', 'refreshTasks', 'updateTaskDifficulty'],
+      [
+        'getTasks',
+        'completeTask',
+        'reopenTask',
+        'refreshTasks',
+        'updateTaskDifficulty',
+        'getTodoOptions',
+        'createTodo',
+      ],
       { changes$: new Subject<TaskCompletionResponse | TaskDifficultyResponse>() },
     );
     service.getTasks.and.returnValue(of(tasks));
@@ -137,6 +145,67 @@ describe('Habitica task list', () => {
     }).compileComponents();
     fixture = TestBed.createComponent(HabiticaTasksComponent);
     fixture.detectChanges();
+  });
+
+  it('keeps the draft after cancel or failed creation and preserves the list filters on success', () => {
+    service.getTodoOptions.and.returnValue(
+      of({
+        tags: [{ id: 'unused', name: 'Nieużywany tag' }],
+        canSetAlias: true,
+        canSetAttribute: false,
+      }),
+    );
+    const firstSave = new Subject<{ id: string }>();
+    service.createTodo.and.returnValues(firstSave, of({ id: 'new' }));
+    const page = fixture.componentInstance;
+    page.setTag('tag-id');
+    page.setSort('difficulty');
+    page.updateQuery({ target: { value: 'Plan' } } as unknown as Event);
+    fixture.detectChanges();
+    const trigger = fixture.nativeElement.querySelector(
+      '.page-actions button',
+    ) as HTMLButtonElement;
+    trigger.click();
+    fixture.detectChanges();
+
+    const titleField = () =>
+      todoDialog().querySelector<HTMLInputElement>('input[formcontrolname="text"]')!;
+    const saveButton = () =>
+      todoDialog().querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    const todoDialog = () => document.body.querySelector<HTMLElement>('[role="dialog"]')!;
+    const clickAction = (label: string) => {
+      Array.from(todoDialog().querySelectorAll('button'))
+        .find((button) => button.textContent?.trim() === label)!
+        .click();
+      fixture.detectChanges();
+    };
+    expect(saveButton().disabled).toBeTrue();
+    titleField().value = 'Plan weekendu';
+    titleField().dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    clickAction('Anuluj');
+    clickAction('Wróć do edycji');
+    expect(titleField().value).toBe('Plan weekendu');
+
+    saveButton().click();
+    fixture.detectChanges();
+    saveButton().click();
+    expect(service.createTodo).toHaveBeenCalledOnceWith({ text: 'Plan weekendu', priority: 1 });
+    firstSave.error(new HttpErrorResponse({ status: 400, error: { error: 'Błąd zapisu' } }));
+    fixture.detectChanges();
+    expect(todoDialog().querySelector('[role="alert"]')?.textContent).toContain('Błąd zapisu');
+    expect(titleField().value).toBe('Plan weekendu');
+
+    service.getTasks.and.returnValue(
+      of([{ ...tasks[0], id: 'new', text: 'Plan weekendu' }, ...tasks]),
+    );
+    saveButton().click();
+    fixture.detectChanges();
+    expect(document.body.querySelector('[role="dialog"]')).toBeNull();
+    expect(page.query()).toBe('Plan');
+    expect(page.tagId()).toBe('tag-id');
+    expect(page.sort()).toBe('difficulty');
+    expect(page.listItems().some(({ id }) => id === 'new')).toBeTrue();
   });
 
   it('shows dates, resolved tags and difficulty from priority rather than task value', () => {

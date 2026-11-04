@@ -4,7 +4,13 @@ import { defer, map, Observable, of, Subject, tap } from 'rxjs';
 import { AuthService } from './auth.service';
 import { environment } from '../../environments/environment';
 import { SortField } from '../models/notion-page.model';
-import { HabiticaDaily, HabiticaTask, HabiticaTaskQueryType } from '../models/habitica.model';
+import {
+  HabiticaDaily,
+  HabiticaTask,
+  HabiticaTaskQueryType,
+  HabiticaTodoInput,
+  HabiticaTodoOptions,
+} from '../models/habitica.model';
 
 export interface Task {
   id: string;
@@ -95,6 +101,33 @@ export class HabticiaTasksService {
 
   completeTask(taskId: string): Observable<TaskCompletionResponse> {
     return this.setTaskCompletion(taskId, true);
+  }
+
+  getTodoOptions() {
+    const account = this.ensureAccount();
+    return this.httpClient.get<HabiticaTodoOptions>(
+      `${this.apiUrl}/api/habitica/tasks/todo-options`,
+      {
+        headers: { Authorization: `Bearer ${account}` },
+      },
+    );
+  }
+
+  createTodo(input: HabiticaTodoInput) {
+    const account = this.ensureAccount();
+    return this.httpClient
+      .post<{ id: string }>(`${this.apiUrl}/api/habitica/tasks`, input, {
+        headers: { Authorization: `Bearer ${account}` },
+      })
+      .pipe(
+        map((result) => {
+          if (!result?.id) throw new Error('Brak potwierdzenia zapisu To Do.');
+          return result;
+        }),
+        tap(() => {
+          if (account === this.authService.getToken()) this.refreshTasks();
+        }),
+      );
   }
 
   reopenTask(taskId: string): Observable<TaskCompletionResponse> {

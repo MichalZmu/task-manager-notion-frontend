@@ -1,0 +1,242 @@
+<p-dialog
+  appendTo="body"
+  header="Dodaj To Do"
+  [visible]="true"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [closable]="false"
+  [closeOnEscape]="false"
+  [blockScroll]="true"
+  [style]="{
+    width: '38rem',
+    maxWidth: 'calc(100vw - 2rem)',
+    maxHeight: '90dvh',
+    background: 'var(--bg-surface)',
+    color: 'var(--text-main)',
+  }"
+>
+  <div (keydown.escape)="onEscape($event)">
+    @if (confirmDiscard()) {
+      <p class="confirmation">Odrzucić zmiany w nowym To Do?</p>
+      <div class="actions">
+        <button #keepEditing pButton type="button" [outlined]="true" (click)="returnToForm()">
+          Wróć do edycji
+        </button>
+        <button pButton type="button" class="discard" (click)="close.emit()">
+          Odrzuć zmiany
+        </button>
+      </div>
+    } @else {
+      <form [formGroup]="form" (ngSubmit)="submit()" [attr.aria-busy]="saving()">
+        <fieldset class="fields" [disabled]="saving()">
+          <label class="field">
+            <span>Tytuł <span class="required" aria-hidden="true">*</span></span>
+            <input type="text" formControlName="text" required />
+          </label>
+          <label class="field">
+            <span>Notatki</span>
+            <textarea rows="3" formControlName="notes"></textarea>
+          </label>
+
+          <div class="field-pair">
+            <label class="field">
+              <span>Trudność</span>
+              <select formControlName="priority">
+                @for (difficulty of difficulties; track difficulty.priority) {
+                  <option [ngValue]="difficulty.priority">{{ difficulty.label }}</option>
+                }
+              </select>
+            </label>
+            <div class="field">
+              <label for="todo-date">Termin</label>
+              <div class="date-input">
+                <input id="todo-date" type="date" formControlName="date" />
+                @if (form.controls.date.value) {
+                  <button
+                    pButton
+                    type="button"
+                    [text]="true"
+                    (click)="clearDate()"
+                    aria-label="Wyczyść termin"
+                  >
+                    ×
+                  </button>
+                }
+              </div>
+            </div>
+          </div>
+
+          @if (optionsLoading()) {
+            <p class="hint" role="status">Pobieranie tagów i ustawień Habitiki…</p>
+          }
+          @if (optionsError()) {
+            <div class="feedback">
+              <p role="alert">{{ optionsError() }}</p>
+              <button
+                pButton
+                type="button"
+                [outlined]="true"
+                size="small"
+                (click)="retryOptions.emit()"
+              >
+                Ponów pobieranie opcji
+              </button>
+            </div>
+          }
+          @if (options(); as todoOptions) {
+            <div class="field">
+              <label id="todo-tags-label" for="todo-tags">Tagi</label>
+              @if (todoOptions.tags.length) {
+                <p-multiselect
+                  inputId="todo-tags"
+                  ariaLabelledBy="todo-tags-label"
+                  formControlName="tags"
+                  [options]="todoOptions.tags"
+                  [readonly]="saving()"
+                  optionLabel="name"
+                  optionValue="id"
+                  appendTo="body"
+                  panelStyleClass="todo-tags-panel"
+                  scrollHeight="min(12.5rem, 30dvh)"
+                  placeholder="Wybierz istniejące tagi"
+                  filterPlaceHolder="Szukaj tagów"
+                  emptyFilterMessage="Brak pasujących tagów"
+                  [showToggleAll]="false"
+                  [maxSelectedLabels]="3"
+                  selectedItemsLabel="Wybrano tagów: {0}"
+                  [fluid]="true"
+                />
+              } @else {
+                <p class="hint">Brak tagów na połączonym koncie.</p>
+              }
+            </div>
+          }
+
+          <fieldset class="checklist">
+            <legend>Checklista</legend>
+            @for (item of checklist.controls; track item; let index = $index, last = $last) {
+              <div class="checklist-item" [formGroup]="item">
+                <input
+                  type="checkbox"
+                  formControlName="completed"
+                  [attr.aria-label]="'Ukończenie pozycji ' + (index + 1)"
+                />
+                <input
+                  #itemInput
+                  type="text"
+                  formControlName="text"
+                  [attr.aria-label]="'Treść pozycji ' + (index + 1)"
+                />
+                <div class="item-actions">
+                  <button
+                    type="button"
+                    [disabled]="index === 0"
+                    (click)="moveItem(index, -1)"
+                    [attr.aria-label]="'Przesuń w górę pozycję ' + (index + 1)"
+                  >
+                    ↑
+                  </button>
+                  <button
+                    type="button"
+                    [disabled]="last"
+                    (click)="moveItem(index, 1)"
+                    [attr.aria-label]="'Przesuń w dół pozycję ' + (index + 1)"
+                  >
+                    ↓
+                  </button>
+                  <button
+                    type="button"
+                    (click)="removeItem(index)"
+                    [attr.aria-label]="'Usuń pozycję ' + (index + 1)"
+                  >
+                    ×
+                  </button>
+                </div>
+              </div>
+            }
+            <button pButton type="button" [outlined]="true" size="small" (click)="addItem()">
+              Dodaj pozycję
+            </button>
+          </fieldset>
+
+          @if (options(); as todoOptions) {
+            @if (todoOptions.canSetAttribute || todoOptions.canSetAlias) {
+              <details class="advanced">
+                <summary>Opcje zaawansowane</summary>
+                @if (todoOptions.canSetAttribute) {
+                  <label class="field">
+                    <span>Atrybut postaci</span>
+                    <select formControlName="attribute">
+                      <option value="">Domyślny Habitiki</option>
+                      @for (attribute of attributes; track attribute.value) {
+                        <option [value]="attribute.value">{{ attribute.label }}</option>
+                      }
+                    </select>
+                  </label>
+                }
+                @if (todoOptions.canSetAlias) {
+                  <label class="field">
+                    <span>Alias zadania</span>
+                    <input type="text" formControlName="alias" pattern="[a-zA-Z0-9_\-]*" />
+                    <span class="hint">Litery od A do Z, cyfry, myślniki i podkreślenia.</span>
+                  </label>
+                }
+              </details>
+            }
+          }
+        </fieldset>
+
+        @if (problem(); as error) {
+          <div class="feedback">
+            <p role="alert">{{ error.message }}</p>
+            @if (error.unconfirmed) {
+              <a href="https://habitica.com/tasks" target="_blank" rel="noopener"
+                >Sprawdź listę w Habitice (nowa karta)</a
+              >
+            } @else {
+              <button
+                pButton
+                type="button"
+                [text]="true"
+                size="small"
+                [disabled]="optionsLoading()"
+                (click)="retryOptions.emit()"
+              >
+                Odśwież opcje formularza
+              </button>
+            }
+          </div>
+        }
+        <div class="actions">
+          <button
+            #cancel
+            pButton
+            type="button"
+            [outlined]="true"
+            [disabled]="saving()"
+            (click)="requestClose()"
+          >
+            Anuluj
+          </button>
+          <button
+            pButton
+            type="submit"
+            class="primary"
+            [disabled]="
+              !options() ||
+              optionsLoading() ||
+              saving() ||
+              form.invalid ||
+              !form.controls.text.value.trim()
+            "
+          >
+            {{
+              saving() ? 'Zapisywanie…' : problem()?.unconfirmed ? 'Ponów zapis' : 'Zapisz To Do'
+            }}
+          </button>
+        </div>
+      </form>
+    }
+  </div>
+</p-dialog>

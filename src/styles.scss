@@ -1,5 +1,27 @@
 @use 'assets/scss/variables';
 
+// PrimeNG mounts this panel under body so the dialog's scroll area cannot clip it.
+.todo-tags-panel {
+  --p-multiselect-overlay-background: var(--bg-surface);
+  --p-multiselect-overlay-border-color: var(--border-color);
+  --p-multiselect-overlay-color: var(--text-main);
+  --p-multiselect-option-color: var(--text-main);
+  --p-multiselect-option-focus-background: var(--bg-highlight-soft);
+  --p-multiselect-option-focus-color: var(--color-primary);
+  --p-multiselect-option-selected-background: var(--bg-highlight-soft);
+  --p-multiselect-option-selected-color: var(--color-primary);
+  --p-multiselect-option-selected-focus-background: var(--bg-highlight-soft);
+  --p-multiselect-option-selected-focus-color: var(--color-primary-dark);
+  --p-inputtext-background: var(--bg-surface);
+  --p-inputtext-color: var(--text-main);
+  --p-inputtext-border-color: var(--border-color);
+  --p-checkbox-background: var(--bg-surface);
+  --p-checkbox-border-color: var(--border-color);
+  --p-checkbox-checked-background: var(--color-primary);
+  --p-checkbox-checked-border-color: var(--color-primary);
+  --p-checkbox-icon-checked-color: var(--text-inverse);
+}
+
 html,
 body {
   height: 100%;

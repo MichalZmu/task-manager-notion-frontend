@@ -1,21 +1,35 @@
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
+  ElementRef,
   effect,
   DestroyRef,
   inject,
+  Injector,
   signal,
+  viewChild,
 } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { catchError, finalize, map, of, startWith, Subject, switchMap, takeUntil } from 'rxjs';
+import { ButtonModule } from 'primeng/button';
 import { HabticiaTasksService } from '../../services/habitica-tasks.service';
+import { UserService } from '../../services/user.service';
+import { HabiticaTodoFormComponent } from '../../components/habitica-todo-form/habitica-todo-form.component';
 import { TaskListComponent, TaskListItem } from '../../components/task-list/task-list.component';
 import {
   TaskDetailsComponent,
   TaskDetailsItem,
 } from '../../components/task-details/task-details.component';
-import { HabiticaTask, HabiticaTaskQueryType } from '../../models/habitica.model';
+import {
+  HABITICA_DIFFICULTIES,
+  HabiticaTask,
+  HabiticaTaskQueryType,
+  HabiticaTodoInput,
+  HabiticaTodoOptions,
+} from '../../models/habitica.model';
 import { ProductivityService } from '../../services/productivity.service';
 import { warsawDate } from '../../utils/habitica-date';
 import { Router } from '@angular/router';
@@ -28,7 +42,7 @@ interface ViewState {
 
 @Component({
   selector: 'app-habitica-tasks',
-  imports: [TaskListComponent, TaskDetailsComponent],
+  imports: [TaskListComponent, TaskDetailsComponent, HabiticaTodoFormComponent, ButtonModule],
   templateUrl: './habitica-tasks.component.html',
   styleUrl: './habitica-tasks.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -36,10 +50,21 @@ interface ViewState {
 export class HabiticaTasksComponent {
   private router = inject(Router);
   private habiticaTasksService = inject(HabticiaTasksService);
+  private readonly userService = inject(UserService);
+  private readonly injector = inject(Injector);
   readonly productivity = inject(ProductivityService);
   private destroyRef = inject(DestroyRef);
   private refresh = new Subject<void>();
   private refreshToday = new Subject<void>();
+  private readonly todoClosed = new Subject<void>();
+  private readonly addTodoTrigger = viewChild<ElementRef<HTMLButtonElement>>('addTodo');
+  protected readonly todoOpen = signal(false);
+  protected readonly todoOptions = signal<HabiticaTodoOptions | null>(null);
+  protected readonly todoOptionsLoading = signal(false);
+  protected readonly todoOptionsError = signal('');
+  protected readonly todoSaving = signal(false);
+  protected readonly todoProblem = signal<{ message: string; unconfirmed: boolean } | null>(null);
+  protected readonly todoNotice = signal('');
   todayMode = signal(false);
   tagId = signal<string | null>(null);
   sort = signal<'original' | 'date' | 'difficulty'>('original');
@@ -90,6 +115,92 @@ export class HabiticaTasksComponent {
     this.detailsTrigger = null;
   }
 
+  protected openTodo() {
+    if (this.todoOpen()) return;
+    this.todoNotice.set('');
+    this.todoOpen.set(true);
+    this.loadTodoOptions();
+  }
+
+  protected loadTodoOptions() {
+    if (!this.todoOpen() || this.todoOptionsLoading() || this.todoSaving()) return;
+    this.todoOptionsLoading.set(true);
+    this.todoOptionsError.set('');
+    this.todoOptions.set(null);
+    this.habiticaTasksService
+      .getTodoOptions()
+      .pipe(
+        takeUntil(this.todoClosed),
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.todoOptionsLoading.set(false)),
+      )
+      .subscribe({
+        next: (options) => {
+          this.todoOptions.set(options);
+          if (!this.todoProblem()?.unconfirmed) this.todoProblem.set(null);
+        },
+        error: (error: unknown) => {
+          this.todoOptionsError.set(
+            this.todoErrorMessage(error, 'Nie udało się pobrać opcji To Do.'),
+          );
+        },
+      });
+  }
+
+  protected closeTodo(restoreFocus = true) {
+    if (!this.todoOpen()) return;
+    this.todoOpen.set(false);
+    this.todoClosed.next();
+    this.todoOptions.set(null);
+    this.todoOptionsError.set('');
+    this.todoProblem.set(null);
+    if (restoreFocus) {
+      afterNextRender(() => this.addTodoTrigger()?.nativeElement.focus(), {
+        injector: this.injector,
+      });
+    }
+  }
+
+  protected saveTodo(input: HabiticaTodoInput) {
+    if (!this.todoOpen() || this.todoSaving() || this.todoOptionsLoading() || !this.todoOptions())
+      return;
+    this.todoSaving.set(true);
+    this.todoProblem.set(null);
+    this.habiticaTasksService
+      .createTodo(input)
+      .pipe(
+        takeUntil(this.todoClosed),
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.todoSaving.set(false)),
+      )
+      .subscribe({
+        next: () => {
+          this.closeTodo();
+          this.todoNotice.set('Dodano To Do w Habitice.');
+          this.refresh.next();
+        },
+        error: (error: unknown) => {
+          const unconfirmed =
+            !(error instanceof HttpErrorResponse) ||
+            error.status === 0 ||
+            error.error?.code === 'todo_unconfirmed' ||
+            (error.status >= 500 && typeof error.error?.error !== 'string');
+          this.todoProblem.set({
+            unconfirmed,
+            message: unconfirmed
+              ? 'Nie udało się potwierdzić zapisu. Sprawdź listę To Do przed ponowieniem.'
+              : this.todoErrorMessage(error, 'Nie udało się zapisać To Do. Spróbuj ponownie.'),
+          });
+        },
+      });
+  }
+
+  private todoErrorMessage(error: unknown, fallback: string) {
+    return error instanceof HttpErrorResponse && typeof error.error?.error === 'string'
+      ? error.error.error
+      : fallback;
+  }
+
   constructor() {
     effect(() => {
       const state = this.todayMode() ? this.todayTodos() : this.tasksState();
@@ -125,6 +236,8 @@ export class HabiticaTasksComponent {
       }
     });
     this.productivity.accountChanged$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.closeTodo(false);
+      this.todoNotice.set('');
       this.habiticaTasksService.refreshTasks();
       this.completionOverrides.set(new Map());
       this.difficultyOverrides.set(new Map());
@@ -136,6 +249,13 @@ export class HabiticaTasksComponent {
       this.resetViewFeedback();
       this.refresh.next();
       this.refreshToday.next();
+    });
+    this.userService.integrationChanges$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.closeTodo(false);
+      this.todoNotice.set('');
+      this.habiticaTasksService.refreshTasks();
+      if (this.todayMode()) this.refreshToday.next();
+      else this.refresh.next();
     });
     this.habiticaTasksService.changes$
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -507,18 +627,7 @@ export class HabiticaTasksComponent {
   }
 
   private getDifficulty(priority: number | undefined): number | null {
-    switch (priority) {
-      case 0.1:
-        return 1;
-      case 1:
-        return 2;
-      case 1.5:
-        return 3;
-      case 2:
-        return 4;
-      default:
-        return null;
-    }
+    return HABITICA_DIFFICULTIES.find((item) => item.priority === priority)?.level ?? null;
   }
 
   updateQuery(event: Event) {
@@ -563,7 +672,7 @@ export class HabiticaTasksComponent {
       difficulty > 4
     )
       return;
-    const priority = [0.1, 1, 1.5, 2][difficulty - 1];
+    const priority = HABITICA_DIFFICULTIES[difficulty - 1].priority;
     if (task.priority === priority) return;
 
     const version = this.viewVersion;

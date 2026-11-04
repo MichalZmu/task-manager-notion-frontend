@@ -4,20 +4,33 @@
       <p class="eyebrow">Habitica</p>
       <h1 id="tasks-heading">Zadania</h1>
     </div>
-    <button
-      type="button"
-      class="refresh-button"
-      [attr.aria-label]="viewLoading() ? 'Odświeżanie zadań' : 'Odśwież zadania'"
-      [attr.aria-busy]="viewLoading()"
-      [title]="viewLoading() ? 'Odświeżanie zadań' : 'Odśwież zadania'"
-      [disabled]="viewLoading() || completingIds().size > 0 || difficultyPendingIds().size > 0"
-      (click)="retryLoad()"
-    >
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M20 7v5h-5M4 17v-5h5" />
-        <path d="M6.1 6.1a8 8 0 0 1 13.2 3.4L20 12M4 12l.7 2.5a8 8 0 0 0 13.2 3.4" />
-      </svg>
-    </button>
+    <div class="page-actions">
+      @if (!todayMode() && activeType() === 'todos') {
+        <button
+          #addTodo
+          pButton
+          type="button"
+          style="color: var(--color-primary)"
+          (click)="openTodo()"
+        >
+          Dodaj To Do
+        </button>
+      }
+      <button
+        type="button"
+        class="refresh-button"
+        [attr.aria-label]="viewLoading() ? 'Odświeżanie zadań' : 'Odśwież zadania'"
+        [attr.aria-busy]="viewLoading()"
+        [title]="viewLoading() ? 'Odświeżanie zadań' : 'Odśwież zadania'"
+        [disabled]="viewLoading() || completingIds().size > 0 || difficultyPendingIds().size > 0"
+        (click)="retryLoad()"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20 7v5h-5M4 17v-5h5" />
+          <path d="M6.1 6.1a8 8 0 0 1 13.2 3.4L20 12M4 12l.7 2.5a8 8 0 0 0 13.2 3.4" />
+        </svg>
+      </button>
+    </div>
   </header>
 
   <div
@@ -271,6 +284,7 @@
       />
     }
     <div class="completion-notice">
+      <p role="status">{{ todoNotice() }}</p>
       <p role="status">{{ completionNotice() }}</p>
       @if (lastCompletedTask(); as task) {
         <button
@@ -301,3 +315,16 @@
   (close)="closeTaskDetails()"
   (afterClose)="restoreDetailsFocus()"
 />
+
+@if (todoOpen()) {
+  <app-habitica-todo-form
+    [options]="todoOptions()"
+    [optionsLoading]="todoOptionsLoading()"
+    [optionsError]="todoOptionsError()"
+    [saving]="todoSaving()"
+    [problem]="todoProblem()"
+    (retryOptions)="loadTodoOptions()"
+    (save)="saveTodo($event)"
+    (close)="closeTodo()"
+  />
+}

@@ -1,0 +1,178 @@
+.fields,
+.checklist {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.fields,
+.field,
+.checklist,
+.advanced[open] {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.fields {
+  gap: 1rem;
+}
+
+.field,
+.field-pair > * {
+  min-width: 0;
+}
+
+.field,
+legend,
+summary {
+  color: var(--text-main);
+  font-weight: 600;
+}
+
+legend {
+  margin-bottom: 0.5rem;
+}
+
+button.p-button {
+  color: var(--color-primary);
+}
+
+.actions .primary {
+  background: var(--color-primary);
+  color: var(--text-inverse);
+}
+
+.actions .primary:hover:enabled {
+  background: var(--color-primary-dark);
+}
+
+.actions .discard {
+  border-color: var(--border-danger-soft);
+  color: var(--text-danger-strong);
+}
+
+p-multiselect {
+  --p-multiselect-background: var(--bg-surface);
+  --p-multiselect-border-color: var(--border-color);
+  --p-multiselect-hover-border-color: var(--color-primary);
+  --p-multiselect-focus-border-color: var(--color-primary);
+  --p-multiselect-color: var(--text-main);
+  --p-multiselect-placeholder-color: var(--text-muted);
+  --p-multiselect-dropdown-color: var(--text-muted);
+  font-weight: 400;
+}
+
+.field-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.date-input,
+.checklist-item,
+.item-actions,
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.date-input > input,
+.checklist-item > input[type='text'] {
+  flex: 1;
+}
+
+input:not([type='checkbox']),
+textarea,
+select,
+.item-actions button {
+  min-width: 0;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  background: var(--bg-surface);
+  color: var(--text-main);
+  font: inherit;
+  font-weight: 400;
+}
+
+input[type='checkbox'] {
+  width: 1.125rem;
+  height: 1.125rem;
+  accent-color: var(--color-primary);
+}
+
+textarea {
+  resize: vertical;
+}
+
+.item-actions button {
+  min-width: 2rem;
+  cursor: pointer;
+}
+
+.item-actions button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.checklist > button {
+  justify-self: start;
+}
+
+.advanced {
+  padding: 0.75rem;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--border-radius);
+}
+
+summary {
+  cursor: pointer;
+}
+
+.hint {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.required {
+  color: var(--color-error);
+}
+
+.actions {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  margin-top: 1.25rem;
+}
+
+.feedback {
+  padding: 0.75rem;
+  border-radius: var(--border-radius);
+  background: var(--bg-danger-soft);
+  color: var(--text-main);
+
+  p {
+    margin: 0 0 0.5rem;
+  }
+}
+
+form > .feedback {
+  margin-top: 1rem;
+}
+
+@media (max-width: 36rem) {
+  .field-pair {
+    grid-template-columns: 1fr;
+  }
+
+  .item-actions {
+    gap: 0.25rem;
+  }
+
+  .item-actions button {
+    padding-inline: 0.4rem;
+  }
+}

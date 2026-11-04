@@ -3,6 +3,7 @@ import { DialogModule } from 'primeng/dialog';
 import { TagModule } from 'primeng/tag';
 import { TaskListItem } from '../task-list/task-list.component';
 import { TaskProgressComponent } from '../task-progress/task-progress.component';
+import { HABITICA_DIFFICULTIES } from '../../models/habitica.model';
 
 export interface TaskDetailsItem extends TaskListItem {
   notes: string;
@@ -23,12 +24,7 @@ export class TaskDetailsComponent {
   close = output<void>();
   afterClose = output<void>();
 
-  readonly levels = [
-    { value: 1, label: 'Bardzo łatwe' },
-    { value: 2, label: 'Łatwe' },
-    { value: 3, label: 'Średnie' },
-    { value: 4, label: 'Trudne' },
-  ];
+  readonly levels = HABITICA_DIFFICULTIES.map(({ level, label }) => ({ value: level, label }));
 
   private readonly dateFormatter = new Intl.DateTimeFormat('pl-PL', {
     timeZone: 'Europe/Warsaw',

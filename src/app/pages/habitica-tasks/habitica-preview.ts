@@ -2,7 +2,11 @@ import { Component, computed, Injectable, signal } from '@angular/core';
 import { of, Subject } from 'rxjs';
 import { HabiticaTasksComponent } from './habitica-tasks.component';
 import { HabticiaTasksService } from '../../services/habitica-tasks.service';
-import { HabiticaTask, HabiticaTaskQueryType } from '../../models/habitica.model';
+import {
+  HabiticaTask,
+  HabiticaTaskQueryType,
+  HabiticaTodoInput,
+} from '../../models/habitica.model';
 import { FocusPanelComponent } from '../../components/focus-panel/focus-panel.component';
 import { ProductivityService } from '../../services/productivity.service';
 import {
@@ -46,11 +50,33 @@ const todos = [
 const changes$ = new Subject<
   { id: string; completed: boolean } | { id: string; priority: number }
 >();
+const previewTags = [
+  { id: 'routine', name: 'Rutyna' },
+  { id: 'travel', name: 'Podróże' },
+  { id: 'home', name: 'Dom' },
+];
 const service = {
   changes$,
   getTasks: (_p: unknown, _s: unknown, type: HabiticaTaskQueryType) =>
     of(type === 'dailys' ? dailies : todos),
   refreshTasks: () => {},
+  getTodoOptions: () => of({ tags: previewTags, canSetAttribute: true, canSetAlias: true }),
+  createTodo: ({ text, notes, priority, date, tags = [] }: HabiticaTodoInput) => {
+    const id = crypto.randomUUID();
+    const tagLabels = previewTags.filter((tag) => tags.includes(tag.id));
+    todos.unshift(
+      daily(id, text, {
+        type: 'todo',
+        notes,
+        priority,
+        date,
+        tags,
+        tagLabels,
+        tagNames: tagLabels.map((tag) => tag.name),
+      }),
+    );
+    return of({ id });
+  },
   completeTask: (id: string) => setCompletion(id, true),
   reopenTask: (id: string) => setCompletion(id, false),
   updateTaskDifficulty: (id: string, priority: number) => {

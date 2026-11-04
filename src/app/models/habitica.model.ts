@@ -48,3 +48,29 @@ export interface HabiticaTask {
 }
 
 export type HabiticaTasksResponse = HabiticaTask[];
+
+export type HabiticaAttribute = 'str' | 'int' | 'per' | 'con';
+
+export interface HabiticaTodoOptions {
+  tags: { id: string; name: string }[];
+  canSetAttribute: boolean;
+  canSetAlias: boolean;
+}
+
+export interface HabiticaTodoInput {
+  text: string;
+  notes?: string;
+  priority: number;
+  date?: string;
+  tags?: string[];
+  checklist?: { text: string; completed: boolean }[];
+  attribute?: HabiticaAttribute;
+  alias?: string;
+}
+
+export const HABITICA_DIFFICULTIES = [
+  { level: 1, priority: 0.1, label: 'Bardzo łatwe' },
+  { level: 2, priority: 1, label: 'Łatwe' },
+  { level: 3, priority: 1.5, label: 'Średnie' },
+  { level: 4, priority: 2, label: 'Trudne' },
+];
