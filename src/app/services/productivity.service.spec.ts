@@ -58,6 +58,24 @@ describe('Account preferences and persistent Pomodoro', () => {
   });
   afterEach(() => http.verify());
 
+  it('refreshes Pomodoro without reloading account preferences when returning to the tab', () => {
+    flushReads();
+    spyOnProperty(document, 'hidden', 'get').and.returnValue(false);
+
+    for (const [target, event] of [
+      [document, 'visibilitychange'],
+      [window, 'focus'],
+    ] as const) {
+      target.dispatchEvent(new Event(event));
+      http.expectNone(base + '/api/user/habitica-preferences');
+      expect(service.preferencesLoading()).toBeFalse();
+      http
+        .expectOne(base + '/api/focus')
+        .flush({ session: null, serverNow: '2026-10-18T10:00:00Z' });
+      http.expectOne((request) => request.url.endsWith('/focus/summary')).flush(summary);
+    }
+  });
+
   it('saves only changed fields in order and retains independent pins and filters', () => {
     flushReads();
     service.patchPreferences({ pinnedTaskIds: ['one'] });

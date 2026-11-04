@@ -116,7 +116,9 @@ export class ProductivityService {
       .subscribe(() => this.syncAccount());
     const win = this.document.defaultView;
     const resume = () => {
-      if (!this.document.hidden) this.refresh();
+      if (this.document.hidden || this.syncAccount()) return;
+      this.loadFocus();
+      this.loadSummary();
     };
     const storage = () => this.syncAccount();
     this.document.addEventListener('visibilitychange', resume);
