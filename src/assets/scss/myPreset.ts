@@ -1,6 +1,13 @@
 import { definePreset } from '@primeuix/themes';
 import Aura from '@primeuix/themes/aura';
 
+const statusColors = {
+  success: { background: 'var(--bg-success-soft)', color: 'var(--text-success-dark)' },
+  info: { background: 'var(--bg-info-soft)', color: 'var(--color-secondary-dark)' },
+  warn: { background: 'var(--bg-warning-soft)', color: 'var(--text-warning)' },
+  danger: { background: 'var(--bg-danger-soft)', color: 'var(--text-danger-strong)' },
+};
+
 const datePickerColors = {
   panel: {
     background: 'var(--bg-surface)',
@@ -35,17 +42,73 @@ const datePickerColors = {
 
 const MyPreset = definePreset(Aura, {
   semantic: {
-    primary: {
-      500: 'var(--color-primary)',
-      600: 'var(--color-primary-dark)',
+    disabledOpacity: '1',
+    focusRing: {
+      width: 'var(--focus-width)',
+      offset: 'var(--focus-offset)',
+      color: 'var(--focus-ring)',
     },
-    borderRadius: {
-      md: 'var(--border-radius)',
+    formField: {
+      borderRadius: 'var(--radius-field)',
+      focusRing: {
+        width: 'var(--focus-width)',
+        style: 'solid',
+        color: 'var(--focus-ring)',
+        offset: 'calc(-1 * var(--focus-width))',
+      },
+    },
+    overlay: {
+      select: { shadow: 'var(--shadow-md)' },
+      popover: { shadow: 'var(--shadow-md)' },
+      modal: {
+        borderRadius: 'var(--radius-panel)',
+        padding: 'var(--space-6)',
+        shadow: 'var(--shadow-panel-lg)',
+      },
+    },
+    colorScheme: {
+      light: {
+        primary: {
+          color: 'var(--color-primary)',
+          contrastColor: 'var(--text-inverse)',
+          hoverColor: 'var(--color-primary-dark)',
+          activeColor: 'var(--color-primary-dark)',
+        },
+        highlight: {
+          background: 'var(--bg-highlight-soft)',
+          focusBackground: 'var(--bg-highlight-soft)',
+          color: 'var(--color-primary)',
+          focusColor: 'var(--color-primary-dark)',
+        },
+        formField: {
+          background: 'var(--bg-surface)',
+          disabledBackground: 'var(--bg-app)',
+          borderColor: 'var(--border-control)',
+          hoverBorderColor: 'var(--color-primary)',
+          focusBorderColor: 'var(--focus-ring)',
+          invalidBorderColor: 'var(--text-danger-strong)',
+          color: 'var(--text-main)',
+          disabledColor: 'var(--text-muted)',
+          placeholderColor: 'var(--text-placeholder)',
+          iconColor: 'var(--text-muted)',
+          shadow: 'none',
+        },
+        text: {
+          color: 'var(--text-main)',
+          hoverColor: 'var(--text-main)',
+          mutedColor: 'var(--text-muted)',
+        },
+        content: {
+          background: 'var(--bg-surface)',
+          hoverBackground: 'var(--bg-muted)',
+          borderColor: 'var(--border-soft)',
+        },
+      },
     },
   },
   components: {
     datepicker: {
-      colorScheme: { light: datePickerColors, dark: datePickerColors },
+      colorScheme: { light: datePickerColors },
     },
     confirmpopup: {
       root: {
@@ -78,7 +141,7 @@ const MyPreset = definePreset(Aura, {
         light: {
           root: {
             background: 'var(--bg-surface)',
-            borderColor: 'none',
+            borderColor: 'var(--border-soft)',
             color: 'var(--text-main)',
           },
           item: {
@@ -98,34 +161,58 @@ const MyPreset = definePreset(Aura, {
         border-color: var(--border-color);
       }`,
     },
-    toolbar: {
-      root: {
-        borderRadius: '0',
-        padding: '1rem',
-        gap: '1rem',
-      },
+    dialog: {
+      title: { fontSize: '1.5rem', fontWeight: '700' },
+    },
+    tag: {
+      root: { fontSize: '0.75rem', borderRadius: '999px' },
+      colorScheme: { light: statusColors },
+    },
+    toast: {
       colorScheme: {
         light: {
-          root: {
-            background: 'var(--bg-surface)',
-            borderColor: 'var(--border-color)',
-            color: 'var(--text-main)',
-          },
+          success: statusColors.success,
+          info: statusColors.info,
+          warn: statusColors.warn,
+          error: statusColors.danger,
         },
       },
     },
     button: {
-      css: `
-        .p-button {
-          background: var(--bg-surface);
-          border-color: var(--color-primary);
-        }
-
-        .p-button:not(:disabled):hover {
-          background: var(--bg-app);
-          border-color: var(--color-primary);
-        }
-      `,
+      root: {
+        borderRadius: 'var(--radius-button)',
+        iconOnlyWidth: 'var(--size-target)',
+        label: { fontWeight: '700' },
+      },
+      colorScheme: {
+        light: {
+          root: {
+            primary: { focusRing: { color: 'var(--focus-ring)' } },
+            danger: {
+              background: 'var(--text-danger-strong)',
+              borderColor: 'var(--text-danger-strong)',
+              hoverBackground: 'var(--text-danger-strong)',
+              hoverBorderColor: 'var(--text-danger-strong)',
+              activeBackground: 'var(--text-danger-strong)',
+              activeBorderColor: 'var(--text-danger-strong)',
+              focusRing: { color: 'var(--focus-ring)' },
+            },
+          },
+          outlined: {
+            primary: {
+              hoverBackground: 'var(--bg-highlight-soft)',
+              activeBackground: 'var(--bg-highlight-soft)',
+              borderColor: 'var(--color-primary)',
+            },
+          },
+          text: {
+            primary: {
+              hoverBackground: 'var(--bg-highlight-soft)',
+              activeBackground: 'var(--bg-highlight-soft)',
+            },
+          },
+        },
+      },
     },
   },
 });

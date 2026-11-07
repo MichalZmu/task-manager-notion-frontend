@@ -3,13 +3,13 @@
     <div class="login-card">
       <img class="login-logo" alt="logo" src="assets/logo-login.png" />
       <div class="login-header">
-        <h2>Logowanie</h2>
+        <h1>Logowanie</h1>
         <p>Zaloguj się do swojego konta</p>
       </div>
 
       <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
         @if (errorMessage()) {
-          <div class="error-message">
+          <div class="error-message" role="alert">
             {{ errorMessage() }}
           </div>
         }
@@ -22,9 +22,13 @@
             formControlName="email"
             placeholder="Wprowadź email"
             [ngClass]="{ invalid: email?.invalid && (email?.dirty || email?.touched) }"
+            [attr.aria-invalid]="email?.invalid && (email?.dirty || email?.touched) ? true : null"
+            [attr.aria-describedby]="
+              email?.invalid && (email?.dirty || email?.touched) ? 'email-error' : null
+            "
           />
           @if (email?.invalid && (email?.dirty || email?.touched)) {
-            <div class="validation-message">
+            <div id="email-error" class="validation-message">
               @if (email?.errors?.['required']) {
                 <span>Email jest wymagany</span>
               }
@@ -43,9 +47,15 @@
             formControlName="password"
             placeholder="Wprowadź hasło"
             [ngClass]="{ invalid: password?.invalid && (password?.dirty || password?.touched) }"
+            [attr.aria-invalid]="
+              password?.invalid && (password?.dirty || password?.touched) ? true : null
+            "
+            [attr.aria-describedby]="
+              password?.invalid && (password?.dirty || password?.touched) ? 'password-error' : null
+            "
           />
           @if (password?.invalid && (password?.dirty || password?.touched)) {
-            <div class="validation-message">
+            <div id="password-error" class="validation-message">
               @if (password?.errors?.['required']) {
                 <span>Hasło jest wymagane</span>
               }

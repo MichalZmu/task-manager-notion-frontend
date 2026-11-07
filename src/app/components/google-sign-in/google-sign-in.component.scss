@@ -23,13 +23,7 @@ label {
 }
 input[type='password'] {
   width: 100%;
-  margin-top: 0.5rem;
-  padding: 0.75rem;
-  border: 1px solid var(--border-color);
-  border-radius: 4px;
-  background: var(--bg-surface);
-  color: var(--text-strong);
-  font: inherit;
+  margin-top: var(--space-2);
 }
 .consent {
   display: flex;
@@ -37,18 +31,21 @@ input[type='password'] {
   align-items: baseline;
 }
 a {
-  color: var(--color-secondary-dark);
+  color: var(--color-primary);
 }
 button {
   width: 100%;
   margin-top: 0.75rem;
   padding: 0.75rem;
-  border: 1px solid var(--color-secondary-dark);
-  border-radius: 4px;
-  background: var(--color-secondary-dark);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-button);
+  background: var(--color-primary);
   color: var(--text-inverse);
   font: inherit;
   cursor: pointer;
+}
+button:not(.secondary):hover:enabled {
+  background: var(--color-primary-dark);
 }
 button.secondary {
   border-color: var(--border-color);
@@ -56,7 +53,7 @@ button.secondary {
   color: var(--text-secondary);
 }
 button:disabled {
-  background: var(--bg-muted-strong);
+  background: var(--bg-app);
   color: var(--text-subtle);
   border-color: var(--border-color);
   cursor: not-allowed;
@@ -65,5 +62,5 @@ button:disabled {
   background: var(--bg-danger-soft);
   color: var(--text-danger-strong);
   padding: 0.75rem;
-  border-radius: 4px;
+  border-radius: var(--radius-field);
 }

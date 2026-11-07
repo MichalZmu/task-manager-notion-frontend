@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { toObservable, toSignal, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -47,6 +48,7 @@ const idle = <T>(): HistoryRead<T> => ({
 @Component({
   selector: 'app-statistics-page',
   imports: [
+    NgTemplateOutlet,
     ChartComponent,
     FocusStatisticsComponent,
     RouterLink,

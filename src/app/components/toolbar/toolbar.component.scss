@@ -1,25 +1,111 @@
-p-toolbar {
-  background: var(--bg-surface);
-  color: var(--text-main);
-}
-.spacer {
-  flex: 1 1 auto;
+:host {
+  display: block;
 }
 
-.menu-toggle {
+.app-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 4rem;
+  padding: var(--space-2) var(--space-4);
+  background: var(--bg-header);
+  color: var(--text-inverse);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-inline-end: clamp(var(--space-4), 4.75vw, 4rem);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.brand-mark {
+  display: grid;
+  width: var(--space-8);
+  height: var(--space-8);
+  place-items: center;
+  border-radius: var(--radius-field);
+  background: var(--bg-highlight-soft);
+  color: var(--color-primary);
+}
+
+nav {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+nav a,
+button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 2.75rem;
-  min-height: 2.75rem;
+  min-height: var(--size-target);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-button);
+  background: transparent;
+  color: inherit;
+  font: var(--type-label);
   text-decoration: none;
+  white-space: nowrap;
 
-  svg {
-    width: 1.25rem;
-    height: 1.25rem;
+  &:hover,
+  &.active {
+    background: var(--color-primary-dark);
+  }
+
+  &:focus-visible {
+    outline-color: var(--text-inverse);
   }
 }
 
-.nav-element {
-  cursor: pointer;
+.settings,
+.logout {
+  margin-inline-start: auto;
+}
+
+.menu-toggle {
+  display: none;
+  width: var(--size-target);
+  padding: 0;
+  background: var(--color-primary-dark);
+}
+
+svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (max-width: 55rem) {
+  nav {
+    display: none;
+  }
+
+  .brand {
+    margin-inline-end: 0;
+  }
+
+  .menu-toggle {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 24rem) {
+  .app-header {
+    gap: var(--space-1);
+    padding-inline: var(--space-3);
+  }
+
+  .logout {
+    padding-inline: var(--space-2);
+  }
 }

@@ -1,14 +1,36 @@
-<p-toolbar>
+<header class="app-header">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 20 20"><path d="m5 10 3 3 7-7" /></svg>
+    </span>
+    <span>Task Manager</span>
+  </div>
+  <nav aria-label="Nawigacja główna">
+    @for (item of items; track item.link) {
+      <a
+        [routerLink]="item.link"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+        [routerLinkActiveOptions]="{
+          paths: item.link === '/habitica-tasks' ? 'subset' : 'exact',
+          queryParams: 'ignored',
+          fragment: 'ignored',
+          matrixParams: 'ignored',
+        }"
+        [class.settings]="item.settings"
+        >{{ item.label }}</a
+      >
+    }
+  </nav>
+  <button type="button" class="logout" (click)="logout()">Wyloguj</button>
   <button
-    class="link-button menu-toggle"
+    class="menu-toggle"
     type="button"
     (click)="onSideMenuToggle.emit()"
     aria-label="Menu nawigacji"
     aria-controls="main-navigation"
     [attr.aria-expanded]="menuExpanded()"
   >
-    <svg data-p-icon="bars" aria-hidden="true" focusable="false"></svg>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" /></svg>
   </button>
-  <span>Task manager</span><span class="spacer"></span>
-  <button type="button" class="link-button" (click)="logout()">Wyloguj</button>
-</p-toolbar>
+</header>

@@ -15,7 +15,7 @@
         routerLinkActive="active"
         ariaCurrentWhenActive="page"
         [routerLinkActiveOptions]="{
-          paths: 'exact',
+          paths: item.link === '/habitica-tasks' ? 'subset' : 'exact',
           queryParams: 'ignored',
           fragment: 'ignored',
           matrixParams: 'ignored',

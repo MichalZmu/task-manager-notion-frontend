@@ -6,15 +6,7 @@
     </div>
     <div class="page-actions">
       @if (!todayMode() && activeType() === 'todos') {
-        <button
-          #addTodo
-          pButton
-          type="button"
-          style="color: var(--color-primary)"
-          (click)="openTodo()"
-        >
-          Dodaj To Do
-        </button>
+        <button #addTodo pButton type="button" (click)="openTodo()">Dodaj To Do</button>
       }
       <button
         type="button"

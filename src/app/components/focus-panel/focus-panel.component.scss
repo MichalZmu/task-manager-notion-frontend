@@ -2,7 +2,7 @@
   display: block;
 }
 .focus-panel {
-  margin: 0.75rem;
+  margin: var(--space-3) var(--page-gutter);
   padding: 1rem;
   background: var(--bg-surface);
   border: 1px solid var(--border-soft);
@@ -38,41 +38,14 @@ small {
 }
 .timer {
   color: var(--color-primary-dark);
-  font-size: 1.8rem;
+  font: var(--type-metric);
   font-variant-numeric: tabular-nums;
-  font-weight: 700;
 }
 .actions {
   display: flex;
   gap: 0.5rem;
   flex-wrap: wrap;
   align-items: end;
-}
-button,
-input {
-  font: inherit;
-  padding: 0.5rem 0.65rem;
-  border: 1px solid var(--border-soft);
-  border-radius: var(--border-radius);
-  background: var(--bg-surface);
-  color: var(--color-primary);
-}
-button {
-  cursor: pointer;
-  font-size: 0.8rem;
-}
-button:disabled {
-  opacity: 0.6;
-  cursor: default;
-}
-button:hover:not(:disabled) {
-  background: var(--bg-highlight-soft);
-}
-button:focus-visible,
-input:focus-visible,
-summary:focus-visible {
-  outline: 2px solid var(--color-highlight);
-  outline-offset: 2px;
 }
 label {
   display: grid;
@@ -102,7 +75,7 @@ form {
 }
 @media (max-width: 600px) {
   .focus-panel {
-    margin: 0.5rem;
+    margin-block: var(--space-2);
   }
   .actions {
     width: 100%;

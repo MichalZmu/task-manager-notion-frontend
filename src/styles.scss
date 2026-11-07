@@ -1,37 +1,17 @@
 @use 'assets/scss/variables';
 
-// PrimeNG mounts this panel under body so the dialog's scroll area cannot clip it.
-.todo-tags-panel {
-  --p-multiselect-overlay-background: var(--bg-surface);
-  --p-multiselect-overlay-border-color: var(--border-color);
-  --p-multiselect-overlay-color: var(--text-main);
-  --p-multiselect-option-color: var(--text-main);
-  --p-multiselect-option-focus-background: var(--bg-highlight-soft);
-  --p-multiselect-option-focus-color: var(--color-primary);
-  --p-multiselect-option-selected-background: var(--bg-highlight-soft);
-  --p-multiselect-option-selected-color: var(--color-primary);
-  --p-multiselect-option-selected-focus-background: var(--bg-highlight-soft);
-  --p-multiselect-option-selected-focus-color: var(--color-primary-dark);
-  --p-inputtext-background: var(--bg-surface);
-  --p-inputtext-color: var(--text-main);
-  --p-inputtext-border-color: var(--border-color);
-  --p-checkbox-background: var(--bg-surface);
-  --p-checkbox-border-color: var(--border-color);
-  --p-checkbox-checked-background: var(--color-primary);
-  --p-checkbox-checked-border-color: var(--color-primary);
-  --p-checkbox-icon-checked-color: var(--text-inverse);
-}
-
 html,
 body {
   height: 100%;
   margin: 0;
-  padding: 0;
+}
+
+html {
+  color-scheme: light;
 }
 
 body {
-  margin: 0;
-  font-family: var(--font-family), serif;
+  font: var(--type-body);
   background-color: var(--bg-app);
   color: var(--text-main);
   -webkit-font-smoothing: antialiased;
@@ -43,17 +23,117 @@ body {
   box-sizing: border-box;
 }
 
-.card {
+:where(h1) {
+  font: var(--type-page);
+}
+:where(h2) {
+  font: var(--type-section);
+}
+:where(h3) {
+  font: var(--type-card);
+}
+:where(a) {
+  color: var(--color-primary);
+}
+
+.card,
+.kpi-card {
   background: var(--bg-surface);
+  border: 1px solid var(--border-soft);
   border-radius: var(--border-radius);
-  box-shadow: var(--shadow-sm);
-  overflow: hidden;
+}
+
+.kpi-card {
+  position: relative;
+  min-width: 0;
+  padding: var(--space-6);
+}
+
+.kpi-card::before {
+  position: absolute;
+  inset-block-start: var(--space-4);
+  inset-inline-start: 0;
+  width: var(--space-1);
+  height: var(--space-6);
+  border-radius: var(--space-1);
+  background: var(--color-primary);
+  content: '';
+}
+
+.metric-number {
+  font: var(--type-metric);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 3px;
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--focus-offset);
 }
+
+:where(button, input, select, textarea) {
+  font: inherit;
+}
+
+:where(
+  input:not([type='checkbox'], [type='radio'], [type='range'], [type='hidden']),
+  select,
+  textarea
+) {
+  min-height: var(--size-target);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-field);
+  background: var(--bg-surface);
+  color: var(--text-main);
+}
+
+:where(input:not([type='checkbox'], [type='radio'], [type='range']), select, textarea):not(
+    .p-component
+  ):focus {
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: calc(-1 * var(--focus-width));
+}
+
+:where(input, textarea)::placeholder {
+  color: var(--text-placeholder);
+  opacity: 1;
+}
+
+:where(input, select, textarea)[aria-invalid='true'] {
+  border-color: var(--text-danger-strong);
+}
+
+:where(button:not(.link-button, .p-component)) {
+  min-height: var(--size-target);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-button);
+  background: var(--bg-surface);
+  color: var(--color-primary);
+  font: var(--type-label);
+  cursor: pointer;
+}
+
+:where(button:not(.link-button, .p-component):enabled:hover) {
+  background: var(--bg-highlight-soft);
+}
+
+.p-button {
+  min-height: var(--size-target);
+  font: var(--type-label);
+}
+
+.p-button:disabled {
+  background: var(--bg-app);
+  border-color: var(--border-soft);
+  color: var(--text-muted);
+}
+
+.p-multiselect {
+  min-height: var(--size-target);
+}
+
 .link-button {
   background: transparent;
   border: 0;
@@ -62,4 +142,15 @@ body {
   font: inherit;
   cursor: pointer;
   text-decoration: underline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
 }

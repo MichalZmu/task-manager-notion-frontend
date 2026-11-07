@@ -38,13 +38,6 @@ fieldset {
 }
 p-datepicker {
   width: 100%;
-  --p-inputtext-background: var(--bg-surface);
-  --p-inputtext-color: var(--text-main);
-  --p-inputtext-border-color: var(--border-soft);
-  --p-inputtext-border-radius: var(--border-radius);
-  --p-inputtext-padding-y: 0.7rem;
-  --p-inputtext-padding-x: 0.7rem;
-  --p-inputtext-focus-border-color: var(--color-primary);
 }
 label {
   display: flex;
@@ -64,12 +57,6 @@ textarea {
   width: 100%;
   min-width: 0;
   box-sizing: border-box;
-  border: 1px solid var(--border-soft);
-  border-radius: var(--border-radius);
-  background: var(--bg-surface);
-  color: var(--text-main);
-  font: inherit;
-  padding: 0.7rem;
 }
 textarea {
   resize: vertical;
@@ -104,10 +91,6 @@ button {
 button:disabled {
   opacity: 0.6;
   cursor: default;
-}
-:is(input, textarea, button):focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 3px;
 }
 .form-actions {
   display: flex;

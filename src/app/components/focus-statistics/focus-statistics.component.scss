@@ -76,8 +76,8 @@ a {
   text-underline-offset: 0.2rem;
 }
 :is(button, a, [tabindex]):focus-visible {
-  outline: 2px solid var(--color-highlight);
-  outline-offset: 3px;
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--focus-offset);
 }
 .week-navigation {
   display: flex;

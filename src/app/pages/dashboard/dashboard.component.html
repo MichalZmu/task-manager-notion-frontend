@@ -1,21 +1,21 @@
 <section class="dashboard-page">
   <header class="hero">
     <div>
-      <p class="eyebrow">Productivity cockpit</p>
+      <p class="eyebrow">Podsumowanie dnia</p>
       <h1>Dashboard</h1>
       <p class="hero-copy">
         @if (isNotionEnabled) {
-          Jedno miejsce do szybkiego sprawdzenia, co dzieje sie w Notion i Habitica.
+          Jedno miejsce do szybkiego sprawdzenia, co dzieje się w Notion i Habitica.
         } @else {
-          Centrum kontroli Habitica: zadania, daily progress, cele i ostatnia aktywność.
+          Sprawdź zadania Habitica, cele i ostatnią aktywność.
         }
       </p>
     </div>
 
     @if (isNotionEnabled) {
       <div class="hero-score">
-        <span class="hero-score-label">Notion completion</span>
-        <strong>{{ completionRatio() }}%</strong>
+        <span>Ukończone w Notion</span>
+        <strong class="metric-number">{{ completionRatio() }}%</strong>
       </div>
     }
   </header>
@@ -29,231 +29,247 @@
   </p>
 
   @if (errors().length) {
-    <div class="banner warning">
+    <div class="banner warning" role="alert">
       @for (error of errors(); track error) {
         <p>{{ error }}</p>
       }
     </div>
   }
 
-  <section class="metrics-grid">
-    @for (metric of dashboardMetrics(); track metric.label) {
-      <article class="metric-card" [class]="'metric-card tone-' + metric.tone">
-        <span class="metric-label">{{ metric.label }}</span>
-        <strong class="metric-value">{{ metric.value }}</strong>
-        <span class="metric-hint">{{ metric.hint }}</span>
-      </article>
+  <section aria-labelledby="dashboard-summary">
+    <header class="section-head">
+      <p class="panel-kicker">01 / Podsumowanie</p>
+      <h2 id="dashboard-summary">Dzisiaj w skrócie</h2>
+    </header>
+    @if (isLoading()) {
+      <p class="metric-hint" role="status">Pobieramy podsumowanie…</p>
     }
+    <div class="metrics-grid" [attr.aria-busy]="isLoading()">
+      @for (metric of dashboardMetrics(); track metric.label) {
+        <article class="kpi-card metric-card">
+          <span class="metric-label">{{ metric.label }}</span>
+          <strong class="metric-number">{{ metric.value }}</strong>
+          <span class="metric-hint">{{ metric.hint }}</span>
+        </article>
+      }
+    </div>
   </section>
 
-  <section class="dashboard-grid">
-    @if (isNotionEnabled) {
-      <article class="panel overview-panel">
+  <section aria-labelledby="dashboard-priorities">
+    <header class="section-head">
+      <p class="panel-kicker">02 / Priorytety</p>
+      <h2 id="dashboard-priorities">Plan na dziś</h2>
+    </header>
+    <div class="dashboard-grid">
+      @if (isNotionEnabled) {
+        <article class="card panel">
+          <div class="panel-head">
+            <div>
+              <p class="panel-kicker">Notion board</p>
+              <h3>Przegląd statusów</h3>
+            </div>
+          </div>
+
+          <div class="status-stack">
+            <div class="status-row">
+              <span>To Do</span>
+              <strong>{{ notionCounts().todo }}</strong>
+            </div>
+            <div class="status-row">
+              <span>In progress</span>
+              <strong>{{ notionCounts().inProgress }}</strong>
+            </div>
+            <div class="status-row">
+              <span>Done</span>
+              <strong>{{ notionCounts().done }}</strong>
+            </div>
+            <div class="status-row total">
+              <span>Total</span>
+              <strong>{{ notionCounts().total }}</strong>
+            </div>
+          </div>
+        </article>
+
+        <article class="card panel">
+          <div class="panel-head">
+            <div>
+              <p class="panel-kicker">Focus list</p>
+              <h3>Zadania do przejrzenia</h3>
+            </div>
+          </div>
+
+          @if (spotlightTasks().length) {
+            <div class="list">
+              @for (task of spotlightTasks(); track task.id) {
+                <div class="list-item">
+                  <div>
+                    <strong>{{ task.title }}</strong>
+                    <p>{{ task.status }} • {{ task.priority }}</p>
+                  </div>
+                  <span>{{ task.updatedAt }}</span>
+                </div>
+              }
+            </div>
+          } @else {
+            <p class="empty-copy">Brak aktywnych zadań.</p>
+          }
+        </article>
+      }
+
+      <article class="card panel">
         <div class="panel-head">
           <div>
-            <p class="panel-kicker">Notion board</p>
-            <h2>Status overview</h2>
+            <p class="panel-kicker">Habitica</p>
+            <h3>Postęp Daily</h3>
           </div>
         </div>
 
-        <div class="status-stack">
-          <div class="status-row">
-            <span>To Do</span>
-            <strong>{{ notionCounts().todo }}</strong>
+        <div class="progress-copy">
+          <strong class="metric-number"
+            >{{ habiticaDailyState().data?.daily?.done ?? 0 }}/{{
+              habiticaDailyState().data?.daily?.total ?? 0
+            }}</strong
+          >
+          <span>ukończone dziś zadania Daily</span>
+        </div>
+
+        <div class="progress-bar" aria-hidden="true">
+          <span
+            [style.width.%]="
+              ((habiticaDailyState().data?.daily?.done ?? 0) /
+                ((habiticaDailyState().data?.daily?.total ?? 1) || 1)) *
+              100
+            "
+          ></span>
+        </div>
+
+        <div class="mini-stats">
+          <div>
+            <span>Ukończone To Do</span>
+            <strong>{{ habiticaDailyState().data?.todos?.done ?? 0 }}</strong>
           </div>
-          <div class="status-row">
-            <span>In progress</span>
-            <strong>{{ notionCounts().inProgress }}</strong>
-          </div>
-          <div class="status-row">
-            <span>Done</span>
-            <strong>{{ notionCounts().done }}</strong>
-          </div>
-          <div class="status-row total">
-            <span>Total</span>
-            <strong>{{ notionCounts().total }}</strong>
+          <div>
+            <span>Pozostałe To Do</span>
+            <strong>{{ habiticaDailyState().data?.todos?.remaining ?? 0 }}</strong>
           </div>
         </div>
       </article>
 
-      <article class="panel">
+      <article class="card panel">
         <div class="panel-head">
           <div>
-            <p class="panel-kicker">Focus list</p>
-            <h2>Spotlight tasks</h2>
+            <p class="panel-kicker">Cele</p>
+            <h3>Plan i wynik</h3>
+          </div>
+
+          <div class="goal-summary-chip">
+            {{ trackedGoalsSummary().completed }}/{{ trackedGoalsSummary().total }} osiągniętych
+            celów
           </div>
         </div>
 
-        @if (spotlightTasks().length) {
+        @if (goalsState().loading) {
+          <p role="status">Odczytywanie celów…</p>
+        } @else if (goalsState().error) {
+          <p role="alert">
+            {{ goalsState().error }}
+            <button type="button" (click)="retryGoals()">Ponów odczyt celów</button>
+          </p>
+        } @else {
+          <div class="goals-grid">
+            @for (goal of goalsOverview(); track goal.id) {
+              <article class="goal-card" [class]="'goal-card status-' + goal.status">
+                <div class="goal-topline">
+                  <span>{{ goal.label }}</span>
+                  @if (goal.current === null) {
+                    <strong>Wynik niedostępny</strong>
+                  } @else if (goal.target) {
+                    <strong>{{ goal.current }}/{{ goal.target }} {{ goal.unit }}</strong>
+                  } @else {
+                    <strong>{{ goal.current }} {{ goal.unit }} · Brak celu</strong>
+                  }
+                </div>
+
+                <div class="goal-progress" aria-hidden="true">
+                  <span [style.width.%]="goal.progress"></span>
+                </div>
+
+                <p class="goal-delta">{{ goal.deltaText }}</p>
+                @if (!goal.target) {
+                  <a routerLink="/settings">Ustaw cel</a>
+                }
+              </article>
+            }
+          </div>
+        }
+      </article>
+
+      <article class="card panel">
+        <div class="panel-head">
+          <div>
+            <p class="panel-kicker">Skupienie</p>
+            <h3>Zapisany czas pracy</h3>
+          </div>
+        </div>
+        <p>Raport: {{ productivity.summaryDate() }} · Europe/Warsaw</p>
+        @if (productivity.summaryLoading()) {
+          <p role="status">Odczytywanie zapisanego czasu…</p>
+        } @else if (productivity.summaryError()) {
+          <p role="alert">{{ productivity.summaryError() }}</p>
+          <button type="button" (click)="productivity.loadSummary()">Ponów odczyt czasu</button>
+        } @else if (productivity.summary(); as summary) {
+          <p>
+            <strong>{{ summary.minutes }} min</strong> zapisanej pracy dzisiaj. Pauzy, przerwy i
+            trwające fazy nie wliczają się do wyniku.
+          </p>
+          @if (summary.sessions.length) {
+            <ul class="focus-sessions">
+              @for (session of summary.sessions; track session.id) {
+                <li>
+                  <strong>{{ session.taskName }}</strong
+                  ><span
+                    >{{ session.taskType === 'daily' ? 'Daily' : 'To Do' }} ·
+                    {{ formatSessionTime(session.startedAt) }}</span
+                  >
+                  <span
+                    >{{ formatDuration(session.seconds) }} w tym dniu · cała faza:
+                    {{ formatDuration(session.totalSeconds) }}</span
+                  >
+                </li>
+              }
+            </ul>
+          } @else {
+            <p>Brak zapisanych faz pracy w tym dniu.</p>
+          }
+        }
+      </article>
+
+      <article class="card panel">
+        <div class="panel-head">
+          <div>
+            <p class="panel-kicker">Historia</p>
+            <h3>Ostatnia aktywność</h3>
+          </div>
+        </div>
+
+        @if (recentActivity().length) {
           <div class="list">
-            @for (task of spotlightTasks(); track task.id) {
+            @for (entry of recentActivity(); track entry.id) {
               <div class="list-item">
                 <div>
-                  <strong>{{ task.title }}</strong>
-                  <p>{{ task.status }} • {{ task.priority }}</p>
+                  <strong>{{ entry.label }}</strong>
+                  <p>{{ entry.meta }}</p>
                 </div>
-                <span>{{ task.updatedAt }}</span>
+                <span class="direction" [class.positive]="entry.direction === 'up'">
+                  {{ entry.direction === 'up' ? 'up' : 'down' }}
+                </span>
               </div>
             }
           </div>
         } @else {
-          <p class="empty-copy">Brak aktywnych taskow do pokazania.</p>
+          <p class="empty-copy">Historia aktywności pojawi się po pierwszych akcjach.</p>
         }
       </article>
-    }
-
-    <article class="panel">
-      <div class="panel-head">
-        <div>
-          <p class="panel-kicker">Habitica</p>
-          <h2>Daily progress</h2>
-        </div>
-      </div>
-
-      <div class="progress-copy">
-        <strong
-          >{{ habiticaDailyState().data?.daily?.done ?? 0 }}/{{
-            habiticaDailyState().data?.daily?.total ?? 0
-          }}</strong
-        >
-        <span>daily tasks completed today</span>
-      </div>
-
-      <div class="progress-bar">
-        <span
-          [style.width.%]="
-            ((habiticaDailyState().data?.daily?.done ?? 0) /
-              ((habiticaDailyState().data?.daily?.total ?? 1) || 1)) *
-            100
-          "
-        ></span>
-      </div>
-
-      <div class="mini-stats">
-        <div>
-          <span>Todos done</span>
-          <strong>{{ habiticaDailyState().data?.todos?.done ?? 0 }}</strong>
-        </div>
-        <div>
-          <span>Todos left</span>
-          <strong>{{ habiticaDailyState().data?.todos?.remaining ?? 0 }}</strong>
-        </div>
-      </div>
-    </article>
-
-    <article class="panel goals-panel">
-      <div class="panel-head">
-        <div>
-          <p class="panel-kicker">Cele</p>
-          <h2>Plan vs wynik</h2>
-        </div>
-
-        <div class="goal-summary-chip">
-          {{ trackedGoalsSummary().completed }}/{{ trackedGoalsSummary().total }} celow dowiezionych
-        </div>
-      </div>
-
-      @if (goalsState().loading) {
-        <p role="status">Odczytywanie celów…</p>
-      } @else if (goalsState().error) {
-        <p role="alert">
-          {{ goalsState().error }}
-          <button type="button" (click)="retryGoals()">Ponów odczyt celów</button>
-        </p>
-      } @else {
-        <div class="goals-grid">
-          @for (goal of goalsOverview(); track goal.id) {
-            <article class="goal-card" [class]="'goal-card status-' + goal.status">
-              <div class="goal-topline">
-                <span>{{ goal.label }}</span>
-                @if (goal.current === null) {
-                  <strong>Wynik niedostępny</strong>
-                } @else if (goal.target) {
-                  <strong>{{ goal.current }}/{{ goal.target }} {{ goal.unit }}</strong>
-                } @else {
-                  <strong>{{ goal.current }} {{ goal.unit }} · Brak celu</strong>
-                }
-              </div>
-
-              <div class="goal-progress">
-                <span [style.width.%]="goal.progress"></span>
-              </div>
-
-              <p class="goal-delta">{{ goal.deltaText }}</p>
-              @if (!goal.target) {
-                <a routerLink="/settings">Ustaw cel</a>
-              }
-            </article>
-          }
-        </div>
-      }
-    </article>
-
-    <article class="panel">
-      <div class="panel-head">
-        <div>
-          <p class="panel-kicker">Skupienie</p>
-          <h2>Zapisany czas pracy</h2>
-        </div>
-      </div>
-      <p>Raport: {{ productivity.summaryDate() }} · Europe/Warsaw</p>
-      @if (productivity.summaryLoading()) {
-        <p role="status">Odczytywanie zapisanego czasu…</p>
-      } @else if (productivity.summaryError()) {
-        <p role="alert">{{ productivity.summaryError() }}</p>
-        <button type="button" (click)="productivity.loadSummary()">Ponów odczyt czasu</button>
-      } @else if (productivity.summary(); as summary) {
-        <p>
-          <strong>{{ summary.minutes }} min</strong> zapisanej pracy dzisiaj. Pauzy, przerwy i
-          trwające fazy nie wliczają się do wyniku.
-        </p>
-        @if (summary.sessions.length) {
-          <ul class="focus-sessions">
-            @for (session of summary.sessions; track session.id) {
-              <li>
-                <strong>{{ session.taskName }}</strong
-                ><span
-                  >{{ session.taskType === 'daily' ? 'Daily' : 'To Do' }} ·
-                  {{ formatSessionTime(session.startedAt) }}</span
-                >
-                <span
-                  >{{ formatDuration(session.seconds) }} w tym dniu · cała faza:
-                  {{ formatDuration(session.totalSeconds) }}</span
-                >
-              </li>
-            }
-          </ul>
-        } @else {
-          <p>Brak zapisanych faz pracy w tym dniu.</p>
-        }
-      }
-    </article>
-
-    <article class="panel">
-      <div class="panel-head">
-        <div>
-          <p class="panel-kicker">History</p>
-          <h2>Recent activity</h2>
-        </div>
-      </div>
-
-      @if (recentActivity().length) {
-        <div class="list compact">
-          @for (entry of recentActivity(); track entry.id) {
-            <div class="list-item">
-              <div>
-                <strong>{{ entry.label }}</strong>
-                <p>{{ entry.meta }}</p>
-              </div>
-              <span class="direction" [class.positive]="entry.direction === 'up'">
-                {{ entry.direction === 'up' ? 'up' : 'down' }}
-              </span>
-            </div>
-          }
-        </div>
-      } @else {
-        <p class="empty-copy">Historia aktywnosci pojawi sie tutaj po pierwszych akcjach.</p>
-      }
-    </article>
+    </div>
   </section>
 </section>

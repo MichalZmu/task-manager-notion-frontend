@@ -71,7 +71,7 @@ describe('Application entry routing', () => {
     const menuButton: HTMLButtonElement = fixture.nativeElement.querySelector(
       'button[aria-controls="main-navigation"]',
     );
-    expect(menuButton.querySelector('svg[data-p-icon="bars"]')).toBeTruthy();
+    expect(menuButton.getAttribute('aria-label')).toBe('Menu nawigacji');
 
     for (let selection = 0; selection < 2; selection++) {
       menuButton.click();

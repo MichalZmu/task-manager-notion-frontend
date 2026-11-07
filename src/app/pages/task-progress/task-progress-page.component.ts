@@ -15,10 +15,9 @@ import { TaskProgressComponent } from '../../components/task-progress/task-progr
     :host {
       display: block;
       min-width: 0;
-      background: var(--bg-highlight-soft);
     }
     .journal-page {
-      padding: 2rem;
+      padding: var(--space-8) var(--page-gutter);
       max-width: 100rem;
       margin: auto;
     }
@@ -30,24 +29,19 @@ import { TaskProgressComponent } from '../../components/task-progress/task-progr
       margin-bottom: 0.75rem;
       font-size: 0.875rem;
     }
-    .back:focus-visible {
-      outline: 2px solid var(--color-primary);
-      outline-offset: 3px;
-    }
     .journal-surface {
-      padding: 2rem;
+      padding: var(--space-6);
       background: var(--bg-surface);
       border-radius: var(--border-radius);
       border: 1px solid var(--border-soft);
-      box-shadow: var(--shadow-sm);
       min-width: 0;
     }
     @media (max-width: 700px) {
       .journal-page {
-        padding: 1rem;
+        padding-block: var(--space-4);
       }
       .journal-surface {
-        padding: 1.25rem;
+        padding: var(--space-4);
       }
     }
   `,

@@ -25,9 +25,6 @@ p {
   margin: 0;
 }
 h1 {
-  color: var(--color-primary-dark);
-  font-size: clamp(1.75rem, 3vw, 2.5rem);
-  line-height: 1.25;
   overflow-wrap: anywhere;
   margin-top: 0.5rem;
 }
@@ -48,17 +45,6 @@ h3 {
   margin-top: 0.4rem;
   line-height: 1.6;
 }
-button {
-  min-height: 44px;
-  padding: 0.6rem 0.9rem;
-  border: 1px solid var(--border-soft);
-  border-radius: var(--border-radius);
-  font: inherit;
-  font-size: 0.875rem;
-  color: var(--color-primary);
-  background: var(--bg-surface);
-  cursor: pointer;
-}
 button:hover:enabled {
   background: var(--bg-highlight-soft);
 }
@@ -75,8 +61,8 @@ button:disabled {
   cursor: default;
 }
 :is(button, a):focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 3px;
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--focus-offset);
 }
 .notice {
   padding: 1rem;
@@ -186,7 +172,7 @@ ol {
   margin-left: auto;
 }
 .entry-actions button {
-  min-height: 2rem;
+  min-height: var(--size-target);
   padding: 0.35rem 0.55rem;
   border-color: transparent;
   font-size: 0.75rem;
@@ -224,10 +210,5 @@ button.delete {
     grid-row: auto;
     flex-direction: row;
     align-items: center;
-  }
-}
-@media (pointer: coarse) {
-  .entry-actions button {
-    min-height: 44px;
   }
 }

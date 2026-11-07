@@ -23,17 +23,27 @@
         <button #keepEditing pButton type="button" [outlined]="true" (click)="returnToForm()">
           Wróć do edycji
         </button>
-        <button pButton type="button" class="discard" (click)="close.emit()">
+        <button pButton type="button" severity="danger" (click)="close.emit()">
           Odrzuć zmiany
         </button>
       </div>
     } @else {
       <form [formGroup]="form" (ngSubmit)="submit()" [attr.aria-busy]="saving()">
+        @let titleInvalid = form.controls.text.touched && !form.controls.text.value.trim();
         <fieldset class="fields" [disabled]="saving()">
           <label class="field">
             <span>Tytuł <span class="required" aria-hidden="true">*</span></span>
-            <input type="text" formControlName="text" required />
+            <input
+              type="text"
+              formControlName="text"
+              required
+              [attr.aria-invalid]="titleInvalid ? true : null"
+              [attr.aria-describedby]="titleInvalid ? 'todo-title-error' : null"
+            />
           </label>
+          @if (titleInvalid) {
+            <p id="todo-title-error" class="field-error">Wpisz tytuł zadania.</p>
+          }
           <label class="field">
             <span>Notatki</span>
             <textarea rows="3" formControlName="notes"></textarea>
@@ -222,7 +232,6 @@
           <button
             pButton
             type="submit"
-            class="primary"
             [disabled]="
               !options() ||
               optionsLoading() ||

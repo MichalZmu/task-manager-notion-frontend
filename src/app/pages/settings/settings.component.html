@@ -1,19 +1,18 @@
-<section class="settings-page">
+<section class="settings-page" aria-labelledby="settings-heading">
+  <h1 id="settings-heading">Ustawienia</h1>
   <div class="settings-shell">
-    <section class="settings-card">
+    <section class="settings-card card">
       <div class="section-head">
         <p class="eyebrow">Konto</p>
-        <h3>Logowanie przez Google</h3>
+        <h2>Logowanie przez Google</h2>
       </div>
       <app-google-account />
     </section>
-    <div class="settings-card">
+    <div class="settings-card card">
       <div class="section-head">
-        <p class="eyebrow">Integrations</p>
-        <h3>Habitica</h3>
-        <p>
-          Skonfiguruj polaczenie z Habitica, aby pobierac taski, statystyki i historie aktywnosci.
-        </p>
+        <p class="eyebrow">Integracje</p>
+        <h2>Habitica</h2>
+        <p>Połącz konto Habitica, aby pobierać zadania, statystyki i historię aktywności.</p>
       </div>
 
       <div aria-live="polite">
@@ -73,21 +72,21 @@
         </button>
 
         @if (saveStatus() === 'success') {
-          <p class="success">Zapisano pomyslnie.</p>
+          <p class="success" role="status">Zapisano ustawienia.</p>
         }
 
         @if (saveStatus() === 'error') {
-          <p class="error">
+          <p class="error" role="alert">
             Nie zapisano nowych danych. Poprzednia konfiguracja pozostała zachowana.
           </p>
         }
       </form>
     </div>
 
-    <div class="settings-card goals-card">
+    <div class="settings-card card goals-card">
       <div class="section-head">
         <p class="eyebrow">Cele</p>
-        <h3>Cele produktywności</h3>
+        <h2>Cele produktywności</h2>
         <p>
           Ustaw cele porównywane z wynikami. Puste pole usuwa cel. Minuty są rozliczane w
           Europe/Warsaw.
@@ -177,7 +176,7 @@
         }
 
         @if (goalsStatus() === 'success') {
-          <p class="success">Cele zostały zapisane.</p>
+          <p class="success" role="status">Cele zostały zapisane.</p>
         }
 
         @if (goalsStatus() === 'error') {

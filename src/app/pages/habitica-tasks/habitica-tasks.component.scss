@@ -1,8 +1,9 @@
 :host {
   display: block;
   min-height: 100%;
-  padding: 0.5rem;
-  background: var(--bg-highlight-soft);
+  padding: var(--space-8) var(--page-gutter);
+  max-width: 100rem;
+  margin-inline: auto;
 }
 
 .today-section {
@@ -10,7 +11,7 @@
 }
 .today-section h2 {
   color: var(--color-primary-dark);
-  font-size: 1.1rem;
+  font: var(--type-card);
 }
 .active-filters {
   color: var(--text-muted);
@@ -18,8 +19,7 @@
   line-height: 1.6;
 }
 .habitica-page {
-  min-height: calc(100vh - 5rem);
-  padding: 1.25rem 1rem;
+  padding: var(--space-6);
 }
 
 .page-head {
@@ -39,18 +39,14 @@
 
 .eyebrow {
   margin: 0 0 0.5rem;
-  color: var(--color-highlight);
-  font-size: 1rem;
-  font-weight: 700;
+  color: var(--color-primary);
+  font: var(--type-meta);
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
 h1 {
   margin: 0;
-  color: var(--color-primary-dark);
-  font-size: clamp(2rem, 4vw, 2.75rem);
-  line-height: 1.15;
 }
 
 .filters {
@@ -63,9 +59,10 @@ h1 {
     align-items: center;
     gap: 0.5rem;
     width: fit-content;
+    min-height: var(--size-target);
     padding: 0.6rem 0.75rem;
     border: 1px solid var(--border-soft);
-    border-radius: var(--border-radius);
+    border-radius: var(--radius-button);
     background: var(--bg-surface);
     color: var(--color-primary);
     font-size: 0.875rem;
@@ -131,16 +128,7 @@ h1 {
 .search-field input,
 .search-field select {
   width: 100%;
-  padding: 0.6rem 0.75rem;
-  border: 1px solid var(--border-color);
-  border-radius: var(--border-radius);
-  background: var(--bg-surface);
-  color: var(--text-main);
-  font: inherit;
-
-  &::placeholder {
-    color: var(--text-subtle);
-  }
+  min-width: 0;
 }
 
 .chip-row {
@@ -151,7 +139,7 @@ h1 {
   button {
     padding: 0.6rem 0.75rem;
     border: 1px solid var(--border-color);
-    border-radius: var(--border-radius);
+    border-radius: var(--radius-button);
     background: var(--bg-surface);
     color: var(--color-primary);
     font: inherit;
@@ -163,15 +151,6 @@ h1 {
       color: var(--text-inverse);
     }
   }
-}
-
-input:focus-visible,
-select:focus-visible,
-button:focus-visible,
-summary:focus-visible,
-[role='tabpanel']:focus-visible {
-  outline: 2px solid var(--color-highlight);
-  outline-offset: 2px;
 }
 
 .completion-notice {
@@ -197,7 +176,7 @@ summary:focus-visible,
 .filter-reset {
   padding: 0.5rem 0.75rem;
   border: 1px solid var(--color-primary);
-  border-radius: var(--border-radius);
+  border-radius: var(--radius-button);
   background: var(--bg-surface);
   color: var(--color-primary);
   font: inherit;
@@ -218,8 +197,8 @@ summary:focus-visible,
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: var(--size-target);
+  height: var(--size-target);
   padding: 0;
   flex-shrink: 0;
 
@@ -240,8 +219,11 @@ summary:focus-visible,
 }
 
 @media (max-width: 600px) {
+  :host {
+    padding-block: var(--space-4);
+  }
   .habitica-page {
-    padding: 1rem 0.75rem;
+    padding: var(--space-4) var(--space-3);
   }
   .filter-shell {
     grid-template-columns: 1fr;

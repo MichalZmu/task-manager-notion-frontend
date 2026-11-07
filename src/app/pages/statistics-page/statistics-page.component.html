@@ -1,9 +1,9 @@
 <section class="statistics-page">
   <header class="page-head">
     <div>
-      <p class="eyebrow">Twój postęp</p>
+      <p class="eyebrow">Analiza aktywności</p>
       <h1>Statystyki</h1>
-      <p class="intro">Aktywność, zadania i czas skupienia w jednym miejscu.</p>
+      <p class="intro">Zobacz, jak zmieniały się zadania i czas skupienia.</p>
     </div>
     @if (!layout.draft()) {
       <button type="button" class="primary" [disabled]="!layout.loaded()" (click)="layout.edit()">
@@ -90,6 +90,9 @@
     @for (tile of tiles(); track tile.id; let index = $index) {
       <article
         class="tile"
+        [class.summary-tile]="
+          tile.id === 'daily-summary' || tile.id === 'todo-summary' || tile.id === 'activity-count'
+        "
         [class.wide]="tile.wide"
         cdkDrag
         [cdkDragDisabled]="!layout.draft() || layout.saving() || tile.temporary"
@@ -143,7 +146,17 @@
           <app-focus-statistics [embedded]="true" />
         } @else {
           <div class="tile-body">
+            @let resource = resourceFor(tile.id);
             <h2>{{ tile.title }}</h2>
+            @if (resource.data && !resource.loading && !resource.error) {
+              @if (tile.id === 'daily-summary' || tile.id === 'todo-summary') {
+                <strong class="big-number metric-number">
+                  {{ category(tile.id)?.done }} <span>/ {{ category(tile.id)?.total }}</span>
+                </strong>
+              } @else if (tile.id === 'activity-count') {
+                <strong class="big-number metric-number">{{ activityCount() }}</strong>
+              }
+            }
             <p class="period">
               @switch (tile.id) {
                 @case ('daily-summary') {
@@ -213,26 +226,22 @@
                 </button>
               </div>
             }
-            @if (resourceFor(tile.id).loading) {
+            @if (resource.loading) {
               <p class="notice" role="status">
                 Ładowanie {{ isHistory(tile.id) ? 'zapisów historii' : 'podsumowania' }}…
               </p>
-            } @else if (resourceFor(tile.id).error) {
+            } @else if (resource.error) {
               <div class="notice error" role="alert">
-                {{ resourceFor(tile.id).error }}
-                @if (resourceFor(tile.id).unauthorized) {
+                {{ resource.error }}
+                @if (resource.unauthorized) {
                   <a routerLink="/auth/login">Zaloguj się ponownie</a>
                 } @else {
                   <button type="button" (click)="retryTile(tile.id)">Spróbuj ponownie</button>
                 }
               </div>
-            } @else if (resourceFor(tile.id).data) {
+            } @else if (resource.data) {
               @switch (tile.id) {
                 @case ('daily-summary') {
-                  <strong class="big-number"
-                    >{{ category(tile.id)?.done }}
-                    <span>/ {{ category(tile.id)?.total }}</span></strong
-                  >
                   <p>zadań ukończonych · pozostało {{ category(tile.id)?.remaining }}</p>
                   <progress
                     [value]="percentage(tile.id)"
@@ -242,10 +251,6 @@
                   <p>{{ percentage(tile.id) }}% ukończono</p>
                 }
                 @case ('todo-summary') {
-                  <strong class="big-number"
-                    >{{ category(tile.id)?.done }}
-                    <span>/ {{ category(tile.id)?.total }}</span></strong
-                  >
                   <p>zadań ukończonych · pozostało {{ category(tile.id)?.remaining }}</p>
                   <progress
                     [value]="percentage(tile.id)"
@@ -255,7 +260,6 @@
                   <p>{{ percentage(tile.id) }}% ukończono</p>
                 }
                 @case ('activity-count') {
-                  <strong class="big-number">{{ activityCount() }}</strong>
                   <p>zapisanych akcji up i down w bieżącym tygodniu</p>
                 }
                 @case ('activity-trend') {
@@ -265,6 +269,10 @@
                     [xaxis]="trendChart().xaxis!"
                     [colors]="trendChart().colors!"
                     [stroke]="trendChart().stroke!"
+                  />
+                  <ng-container
+                    [ngTemplateOutlet]="chartValues"
+                    [ngTemplateOutletContext]="{ $implicit: trendChart() }"
                   />
                 }
                 @case ('activity-types') {
@@ -276,6 +284,10 @@
                     [plotOptions]="activityChart().plotOptions!"
                     [dataLabels]="activityChart().dataLabels!"
                     [legend]="activityChart().legend!"
+                  />
+                  <ng-container
+                    [ngTemplateOutlet]="chartValues"
+                    [ngTemplateOutletContext]="{ $implicit: activityChart() }"
                   />
                 }
                 @case ('daily-calendar') {
@@ -338,6 +350,10 @@
                     [xaxis]="notionChart(tile.id).xaxis!"
                     [colors]="notionChart(tile.id).colors!"
                   />
+                  <ng-container
+                    [ngTemplateOutlet]="chartValues"
+                    [ngTemplateOutletContext]="{ $implicit: notionChart(tile.id) }"
+                  />
                 }
               }
               @if (isHistory(tile.id)) {
@@ -356,3 +372,35 @@
     }
   </div>
 </section>
+
+<ng-template #chartValues let-chart>
+  <details class="chart-values">
+    <summary>Dane wykresu</summary>
+    <div class="chart-table">
+      <table aria-label="Dane wykresu">
+        <thead>
+          <tr>
+            <th scope="col">Kategoria</th>
+            @for (series of chart.series; track series.name) {
+              <th scope="col">{{ series.name }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (label of chart.xaxis.categories; track $index; let index = $index) {
+            <tr>
+              <th scope="row">{{ label }}</th>
+              @for (series of chart.series; track series.name) {
+                <td>{{ series.data[index] }}</td>
+              }
+            </tr>
+          } @empty {
+            <tr>
+              <td [attr.colspan]="chart.series.length + 1">Brak danych do wyświetlenia.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </details>
+</ng-template>

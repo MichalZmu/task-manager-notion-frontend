@@ -77,8 +77,8 @@ a.active {
 }
 a:focus-visible,
 button:focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--focus-offset);
 }
 svg {
   width: 1.25rem;

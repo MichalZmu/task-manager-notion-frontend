@@ -1,10 +1,10 @@
 <div [class]="containerClass()">
   @if (isLoading()) {
-    <div class="loading-state">Ładowanie danych...</div>
+    <div class="loading-state" role="status">Ładowanie danych...</div>
   }
 
   @if (!isLoading() && errorMessage()) {
-    <div class="error-state">{{ errorMessage() }}</div>
+    <div class="error-state" role="alert">{{ errorMessage() }}</div>
   }
 
   @if (!isLoading() && data().length > 0) {
@@ -74,6 +74,6 @@
       </ng-template>
     </p-table>
   } @else if (!isLoading()) {
-    <div class="empty-state">Brak zadań do wyświetlenia.</div>
+    <div class="empty-state" role="status">Brak zadań do wyświetlenia.</div>
   }
 </div>

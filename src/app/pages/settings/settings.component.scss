@@ -3,42 +3,39 @@
 }
 
 .settings-page {
-  min-height: 100%;
-  padding: 2rem;
-  background:
-    radial-gradient(circle at top left, rgba(245, 158, 11, 0.12), transparent 20%),
-    radial-gradient(circle at top right, rgba(59, 130, 246, 0.12), transparent 18%),
-    linear-gradient(180deg, var(--bg-page-start) 0%, var(--bg-page-end) 100%);
+  max-width: 100rem;
+  margin: auto;
+  padding: var(--space-8) var(--page-gutter);
+}
+
+h1 {
+  margin: 0 0 var(--space-6);
 }
 
 .settings-shell {
-  max-width: 1100px;
-  margin: 0 auto;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.5rem;
+  gap: var(--space-6);
 }
 
 .settings-card {
-  padding: 2rem;
-  border-radius: 1.5rem;
-  border: 1px solid rgba(15, 23, 42, 0.08);
-  background: rgba(255, 255, 255, 0.9);
-  box-shadow: var(--shadow-panel-lg);
+  min-width: 0;
+  padding: var(--space-6);
+  overflow-wrap: anywhere;
 }
 
 .section-head {
   margin-bottom: 1.75rem;
 
-  h3,
+  h2,
   p {
     margin: 0;
   }
 
-  h3 {
+  h2 {
     margin-bottom: 0.6rem;
     color: var(--text-strong);
-    font-size: 1.7rem;
+    font: var(--type-card);
   }
 
   p:last-child {
@@ -49,9 +46,8 @@
 
 .eyebrow {
   margin: 0 0 0.45rem;
-  color: var(--text-subtle);
-  font-size: 0.75rem;
-  font-weight: 700;
+  color: var(--color-primary);
+  font: var(--type-meta);
   letter-spacing: 0.16em;
   text-transform: uppercase;
 }
@@ -74,53 +70,30 @@ label {
   font-weight: 700;
 }
 
-input[type='text'],
-input[type='number'],
-input[type='password'] {
+input {
   width: 100%;
-  padding: 0.85rem 1rem;
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-soft);
-  border-radius: 0.9rem;
-  color: var(--text-strong);
-  font-size: 1rem;
-  transition: all 0.2s ease;
-
-  &::placeholder {
-    color: var(--text-placeholder);
-  }
-
-  &:focus {
-    outline: none;
-    border-color: var(--color-secondary);
-    box-shadow: var(--shadow-focus-accent);
-  }
+  min-width: 0;
 }
 
 button {
-  width: 100%;
-  padding: 0.95rem;
-  margin-top: 0.5rem;
-  background: linear-gradient(135deg, var(--color-secondary) 0%, var(--color-highlight) 100%);
+  margin-block: var(--space-2);
+}
+
+button[type='submit'] {
+  background: var(--color-primary);
   color: var(--text-inverse);
-  border: none;
-  border-radius: 0.95rem;
-  font-size: 1rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.2s ease;
-  box-shadow: 0 10px 24px rgba(99, 102, 241, 0.25);
+}
 
-  &:hover:not([disabled]) {
-    transform: translateY(-1px);
-  }
+button[type='submit']:hover:enabled {
+  background: var(--color-primary-dark);
+}
 
-  &:disabled {
-    background: var(--bg-muted-strong);
-    color: var(--text-placeholder);
-    cursor: not-allowed;
-    box-shadow: none;
-  }
+button:disabled,
+button[type='submit']:disabled {
+  background: var(--bg-app);
+  border-color: var(--border-soft);
+  color: var(--text-muted);
+  cursor: default;
 }
 
 .tips-box {
@@ -170,7 +143,7 @@ button {
 
 @media (max-width: 960px) {
   .settings-page {
-    padding: 1rem;
+    padding-block: var(--space-4);
   }
 
   .settings-shell,

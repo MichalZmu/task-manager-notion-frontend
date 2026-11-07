@@ -25,12 +25,12 @@
   --bg-highlight-soft: #ede9fe;
 
   --text-main: #34313a;
-  --text-muted: #65676b;
-  --text-inverse: #ffffff;
-  --text-strong: #0f172a;
-  --text-subtle: #64748b;
-  --text-secondary: #475569;
-  --text-placeholder: #94a3b8;
+  --text-muted: #475569;
+  --text-inverse: var(--bg-surface);
+  --text-strong: var(--text-main);
+  --text-subtle: var(--text-muted);
+  --text-secondary: var(--text-muted);
+  --text-placeholder: var(--text-muted);
   --text-warning: #9a3412;
   --text-due: #854d0e;
   --text-success-strong: #047857;
@@ -41,14 +41,40 @@
   --color-daily: #ff944c;
   --color-todo: #ff6150;
   --color-habit: #2995cd;
-  --color-chart-daily: #ffbe5d;
-  --color-chart-todo: #ff944c;
-  --color-chart-habit: #2995cd;
-  --color-success: #388e3c;
-  --color-error: #d32f2f;
+  --color-chart-daily: var(--text-warning);
+  --color-chart-todo: var(--text-danger-strong);
+  --color-chart-habit: #036a96;
+  --color-success: var(--text-success-dark);
+  --color-error: var(--text-danger-strong);
 
-  --border-radius: 12px;
-  --border-color: #dfe1e5;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --page-gutter: clamp(var(--space-3), 3.125vw, 2.5rem);
+
+  --radius-field: 0.5rem;
+  --radius-button: 0.625rem;
+  --border-radius: 0.75rem;
+  --radius-panel: 1rem;
+  --size-target: 2.75rem;
+  --border-control: #7b8799;
+  --focus-ring: var(--text-highlight);
+  --focus-width: 2px;
+  --focus-offset: 3px;
+
+  --type-page: 700 2rem / 2.3125rem var(--font-family);
+  --type-section: 700 1.5rem / 1.875rem var(--font-family);
+  --type-card: 700 1.125rem / 1.5rem var(--font-family);
+  --type-body: 400 1rem / 1.5rem var(--font-family);
+  --type-label: 700 0.875rem / 1.25rem var(--font-family);
+  --type-small: 400 0.875rem / 1.25rem var(--font-family);
+  --type-meta: 700 0.75rem / 1rem var(--font-family);
+  --type-metric: 700 2.25rem / 2.5rem var(--font-family);
+  --border-color: var(--border-soft);
   --border-soft: #dbe2ea;
   --border-success-soft: #a7f3d0;
   --border-danger-soft: #fecaca;

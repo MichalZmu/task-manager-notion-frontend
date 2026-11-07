@@ -1,18 +1,18 @@
 import { Component, inject, input, output } from '@angular/core';
 import { AuthService } from '../../services/auth.service';
-import { Router } from '@angular/router';
-import { Toolbar } from 'primeng/toolbar';
-import { BarsIcon } from 'primeng/icons/bars';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { NAVIGATION_ITEMS } from '../navigation/navigation-items';
 
 @Component({
   selector: 'app-toolbar',
-  imports: [Toolbar, BarsIcon],
+  imports: [RouterLink, RouterLinkActive],
   templateUrl: './toolbar.component.html',
   styleUrl: './toolbar.component.scss',
 })
 export class ToolbarComponent {
   onSideMenuToggle = output();
   menuExpanded = input(false);
+  readonly items = NAVIGATION_ITEMS;
 
   private authService = inject(AuthService);
   private router = inject(Router);

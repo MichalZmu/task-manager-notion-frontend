@@ -4,7 +4,6 @@
 
 .task-rows {
   display: grid;
-  gap: 0.5rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -15,29 +14,29 @@
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  min-height: 3.5rem;
+  min-height: 3.75rem;
   padding: 0.5rem 0.75rem 0.5rem 0.375rem;
-  border-radius: var(--border-radius);
-  background: var(--bg-highlight-soft);
+  border-bottom: 1px solid var(--border-soft);
+  background: var(--bg-surface);
 }
 
 .complete-button {
   position: relative;
   z-index: 1;
   display: grid;
-  flex: 0 0 2rem;
+  flex: 0 0 var(--size-target);
   place-items: center;
-  width: 2rem;
-  height: 2rem;
+  width: var(--size-target);
+  height: var(--size-target);
   padding: 0;
   border: 0;
-  border-radius: 50%;
+  border-radius: var(--radius-button);
   background: transparent;
   color: var(--color-primary);
   cursor: pointer;
 
   &:hover:not(:disabled) {
-    background: var(--bg-surface);
+    background: var(--bg-highlight-soft);
   }
 
   &:focus-visible {
@@ -61,10 +60,11 @@
 }
 
 .completion-circle {
-  width: 0.9rem;
-  height: 0.9rem;
-  border: 1px solid currentColor;
-  border-radius: 50%;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 1px solid var(--border-control);
+  border-radius: 5px;
+  background: var(--bg-surface);
 }
 
 .task-copy {
@@ -83,7 +83,7 @@
 
 .task-date {
   color: var(--text-muted);
-  font-size: 0.65rem;
+  font-size: 0.75rem;
 }
 
 .task-schedule {
@@ -100,8 +100,8 @@
 .task-due-date {
   padding: 0.125rem 0.375rem;
   border-radius: var(--border-radius);
-  background: var(--bg-due-soft);
-  color: var(--text-due);
+  background: var(--bg-warning-soft);
+  color: var(--text-warning);
 
   &.overdue {
     background: var(--bg-danger-strong-soft);
@@ -111,8 +111,7 @@
 
 .task-name {
   color: var(--text-main);
-  font-size: 0.875rem;
-  line-height: 1.4;
+  font: var(--type-label);
   overflow-wrap: anywhere;
 }
 
@@ -132,8 +131,6 @@
 .task-tags p-tag {
   max-width: 100%;
   overflow-wrap: anywhere;
-  --p-tag-font-size: 0.7rem;
-  --p-tag-font-weight: 500;
 }
 
 .task-open-button {
@@ -147,7 +144,6 @@
   &::after {
     position: absolute;
     inset: 0;
-    border-radius: var(--border-radius);
     content: '';
   }
 
@@ -155,8 +151,8 @@
     outline: none;
 
     &::after {
-      outline: 2px solid var(--color-highlight);
-      outline-offset: 2px;
+      outline: var(--focus-width) solid var(--focus-ring);
+      outline-offset: calc(-1 * var(--focus-width));
     }
   }
 
@@ -259,13 +255,13 @@
   }
 
   .task-copy {
-    flex-basis: calc(100% - 3rem);
+    flex-basis: calc(100% - var(--size-target) - var(--space-3));
   }
 
   .task-meta {
     justify-content: flex-start;
-    flex-basis: calc(100% - 2.75rem);
-    max-width: calc(100% - 2.75rem);
-    margin-left: 2.75rem;
+    flex-basis: calc(100% - var(--size-target) - var(--space-3));
+    max-width: calc(100% - var(--size-target) - var(--space-3));
+    margin-inline-start: calc(var(--size-target) + var(--space-3));
   }
 }

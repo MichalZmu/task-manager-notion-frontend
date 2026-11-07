@@ -27,40 +27,11 @@
 legend,
 summary {
   color: var(--text-main);
-  font-weight: 600;
+  font: var(--type-label);
 }
 
 legend {
   margin-bottom: 0.5rem;
-}
-
-button.p-button {
-  color: var(--color-primary);
-}
-
-.actions .primary {
-  background: var(--color-primary);
-  color: var(--text-inverse);
-}
-
-.actions .primary:hover:enabled {
-  background: var(--color-primary-dark);
-}
-
-.actions .discard {
-  border-color: var(--border-danger-soft);
-  color: var(--text-danger-strong);
-}
-
-p-multiselect {
-  --p-multiselect-background: var(--bg-surface);
-  --p-multiselect-border-color: var(--border-color);
-  --p-multiselect-hover-border-color: var(--color-primary);
-  --p-multiselect-focus-border-color: var(--color-primary);
-  --p-multiselect-color: var(--text-main);
-  --p-multiselect-placeholder-color: var(--text-muted);
-  --p-multiselect-dropdown-color: var(--text-muted);
-  font-weight: 400;
 }
 
 .field-pair {
@@ -83,23 +54,16 @@ p-multiselect {
   flex: 1;
 }
 
-input:not([type='checkbox']),
+input,
 textarea,
-select,
-.item-actions button {
+select {
   min-width: 0;
-  padding: 0.55rem 0.65rem;
-  border: 1px solid var(--border-color);
-  border-radius: var(--border-radius);
-  background: var(--bg-surface);
-  color: var(--text-main);
-  font: inherit;
   font-weight: 400;
 }
 
 input[type='checkbox'] {
-  width: 1.125rem;
-  height: 1.125rem;
+  width: 1.25rem;
+  height: 1.25rem;
   accent-color: var(--color-primary);
 }
 
@@ -108,12 +72,15 @@ textarea {
 }
 
 .item-actions button {
-  min-width: 2rem;
+  min-width: var(--size-target);
+  padding-inline: var(--space-2);
   cursor: pointer;
 }
 
 .item-actions button:disabled {
-  opacity: 0.45;
+  background: var(--bg-app);
+  border-color: var(--border-soft);
+  color: var(--text-muted);
   cursor: default;
 }
 
@@ -136,6 +103,12 @@ summary {
   color: var(--text-muted);
   font-size: 0.875rem;
   font-weight: 400;
+}
+
+.field-error {
+  margin: 0;
+  color: var(--text-danger-strong);
+  font: var(--type-small);
 }
 
 .required {

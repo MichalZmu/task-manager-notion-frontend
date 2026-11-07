@@ -23,7 +23,6 @@ interface DashboardMetric {
   label: string;
   value: string;
   hint: string;
-  tone: 'amber' | 'blue' | 'green' | 'slate';
 }
 
 interface GoalProgressCard {
@@ -273,19 +272,18 @@ export class DashboardComponent {
     const habiticaDaily = this.habiticaDailyState().data;
     const habiticaTasks = this.habiticaTasksState().data;
     const history = this.historyState().data;
+    const focus = this.productivity.summary();
     const notionMetrics: DashboardMetric[] = this.isNotionEnabled
       ? [
           {
-            label: 'Notion open',
+            label: 'Aktywne zadania Notion',
             value: String(notionCounts.todo + notionCounts.inProgress),
-            hint: `${notionCounts.done} zamknietych`,
-            tone: 'amber',
+            hint: `${notionCounts.done} zamkniętych`,
           },
           {
-            label: 'Notion done',
+            label: 'Ukończone zadania Notion',
             value: String(notionCounts.done),
             hint: `${notionCounts.total} wszystkich`,
-            tone: 'green',
           },
         ]
       : [];
@@ -293,17 +291,25 @@ export class DashboardComponent {
     return [
       ...notionMetrics,
       {
-        label: 'Habitica today',
-        value: `${habiticaDaily?.daily.done ?? 0}/${habiticaDaily?.daily.total ?? 0}`,
-        hint: `${habiticaDaily?.todos.remaining ?? 0} todos zostalo`,
-        tone: 'blue',
+        label: 'Daily w Habitice',
+        value: habiticaDaily ? `${habiticaDaily.daily.done} / ${habiticaDaily.daily.total}` : '—',
+        hint: 'Ukończone dziś zadania Daily',
+      },
+      {
+        label: 'To Do w Habitice',
+        value: habiticaDaily ? String(habiticaDaily.todos.remaining) : '—',
+        hint: 'Zadania pozostałe do wykonania',
+      },
+      {
+        label: 'Czas skupienia',
+        value: focus ? `${focus.minutes} min` : '—',
+        hint: 'Zapisana praca dzisiaj',
       },
       {
         label: 'Ostatnie zapisy (do 50)',
         value:
           this.historyState().loading || this.historyState().error ? '—' : String(history.length),
-        hint: `${habiticaTasks.length} taskow w Habitica`,
-        tone: 'slate',
+        hint: `${habiticaTasks.length} zadań w Habitice`,
       },
     ];
   });
