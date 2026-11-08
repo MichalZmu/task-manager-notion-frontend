@@ -22,13 +22,9 @@
 }
 
 .brand-mark {
-  display: grid;
   width: var(--space-8);
   height: var(--space-8);
-  place-items: center;
-  border-radius: var(--radius-field);
-  background: var(--bg-highlight-soft);
-  color: var(--color-primary);
+  flex: none;
 }
 
 nav {

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+  <defs>
+    <linearGradient id="shield-violet" x2="0" y2="100%">
+      <stop stop-color="#6C28AF"/>
+      <stop offset="1" stop-color="#341E5D"/>
+    </linearGradient>
+  </defs>
+  <rect x=".25" y=".25" width="15.5" height="15.5" rx="3.75"
+    fill="url(#shield-violet)" stroke="#A382D4" stroke-width=".5"/>
+  <g shape-rendering="crispEdges">
+    <path fill="none" stroke="#FFFFFF" d="
+      M9 2.5h1
+      M3 3.5h1 M9 3.5h2 M12 3.5h1
+      M3 4.5h2 M8 4.5h5
+      M3 5.5h3 M8 5.5h6
+      M3 6.5h4 M8 6.5h6
+      M4 7.5h3 M8 7.5h4
+      M4 8.5h8
+      M4 9.5h1 M7 9.5h5
+      M3 10.5h1 M7 10.5h5
+      M3 11.5h2 M6 11.5h7
+      M3 12.5h10
+      M4 13.5h4 M9 13.5h2 M12 13.5h2"/>
+    <path fill="none" stroke="#DDD6FE" d="M4 6.5h1 M4 7.5h2 M5 8.5h2"/>
+    <rect x="11" y="5" width="1" height="1" fill="#F7BF53"/>
+  </g>
+</svg>
