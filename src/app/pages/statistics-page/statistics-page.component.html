@@ -356,15 +356,11 @@
                   />
                 }
               }
-              @if (isHistory(tile.id)) {
-                <button class="refresh" type="button" (click)="retryTile(tile.id)">
-                  Odśwież historię
+              <div class="tile-actions">
+                <button type="button" (click)="retryTile(tile.id)">
+                  {{ isHistory(tile.id) ? 'Odśwież historię' : 'Odśwież podsumowanie' }}
                 </button>
-              } @else {
-                <button class="refresh" type="button" (click)="retryTile(tile.id)">
-                  Odśwież podsumowanie
-                </button>
-              }
+              </div>
             }
           </div>
         }

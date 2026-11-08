@@ -114,8 +114,11 @@ button.primary:hover:enabled {
   flex: 1;
   flex-direction: column;
 }
-.summary-tile .refresh {
-  align-self: flex-start;
+.tile-actions {
+  display: flex;
+  padding-block-start: var(--space-4);
+}
+.summary-tile .tile-actions {
   margin-block-start: auto;
 }
 .tile-tools {
