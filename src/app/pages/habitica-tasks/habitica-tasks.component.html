@@ -99,8 +99,7 @@
   >
     @if (todayMode()) {
       <p class="daily-info">
-        Terminy To Do: Europe/Warsaw. Daily dotyczą bieżącego dnia Habitiki; rozpocznij nowy dzień w
-        Habitica i odśwież listę.
+        Daily dotyczą bieżącego dnia Habitiki. Rozpocznij nowy dzień w Habitice i odśwież listę.
       </p>
       @for (section of todaySections(); track section.key) {
         @if (section.key !== 'unknown' || section.items.length) {

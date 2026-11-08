@@ -1,20 +1,30 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
 import { provideRouter } from '@angular/router';
-import { of, Subject, throwError } from 'rxjs';
+import { BehaviorSubject, of, Subject, throwError } from 'rxjs';
 import { DashboardComponent } from './dashboard.component';
 import { HabticiaTasksService } from '../../services/habitica-tasks.service';
-import { HabiticaHistoryService } from '../../services/habitica-history.service';
+import { HabiticaHistoryService, HistoryRead } from '../../services/habitica-history.service';
 import { NotionTasksService } from '../../services/notion-tasks.service';
 import { UserService } from '../../services/user.service';
 import { ProductivityService } from '../../services/productivity.service';
 import { FocusSummary } from '../../models/productivity.model';
+import { HistorySummary } from '../../interfaces/habitica-history.interface';
+import { calendarDay } from '../../utils/focus-statistics';
+import { warsawDate } from '../../utils/habitica-date';
 
-describe('Dashboard focus report', () => {
+describe('Dashboard', () => {
   let fixture: ComponentFixture<DashboardComponent>;
   let productivity: any;
   let user: jasmine.SpyObj<UserService>;
+  let historySummary: BehaviorSubject<HistoryRead<HistorySummary>>;
   beforeEach(async () => {
+    historySummary = new BehaviorSubject<HistoryRead<HistorySummary>>({
+      data: undefined,
+      loading: false,
+      error: null,
+      unauthorized: false,
+    });
     productivity = {
       refresh: jasmine.createSpy(),
       loadSummary: jasmine.createSpy(),
@@ -52,15 +62,20 @@ describe('Dashboard focus report', () => {
           provide: HabticiaTasksService,
           useValue: {
             getTasks: () => of([]),
-            getDailys: () => of(undefined),
+            getDailys: () =>
+              of({
+                daily: { done: 6, total: 14, remaining: 8 },
+                todos: { done: 0, total: 0, remaining: 0 },
+              }),
             changes$: new Subject(),
           },
         },
         {
           provide: HabiticaHistoryService,
           useValue: {
+            updates$: of(0),
             watchHistory: () => of({ data: { data: [] }, loading: false, error: null }),
-            watchSummary: () => of({ data: undefined, loading: false, error: null }),
+            watchSummary: () => historySummary,
             refresh: () => {},
           },
         },
@@ -70,10 +85,53 @@ describe('Dashboard focus report', () => {
     fixture = TestBed.createComponent(DashboardComponent);
     fixture.detectChanges();
   });
+  it('uses Warsaw calendar dates for today’s Daily count even when Habitica still reports older completions', () => {
+    const today = warsawDate()!;
+    const yesterday = calendarDay(today, -1);
+    const yesterdayActivity = {
+      date: yesterday,
+      up: 1,
+      down: 0,
+      byType: { daily: 1 },
+      completedDailies: [{ id: 'daily-id', text: 'Daily' }],
+    };
+    const data: HistorySummary = {
+      period: { start: yesterday, end: calendarDay(today, 1), timezone: 'Europe/Warsaw' },
+      coverage: { firstRecordedAt: null, complete: false, source: 'app', note: '' },
+      activeDays: 1,
+      days: [yesterdayActivity],
+    };
+    const summary = { data, loading: false, error: null, unauthorized: false };
+    const tileValue = () => {
+      const cards = (fixture.nativeElement as HTMLElement).querySelectorAll(
+        '.metrics-grid article',
+      );
+      const card = Array.from(cards).find(
+        (item) => item.querySelector('.metric-label')?.textContent === 'Daily ukończone dziś',
+      );
+      return card?.querySelector('.metric-number')?.textContent?.trim();
+    };
+
+    expect(tileValue()).toBe('—');
+    historySummary.next(summary);
+    fixture.detectChanges();
+    expect(tileValue()).toBe('0');
+    expect(fixture.nativeElement.querySelector('.progress-copy strong').textContent.trim()).toBe(
+      '6/14',
+    );
+
+    historySummary.next({
+      ...summary,
+      data: { ...data, days: [yesterdayActivity, { ...yesterdayActivity, date: today }] },
+    });
+    fixture.detectChanges();
+    expect(tileValue()).toBe('1');
+  });
+
   it('shows saved minutes, remaining goal and caps progress without losing the actual result', () => {
     expect(fixture.nativeElement.textContent).toContain('25/90 min');
     expect(fixture.nativeElement.textContent).toContain('Zostało 65 min');
-    expect(fixture.nativeElement.textContent).toContain('Europe/Warsaw');
+    expect(fixture.nativeElement.textContent).toContain('Raport: 2026-10-18');
     productivity.summary.update((value: FocusSummary) => ({ ...value, minutes: 120 }));
     fixture.detectChanges();
     const card = fixture.componentInstance.goalsOverview().find((goal) => goal.id === 'focus')!;

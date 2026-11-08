@@ -1,7 +1,7 @@
 import { isAppModuleEnabled } from '../config/app-modules.config';
 
 export const STATISTICS_TILES = [
-  { id: 'daily-summary', title: 'Dzisiejsze Daily', module: 'habitica', wide: false },
+  { id: 'daily-summary', title: 'Daily w Habitice', module: 'habitica', wide: false },
   { id: 'todo-summary', title: 'Bieżące To Do', module: 'habitica', wide: false },
   { id: 'activity-count', title: 'Akcje w tym tygodniu', module: 'habitica', wide: false },
   { id: 'activity-trend', title: 'Trend aktywności', module: 'habitica', wide: true },

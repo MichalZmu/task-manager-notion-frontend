@@ -19,15 +19,6 @@
       </div>
     }
   </header>
-  <p class="banner history-coverage">
-    Historia obejmuje dostępne zapisy operacji z tej aplikacji (Europe/Warsaw). Akcje bezpośrednio w
-    Habitica nie są zbierane.
-    @if (historyCoverage()?.firstRecordedAt; as first) {
-      Najstarszy zapis: {{ first }}.
-    }
-    <button class="link-button" type="button" (click)="refreshHistory()">Odśwież historię</button>
-  </p>
-
   @if (errors().length) {
     <div class="banner warning" role="alert">
       @for (error of errors(); track error) {
@@ -130,7 +121,7 @@
               habiticaDailyState().data?.daily?.total ?? 0
             }}</strong
           >
-          <span>ukończone dziś zadania Daily</span>
+          <span>ukończone w bieżącym cyklu Habitiki</span>
         </div>
 
         <div class="progress-bar" aria-hidden="true">
@@ -196,7 +187,15 @@
 
                 <p class="goal-delta">{{ goal.deltaText }}</p>
                 @if (!goal.target) {
-                  <a routerLink="/settings">Ustaw cel</a>
+                  <a
+                    class="goal-action"
+                    routerLink="/settings"
+                    pButton
+                    [outlined]="true"
+                    size="small"
+                  >
+                    Ustaw cel
+                  </a>
                 }
               </article>
             }
@@ -211,7 +210,7 @@
             <h3>Zapisany czas pracy</h3>
           </div>
         </div>
-        <p>Raport: {{ productivity.summaryDate() }} · Europe/Warsaw</p>
+        <p>Raport: {{ productivity.summaryDate() }}</p>
         @if (productivity.summaryLoading()) {
           <p role="status">Odczytywanie zapisanego czasu…</p>
         } @else if (productivity.summaryError()) {
@@ -229,7 +228,7 @@
                   <strong>{{ session.taskName }}</strong
                   ><span
                     >{{ session.taskType === 'daily' ? 'Daily' : 'To Do' }} ·
-                    {{ formatSessionTime(session.startedAt) }}</span
+                    {{ formatDateTime(session.startedAt) }}</span
                   >
                   <span
                     >{{ formatDuration(session.seconds) }} w tym dniu · cała faza:
@@ -244,13 +243,31 @@
         }
       </article>
 
-      <article class="card panel">
+      <article class="card panel history-panel">
         <div class="panel-head">
           <div>
             <p class="panel-kicker">Historia</p>
             <h3>Ostatnia aktywność</h3>
           </div>
         </div>
+        <details class="history-info">
+          <summary aria-label="Informacje o historii aktywności">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 11v5m0-8h.01" />
+            </svg>
+          </summary>
+          <div class="history-info-body">
+            <p>
+              Historia obejmuje dostępne zapisy operacji z tej aplikacji.
+              Akcje bezpośrednio w Habitica nie są zbierane.
+              @if (formatDateTime(historyCoverage()?.firstRecordedAt); as first) {
+                Najstarszy zapis: {{ first }}.
+              }
+            </p>
+            <button type="button" (click)="refreshHistory()">Odśwież historię</button>
+          </div>
+        </details>
 
         @if (recentActivity().length) {
           <div class="list">

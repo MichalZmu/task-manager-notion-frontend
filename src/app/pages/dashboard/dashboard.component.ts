@@ -1,9 +1,18 @@
-import { Component, computed, DestroyRef, inject } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  NgZone,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { map, of, startWith, Subject, switchMap } from 'rxjs';
 import { catchError } from 'rxjs/operators';
+import { ButtonModule } from 'primeng/button';
 import { NotionPage } from '../../models/notion-page.model';
-import { HabiticaTask } from '../../models/habitica.model';
+import { HabiticaDaily, HabiticaTask } from '../../models/habitica.model';
 import { HabiticaHistoryItemDto } from '../../interfaces/habitica-history.interface';
 import { NotionTasksService } from '../../services/notion-tasks.service';
 import { HabticiaTasksService } from '../../services/habitica-tasks.service';
@@ -12,6 +21,7 @@ import { ProductivityGoals, UserService } from '../../services/user.service';
 import { isAppModuleEnabled } from '../../config/app-modules.config';
 import { ProductivityService } from '../../services/productivity.service';
 import { RouterLink } from '@angular/router';
+import { formatWarsawDateTime, warsawDate } from '../../utils/habitica-date';
 
 interface ResourceState<T> {
   data: T;
@@ -39,7 +49,7 @@ interface GoalProgressCard {
 
 @Component({
   selector: 'app-dashboard',
-  imports: [RouterLink],
+  imports: [RouterLink, ButtonModule],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss',
 })
@@ -50,7 +60,9 @@ export class DashboardComponent {
   private userService = inject(UserService);
   readonly productivity = inject(ProductivityService);
   private destroyRef = inject(DestroyRef);
+  private zone = inject(NgZone);
   private refresh$ = new Subject<void>();
+  private today = signal(warsawDate()!);
   readonly isNotionEnabled = isAppModuleEnabled('notion');
 
   constructor() {
@@ -61,19 +73,23 @@ export class DashboardComponent {
     this.productivity.accountChanged$
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.refresh$.next());
+
+    afterNextRender(() => {
+      const interval = this.zone.runOutsideAngular(() =>
+        window.setInterval(() => {
+          if (warsawDate() !== this.today()) this.zone.run(() => this.refreshHistory());
+        }, 60_000),
+      );
+      this.destroyRef.onDestroy(() => window.clearInterval(interval));
+    });
   }
 
   retryGoals() {
     this.refresh$.next();
   }
 
-  formatSessionTime(value: string) {
-    return new Intl.DateTimeFormat('pl-PL', {
-      timeZone: 'Europe/Warsaw',
-      dateStyle: 'short',
-      timeStyle: 'short',
-    }).format(new Date(value));
-  }
+  readonly formatDateTime = formatWarsawDateTime;
+
   formatDuration(seconds: number) {
     return `${Math.floor(seconds / 60)} min ${Math.floor(seconds % 60)} s`;
   }
@@ -140,8 +156,7 @@ export class DashboardComponent {
   );
 
   habiticaDailyState = toSignal(
-    this.refresh$.pipe(
-      startWith(undefined),
+    this.habiticaHistoryService.updates$.pipe(
       switchMap(() =>
         this.habiticaTasksService.getDailys([], [], [], true).pipe(
           map((data) => ({ data, loading: false, error: null })),
@@ -165,7 +180,7 @@ export class DashboardComponent {
         data: undefined,
         loading: true,
         error: null,
-      } satisfies ResourceState<any>,
+      } satisfies ResourceState<HabiticaDaily | undefined>,
     },
   );
 
@@ -186,7 +201,17 @@ export class DashboardComponent {
     initialValue: { data: undefined, loading: true, error: null, unauthorized: false },
   });
   historyCoverage = computed(() => this.weekState().data?.coverage);
+  private todayDailyDone = computed(() => {
+    const today = this.today();
+    const { data, loading, error } = this.weekState();
+    if (loading || error || !data || today < data.period.start || today >= data.period.end) {
+      return null;
+    }
+    return data.days.find((day) => day.date === today)?.completedDailies.length ?? 0;
+  });
+
   refreshHistory() {
+    this.today.set(warsawDate()!);
     this.habiticaHistoryService.refresh();
   }
 
@@ -241,6 +266,7 @@ export class DashboardComponent {
       this.habiticaTasksState().loading ||
       this.habiticaDailyState().loading ||
       this.historyState().loading ||
+      this.weekState().loading ||
       this.goalsState().loading
     );
   });
@@ -270,6 +296,7 @@ export class DashboardComponent {
   dashboardMetrics = computed<DashboardMetric[]>(() => {
     const notionCounts = this.notionCounts();
     const habiticaDaily = this.habiticaDailyState().data;
+    const todayDailyDone = this.todayDailyDone();
     const habiticaTasks = this.habiticaTasksState().data;
     const history = this.historyState().data;
     const focus = this.productivity.summary();
@@ -291,9 +318,9 @@ export class DashboardComponent {
     return [
       ...notionMetrics,
       {
-        label: 'Daily w Habitice',
-        value: habiticaDaily ? `${habiticaDaily.daily.done} / ${habiticaDaily.daily.total}` : '—',
-        hint: 'Ukończone dziś zadania Daily',
+        label: 'Daily ukończone dziś',
+        value: todayDailyDone === null ? '—' : String(todayDailyDone),
+        hint: 'Według zapisów aplikacji',
       },
       {
         label: 'To Do w Habitice',
@@ -388,7 +415,7 @@ export class DashboardComponent {
       ),
       this.createGoalCard(
         'consistency',
-        'Aktywne dni tygodnia (pon.–niedz., Europe/Warsaw)',
+        'Aktywne dni tygodnia (pon.–niedz.)',
         activeDays,
         goals.consistencyDaysTarget,
         'dni',

@@ -18,7 +18,7 @@ import { TaskProgressComponent } from '../../components/task-progress/task-progr
     }
     .journal-page {
       padding: var(--space-8) var(--page-gutter);
-      max-width: 100rem;
+      max-width: var(--page-max-width);
       margin: auto;
     }
     .back {

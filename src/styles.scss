@@ -43,23 +43,6 @@ body {
   border-radius: var(--border-radius);
 }
 
-.kpi-card {
-  position: relative;
-  min-width: 0;
-  padding: var(--space-6);
-}
-
-.kpi-card::before {
-  position: absolute;
-  inset-block-start: var(--space-4);
-  inset-inline-start: 0;
-  width: var(--space-1);
-  height: var(--space-6);
-  border-radius: var(--space-1);
-  background: var(--color-primary);
-  content: '';
-}
-
 .metric-number {
   font: var(--type-metric);
   font-variant-numeric: tabular-nums;

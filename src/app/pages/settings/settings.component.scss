@@ -3,7 +3,7 @@
 }
 
 .settings-page {
-  max-width: 100rem;
+  max-width: var(--page-max-width);
   margin: auto;
   padding: var(--space-8) var(--page-gutter);
 }

@@ -1,8 +1,11 @@
 :host {
   display: block;
+  max-width: var(--page-max-width);
+  margin-inline: auto;
+  padding-inline: var(--page-gutter);
 }
 .focus-panel {
-  margin: var(--space-3) var(--page-gutter);
+  margin-block: var(--space-3);
   padding: 1rem;
   background: var(--bg-surface);
   border: 1px solid var(--border-soft);

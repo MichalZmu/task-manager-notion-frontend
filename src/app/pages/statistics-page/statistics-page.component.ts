@@ -27,7 +27,7 @@ import { AuthService } from '../../services/auth.service';
 import { HabiticaDaily, StatCategory } from '../../models/habitica.model';
 import { HistorySummary } from '../../interfaces/habitica-history.interface';
 import { NotionPage } from '../../models/notion-page.model';
-import { warsawDate } from '../../utils/habitica-date';
+import { formatWarsawDateTime, warsawDate } from '../../utils/habitica-date';
 import { focusWeekStart, calendarDay } from '../../utils/focus-statistics';
 
 interface DailyCalendarDay {
@@ -74,6 +74,7 @@ export class StatisticsPageComponent {
   readonly weekDays = ['Pon.', 'Wt.', 'Śr.', 'Czw.', 'Pt.', 'Sob.', 'Niedz.'];
   readonly activityRange = signal<'week' | 'month'>('week');
   readonly activityMode = signal<'total' | 'days'>('total');
+  readonly formatDateTime = formatWarsawDateTime;
   private summaryRetry = new Subject<void>();
   private notionRetry = new Subject<void>();
   private weekRetry = new Subject<void>();

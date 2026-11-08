@@ -160,7 +160,7 @@
             <p class="period">
               @switch (tile.id) {
                 @case ('daily-summary') {
-                  Habitica · dzisiaj {{ stats()?.date }} · Europe/Warsaw
+                  Bieżący cykl Habitiki
                 }
                 @case ('todo-summary') {
                   Habitica · bieżący stan zadań
@@ -184,13 +184,13 @@
               }
             </p>
             @if (isHistory(tile.id)) {
+              @let coverage = coverageFor(tile.id);
               <p class="coverage">
                 {{
-                  coverageFor(tile.id)?.note ||
+                  coverage?.note ||
                     'Dostępne zapisy aplikacji nie obejmują całej historii Habitiki.'
                 }}
-                Strefa: Europe/Warsaw.
-                @if (coverageFor(tile.id)?.firstRecordedAt; as first) {
+                @if (formatDateTime(coverage?.firstRecordedAt); as first) {
                   Najstarszy dostępny zapis: {{ first }}.
                 }
               </p>

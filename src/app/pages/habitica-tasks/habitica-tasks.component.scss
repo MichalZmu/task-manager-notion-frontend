@@ -2,7 +2,7 @@
   display: block;
   min-height: 100%;
   padding: var(--space-8) var(--page-gutter);
-  max-width: 100rem;
+  max-width: var(--page-max-width);
   margin-inline: auto;
 }
 

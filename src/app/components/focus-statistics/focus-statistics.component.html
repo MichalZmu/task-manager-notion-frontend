@@ -17,7 +17,7 @@
       @if (state.week() === state.currentWeek()) {
         <span class="badge">w toku</span>
       }
-      <small>Europe/Warsaw · poniedziałek–niedziela</small>
+      <small>Poniedziałek–niedziela</small>
     </div>
     @if (state.week() < state.currentWeek()) {
       <a class="control" routerLink="." [queryParams]="weekParams(7)" aria-label="Następny tydzień"
@@ -69,7 +69,7 @@
         Czas łączny obejmuje wszystkie zachowane sesje tego zadania, również z innych tygodni.
       </p>
       <h4>Historia ukończonych sesji</h4>
-      <p class="muted">Daty zakończenia w Europe/Warsaw. Nazwy pochodzą z zapisu każdej sesji.</p>
+      <p class="muted">Nazwy pochodzą z zapisu każdej sesji.</p>
       @if (!details.sessions.length) {
         <p class="notice">To zadanie nie ma jeszcze zapisanych sesji pracy.</p>
       } @else {

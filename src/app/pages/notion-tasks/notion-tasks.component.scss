@@ -3,7 +3,7 @@
 }
 
 .tasks-page {
-  max-width: 100rem;
+  max-width: var(--page-max-width);
   margin-inline: auto;
   padding: var(--space-8) var(--page-gutter);
 }
