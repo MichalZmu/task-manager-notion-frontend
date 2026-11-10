@@ -1,8 +1,26 @@
 import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import {
+  Observable,
+  Subject,
+  catchError,
+  filter,
+  map,
+  merge,
+  of,
+  startWith,
+  switchMap,
+  takeUntil,
+} from 'rxjs';
+import { FocusSession, focusTaskLabel } from '../../models/productivity.model';
+import { AuthService } from '../../services/auth.service';
+import { MyTasksService } from '../../services/my-tasks.service';
 import { ProductivityService } from '../../services/productivity.service';
 import { HabticiaTasksService } from '../../services/habitica-tasks.service';
+
+type TaskStatus = 'loading' | 'available' | 'completed' | 'missing' | 'error';
 
 @Component({
   selector: 'app-focus-panel',
@@ -13,10 +31,22 @@ import { HabticiaTasksService } from '../../services/habitica-tasks.service';
 export class FocusPanelComponent {
   readonly productivity = inject(ProductivityService);
   private tasks = inject(HabticiaTasksService);
+  private ownTasks = inject(MyTasksService);
+  private auth = inject(AuthService);
+  private retryOwnStatus = new Subject<void>();
+  readonly focusTaskLabel = focusTaskLabel;
   private destroyRef = inject(DestroyRef);
   workMinutes = 25;
   breakMinutes = 5;
-  taskStatus = signal<'loading' | 'available' | 'completed' | 'missing' | 'error'>('loading');
+  taskStatus = signal<TaskStatus>('loading');
+  ownCompletionConfigured = signal(false);
+  canComplete = computed(
+    () =>
+      !this.disabled() &&
+      !this.completing() &&
+      this.taskStatus() === 'available' &&
+      (this.productivity.session()?.taskType !== 'own' || this.ownCompletionConfigured()),
+  );
   completing = signal(false);
   completionError = signal('');
   completionNotice = signal('');
@@ -45,38 +75,95 @@ export class FocusPanelComponent {
       this.workMinutes = settings.workMinutes;
       this.breakMinutes = settings.breakMinutes;
     });
+    let previousId: string | undefined;
     effect((onCleanup) => {
       const session = this.productivity.session();
-      this.completionError.set('');
-      this.completionNotice.set('');
-      this.completing.set(false);
+      if (session?.id !== previousId) {
+        previousId = session?.id;
+        this.completionError.set('');
+        this.completionNotice.set('');
+        this.completing.set(false);
+        this.ownCompletionConfigured.set(false);
+      }
       if (!session || session.state !== 'finished') return;
       this.taskStatus.set('loading');
-      this.tasks.refreshTasks();
-      const request = this.tasks
-        .getTasks([], [], session.taskType === 'daily' ? 'dailys' : 'todos')
-        .subscribe({
-          next: (tasks) => {
-            const task = tasks?.find((task) => task.id === session.taskId);
-            this.taskStatus.set(
-              !task
-                ? 'missing'
-                : task.completed
-                  ? 'completed'
-                  : task.type === 'daily' && (task.isDue !== true || task.unsupportedGroupTask)
-                    ? 'missing'
-                    : 'available',
-            );
-          },
-          error: () => this.taskStatus.set('error'),
+      const token = this.auth.getToken();
+      const request =
+        session.taskType === 'own'
+          ? this.watchOwnStatus(session, token)
+          : this.watchHabiticaStatus(session);
+      const subscription = request
+        .pipe(takeUntil(this.productivity.accountChanged$))
+        .subscribe(({ status, completionConfigured }) => {
+          if (!this.isCurrent(session, token)) return;
+          this.taskStatus.set(status);
+          this.ownCompletionConfigured.set(completionConfigured);
         });
-      onCleanup(() => request.unsubscribe());
+      onCleanup(() => subscription.unsubscribe());
     });
     this.tasks.changes$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((change) => {
-      if ('completed' in change && this.productivity.session()?.taskId === change.id) {
+      const session = this.productivity.session();
+      if ('completed' in change && session?.taskType !== 'own' && session?.taskId === change.id) {
         this.taskStatus.set(change.completed ? 'completed' : 'available');
       }
     });
+  }
+
+  private isCurrent(session: FocusSession, token: string | null) {
+    return this.productivity.session()?.id === session.id && this.auth.getToken() === token;
+  }
+
+  private watchOwnStatus(session: FocusSession, token: string | null) {
+    if (!token) return of({ status: 'missing' as const, completionConfigured: false });
+    return merge(
+      this.retryOwnStatus,
+      this.ownTasks.focusChanges$.pipe(
+        filter(
+          (change) =>
+            change.token === token && (!change.cardId || change.cardId === session.taskId),
+        ),
+      ),
+    ).pipe(
+      startWith(undefined),
+      switchMap(() =>
+        this.ownTasks.getFocusStatus(token, session.taskId).pipe(
+          map(({ completed, completionConfigured }) => ({
+            status: completed ? ('completed' as const) : ('available' as const),
+            completionConfigured,
+          })),
+          catchError((error: HttpErrorResponse) =>
+            of({
+              status: error.status === 404 ? ('missing' as const) : ('error' as const),
+              completionConfigured: false,
+            }),
+          ),
+          startWith({ status: 'loading' as const, completionConfigured: false }),
+        ),
+      ),
+    );
+  }
+
+  private watchHabiticaStatus(session: FocusSession) {
+    this.tasks.refreshTasks();
+    return this.tasks.getTasks([], [], session.taskType === 'daily' ? 'dailys' : 'todos').pipe(
+      map((tasks) => {
+        const task = tasks?.find((task) => task.id === session.taskId);
+        const status: TaskStatus = !task
+          ? 'missing'
+          : task.completed
+            ? 'completed'
+            : task.type === 'daily' && (task.isDue !== true || task.unsupportedGroupTask)
+              ? 'missing'
+              : 'available';
+        return { status, completionConfigured: true };
+      }),
+      catchError(() => of({ status: 'error' as const, completionConfigured: false })),
+    );
+  }
+
+  retryStatus() {
+    if (this.productivity.session()?.taskType === 'own') this.retryOwnStatus.next();
+    else this.productivity.loadFocus();
   }
 
   validSettings() {
@@ -97,38 +184,46 @@ export class FocusPanelComponent {
   }
   next(phase: 'work' | 'break') {
     const session = this.productivity.session();
-    if (session) this.productivity.start({ id: session.taskId, type: session.taskType }, phase);
+    if (session && !this.disabled() && (phase === 'break' || this.taskStatus() === 'available')) {
+      this.productivity.start({ id: session.taskId, type: session.taskType }, phase);
+    }
   }
+
   completeTask() {
     const session = this.productivity.session();
-    if (
-      !session ||
-      session.phase !== 'work' ||
-      session.state !== 'finished' ||
-      this.taskStatus() !== 'available' ||
-      this.completing()
-    )
+    if (!session || session.phase !== 'work' || session.state !== 'finished' || !this.canComplete())
       return;
+    const token = this.auth.getToken();
+    const own = session.taskType === 'own';
+    if (own && !token) return;
     this.completing.set(true);
     this.completionError.set('');
-    this.tasks
-      .completeTask(session.taskId)
-      .pipe(takeUntilDestroyed(this.destroyRef))
+    const request: Observable<unknown> =
+      own && token
+        ? this.ownTasks.completeCard(token, session.taskId)
+        : this.tasks.completeTask(session.taskId);
+    request
+      .pipe(takeUntil(this.productivity.accountChanged$), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
-          if (this.productivity.session()?.id !== session.id) return;
+          if (!this.isCurrent(session, token)) return;
           this.completing.set(false);
           this.taskStatus.set('completed');
           this.completionNotice.set(
-            'Zadanie wykonane w Habitica. Czas pracy jest zapisany osobno.',
+            own
+              ? 'Karta ukończona. Czas pracy jest zapisany osobno.'
+              : 'Zadanie wykonane w Habitica. Czas pracy jest zapisany osobno.',
           );
         },
         error: () => {
-          if (this.productivity.session()?.id !== session.id) return;
+          if (!this.isCurrent(session, token)) return;
           this.completing.set(false);
           this.completionError.set(
-            'Nie udało się potwierdzić wykonania w Habitica. Zapisany czas pracy pozostaje zachowany.',
+            own
+              ? 'Nie udało się ukończyć karty. Zapisany czas pracy pozostaje zachowany.'
+              : 'Nie udało się potwierdzić wykonania w Habitica. Zapisany czas pracy pozostaje zachowany.',
           );
+          if (own) this.retryOwnStatus.next();
         },
       });
   }

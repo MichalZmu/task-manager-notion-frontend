@@ -5,7 +5,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject, takeUntil } from 'rxjs';
 import { AuthService } from './auth.service';
 import { ProductivityService } from './productivity.service';
-import { FocusTaskStatistics, FocusWeekSummary } from '../models/productivity.model';
+import { FocusTaskStatistics, FocusTaskType, FocusWeekSummary } from '../models/productivity.model';
 import { focusWeekStart } from '../utils/focus-statistics';
 import { environment } from '../../environments/environment';
 
@@ -24,7 +24,7 @@ export class FocusStatisticsService {
   private taskVersion = 0;
   readonly currentWeek = signal(focusWeekStart());
   readonly week = signal(this.currentWeek());
-  readonly selectedTask = signal<{ taskId: string; taskType: 'todo' | 'daily' } | null>(null);
+  readonly selectedTask = signal<{ taskId: string; taskType: FocusTaskType } | null>(null);
   readonly report = signal<FocusWeekSummary | null>(null);
   readonly loading = signal(false);
   readonly error = signal('');

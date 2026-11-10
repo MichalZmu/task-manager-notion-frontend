@@ -1,0 +1,4 @@
+interface:
+  display_name: "User Story Refinement"
+  short_description: "Doprecyzowanie pomysłu przez pytania i user stories"
+  default_prompt: "Użyj $user-story-refinement, aby pomóc mi doprecyzować pomysł, zadając pytania o brakujące szczegóły i wyjaśniając wątpliwości."

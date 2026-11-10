@@ -1,3 +1,4 @@
+import { ButtonComponent } from '../../components/button/button.component';
 import { GoogleSignInComponent } from '../../components/google-sign-in/google-sign-in.component';
 import { Component, OnInit, output } from '@angular/core';
 import {
@@ -20,7 +21,7 @@ import { environment } from '../../../environments/environment';
   templateUrl: './registration.component.html',
   styleUrls: ['./registration.component.scss'],
   standalone: true,
-  imports: [GoogleSignInComponent, ReactiveFormsModule, NgClass, RouterLink],
+  imports: [ButtonComponent, GoogleSignInComponent, ReactiveFormsModule, NgClass, RouterLink],
 })
 export class RegistrationComponent implements OnInit {
   readonly publicDocumentsEnabled = environment.publicDocumentsEnabled;

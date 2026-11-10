@@ -187,13 +187,7 @@
 
                 <p class="goal-delta">{{ goal.deltaText }}</p>
                 @if (!goal.target) {
-                  <a
-                    class="goal-action"
-                    routerLink="/settings"
-                    pButton
-                    [outlined]="true"
-                    size="small"
-                  >
+                  <a class="goal-action" routerLink="/settings" appButton="outlined" size="small">
                     Ustaw cel
                   </a>
                 }
@@ -227,7 +221,7 @@
                 <li>
                   <strong>{{ session.taskName }}</strong
                   ><span
-                    >{{ session.taskType === 'daily' ? 'Daily' : 'To Do' }} ·
+                    >{{ focusTaskLabel(session.taskType) }} ·
                     {{ formatDateTime(session.startedAt) }}</span
                   >
                   <span
@@ -259,8 +253,8 @@
           </summary>
           <div class="history-info-body">
             <p>
-              Historia obejmuje dostępne zapisy operacji z tej aplikacji.
-              Akcje bezpośrednio w Habitica nie są zbierane.
+              Historia obejmuje dostępne zapisy operacji z tej aplikacji. Akcje bezpośrednio w
+              Habitica nie są zbierane.
               @if (formatDateTime(historyCoverage()?.firstRecordedAt); as first) {
                 Najstarszy zapis: {{ first }}.
               }

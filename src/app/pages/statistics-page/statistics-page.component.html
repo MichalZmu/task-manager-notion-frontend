@@ -6,7 +6,12 @@
       <p class="intro">Zobacz, jak zmieniały się zadania i czas skupienia.</p>
     </div>
     @if (!layout.draft()) {
-      <button type="button" class="primary" [disabled]="!layout.loaded()" (click)="layout.edit()">
+      <button
+        type="button"
+        appButton="primary"
+        [disabled]="!layout.loaded()"
+        (click)="layout.edit()"
+      >
         Dostosuj
       </button>
     }
@@ -40,7 +45,7 @@
             Anuluj</button
           ><button
             type="button"
-            class="primary"
+            appButton="primary"
             (click)="layout.save()"
             [disabled]="layout.saving()"
           >

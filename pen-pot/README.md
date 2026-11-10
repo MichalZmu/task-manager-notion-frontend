@@ -6,7 +6,7 @@ Zaimportuj plik `task-manager-design-system.penpot` do projektu w Penpocie. Stro
 
 Z [briefu](../docs/design-system/design-brief/design-idea.md) przejęto dwa rozwiązania. Pierwsza referencja porządkuje treść w sekcje z własnym nagłówkiem i grupą działań. Druga podpowiada powtarzalne kafelki do szybkiego porównywania wskaźników. W projekcie zachowano jasne powierzchnie, Roboto i fiolet marki `#4F2A93`. Fiolet łączy nawigację, główną akcję i zaznaczenie. Kolory statusów pełnią funkcję informacyjną, a etykiety przekazują ich znaczenie również bez koloru.
 
-Decyzje oparto na [zasadach projektu](../docs/design-system/best-practices/best-practices.md). Zakres 1.0 obejmuje jasny motyw. Warstwa semantyczna oddziela role od surowych wartości, co pozwala później przygotować osobny zestaw dla innego motywu.
+Decyzje oparto na [zasadach projektu](../docs/best-practices.md). Zakres 1.0 obejmuje jasny motyw. Warstwa semantyczna oddziela role od surowych wartości, co pozwala później przygotować osobny zestaw dla innego motywu.
 
 ## Zasady użycia
 

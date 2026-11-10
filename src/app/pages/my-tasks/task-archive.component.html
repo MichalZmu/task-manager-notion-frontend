@@ -1,0 +1,61 @@
+<section class="archive" aria-labelledby="my-tasks-archive-title" [attr.aria-busy]="busy()">
+  <header>
+    <h2 id="my-tasks-archive-title" tabindex="-1">Archiwum kart</h2>
+    <p>Karty z archiwum możesz przywrócić na tablicę.</p>
+  </header>
+
+  @if (cards().length && !columns().length) {
+    <p class="empty">Dodaj kolumnę, aby przywrócić karty.</p>
+  }
+  @if (cards().length) {
+    <ul>
+      @for (card of cards(); track card.id) {
+        @let previous =
+          card.previousColumnId ? columnNames().get(card.previousColumnId) : undefined;
+        <li class="archive-card card">
+          <div>
+            <h3>{{ card.title }}</h3>
+            <p>
+              W archiwum od
+              <time [attr.datetime]="card.archivedAt">{{
+                card.archivedAt | date: 'dd.MM.yyyy'
+              }}</time>
+              @if (previous) {
+                <span> · Poprzednia kolumna: {{ previous }}</span>
+              } @else {
+                <span> · Poprzednia kolumna jest niedostępna</span>
+              }
+            </p>
+          </div>
+          @if (previous) {
+            <button
+              type="button"
+              appButton="outlined"
+              [disabled]="busy()"
+              (click)="restore.emit({ id: card.id })"
+            >
+              Przywróć
+            </button>
+          } @else if (columns().length) {
+            <form
+              (submit)="
+                $event.preventDefault(); restore.emit({ id: card.id, columnId: destination.value })
+              "
+            >
+              <label [for]="'archive-column-' + card.id">Kolumna docelowa</label>
+              <select #destination [id]="'archive-column-' + card.id" [disabled]="busy()" required>
+                <option value="">Wybierz kolumnę</option>
+                @for (column of columns(); track column.id) {
+                  <option [value]="column.id">{{ column.name }}</option>
+                }
+              </select>
+              <button type="submit" appButton="outlined" [disabled]="busy()">Przywróć</button>
+            </form>
+          }
+        </li>
+      }
+    </ul>
+  } @else {
+    <p class="empty">Archiwum jest puste.</p>
+  }
+</section>

@@ -1,0 +1,32 @@
+{
+  "name": "my-tasks-block-editor-prototype",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "build": "ng build"
+  },
+  "dependencies": {
+    "@angular/common": "21.1.2",
+    "@angular/compiler": "21.1.2",
+    "@angular/core": "21.1.2",
+    "@angular/forms": "21.1.2",
+    "@angular/platform-browser": "21.1.2",
+    "@angular/platform-server": "21.1.2",
+    "@angular/router": "21.1.2",
+    "@angular/ssr": "21.1.2",
+    "@editorjs/editorjs": "2.31.7",
+    "@editorjs/image": "2.10.3",
+    "@editorjs/list": "2.0.9",
+    "ngx-editor": "19.0.0-beta.1",
+    "prosemirror-model": "1.25.13",
+    "rxjs": "7.8.2",
+    "tslib": "2.8.1",
+    "zone.js": "0.15.1"
+  },
+  "devDependencies": {
+    "@angular/build": "21.1.2",
+    "@angular/cli": "21.1.2",
+    "@angular/compiler-cli": "21.1.2",
+    "typescript": "5.9.3"
+  }
+}

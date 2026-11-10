@@ -20,12 +20,10 @@
     @if (confirmDiscard()) {
       <p class="confirmation">Odrzucić zmiany w nowym To Do?</p>
       <div class="actions">
-        <button #keepEditing pButton type="button" [outlined]="true" (click)="returnToForm()">
+        <button #keepEditing appButton="outlined" type="button" (click)="returnToForm()">
           Wróć do edycji
         </button>
-        <button pButton type="button" severity="danger" (click)="close.emit()">
-          Odrzuć zmiany
-        </button>
+        <button appButton="danger" type="button" (click)="close.emit()">Odrzuć zmiany</button>
       </div>
     } @else {
       <form [formGroup]="form" (ngSubmit)="submit()" [attr.aria-busy]="saving()">
@@ -64,9 +62,9 @@
                 <input id="todo-date" type="date" formControlName="date" />
                 @if (form.controls.date.value) {
                   <button
-                    pButton
+                    appButton="text"
+                    iconOnly
                     type="button"
-                    [text]="true"
                     (click)="clearDate()"
                     aria-label="Wyczyść termin"
                   >
@@ -83,13 +81,7 @@
           @if (optionsError()) {
             <div class="feedback">
               <p role="alert">{{ optionsError() }}</p>
-              <button
-                pButton
-                type="button"
-                [outlined]="true"
-                size="small"
-                (click)="retryOptions.emit()"
-              >
+              <button appButton="outlined" type="button" size="small" (click)="retryOptions.emit()">
                 Ponów pobieranie opcji
               </button>
             </div>
@@ -165,7 +157,7 @@
                 </div>
               </div>
             }
-            <button pButton type="button" [outlined]="true" size="small" (click)="addItem()">
+            <button appButton="outlined" type="button" size="small" (click)="addItem()">
               Dodaj pozycję
             </button>
           </fieldset>
@@ -206,9 +198,8 @@
               >
             } @else {
               <button
-                pButton
+                appButton="text"
                 type="button"
-                [text]="true"
                 size="small"
                 [disabled]="optionsLoading()"
                 (click)="retryOptions.emit()"
@@ -221,16 +212,15 @@
         <div class="actions">
           <button
             #cancel
-            pButton
+            appButton="outlined"
             type="button"
-            [outlined]="true"
             [disabled]="saving()"
             (click)="requestClose()"
           >
             Anuluj
           </button>
           <button
-            pButton
+            appButton="primary"
             type="submit"
             [disabled]="
               !options() ||

@@ -8,6 +8,7 @@ import {
   HabiticaTodoInput,
 } from '../../models/habitica.model';
 import { FocusPanelComponent } from '../../components/focus-panel/focus-panel.component';
+import { DayPlanService, type DayPriority } from '../../services/day-plan.service';
 import { ProductivityService } from '../../services/productivity.service';
 import {
   defaultPreferences,
@@ -95,7 +96,7 @@ function setCompletion(id: string, completed: boolean) {
 
 @Injectable()
 class PreviewProductivity {
-  preferences = signal({ ...defaultPreferences(), pinnedTaskIds: ['todo'] });
+  preferences = signal(defaultPreferences());
   preferencesLoading = signal(false);
   preferencesSaving = signal(0);
   preferencesError = signal('');
@@ -159,6 +160,29 @@ class PreviewProductivity {
     );
   }
 }
+@Injectable()
+class PreviewDayPlan {
+  readonly priorities = signal<DayPriority[]>([{ source: 'habitica', id: 'todo' }]);
+  readonly loading = signal(false);
+  readonly error = signal('');
+  readonly habiticaConfigured = signal(true);
+  load() {}
+  isPinned(source: DayPriority['source'], id: string) {
+    return this.priorities().some((pin) => pin.source === source && pin.id === id);
+  }
+  disabled(source: DayPriority['source'], id: string) {
+    return this.priorities().length >= 3 && !this.isPinned(source, id);
+  }
+  toggle(source: DayPriority['source'], id: string) {
+    if (this.disabled(source, id)) return;
+    this.priorities.update((pins) =>
+      this.isPinned(source, id)
+        ? pins.filter((pin) => pin.source !== source || pin.id !== id)
+        : [...pins, { source, id }],
+    );
+  }
+}
+
 @Component({
   standalone: true,
   imports: [HabiticaTasksComponent, FocusPanelComponent],
@@ -166,8 +190,9 @@ class PreviewProductivity {
     { provide: HabticiaTasksService, useValue: service },
     PreviewProductivity,
     { provide: ProductivityService, useExisting: PreviewProductivity },
+    { provide: DayPlanService, useClass: PreviewDayPlan },
   ],
   template:
-    '<p style="margin: 1rem">Podgląd interfejsu — przykładowe dane, bez zapisu na konto.</p><app-focus-panel /><app-habitica-tasks />',
+    '<p style="margin: 1rem">Podgląd interfejsu — przykładowe dane, bez zapisu na konto.</p><app-focus-panel /><app-habitica-tasks [preview]="true" />',
 })
 export class HabiticaPreviewComponent {}

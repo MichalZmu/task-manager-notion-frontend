@@ -7,9 +7,9 @@ description: Twórz, dokumentuj i rozwijaj design system frontendu na podstawie 
 
 ## Wytyczne projektowe
 
-Przed podjęciem decyzji projektowych odczytaj pliki Markdown (`*.md`) z katalogu [best-practices](../../../docs/design-system/best-practices/). Nazwy plików są dowolne. Wyprowadź docelowe fundamenty wizualne, tokeny i wzorce komponentów z zasad dotyczących bieżącego zadania oraz decyzji użytkownika.
+Przed podjęciem decyzji projektowych odczytaj poradnik [best practices UI/UX](../../../docs/best-practices.md). Wyprowadź docelowe fundamenty wizualne, tokeny i wzorce komponentów z zasad dotyczących bieżącego zadania oraz decyzji użytkownika.
 
-Jeśli katalog jest pusty, niedostępny lub brakuje w nim zasad potrzebnych do wykonania zadania, zinwentaryzuj istniejące rozwiązania i wskaż brakujące decyzje. Ustal z użytkownikiem zasady potrzebne do zaprojektowania danego obszaru. Jeśli wytyczne są sprzeczne, wskaż konflikt i poproś o rozstrzygnięcie przed przyjęciem docelowej zasady.
+Jeśli poradnik jest pusty, niedostępny lub brakuje w nim zasad potrzebnych do wykonania zadania, zinwentaryzuj istniejące rozwiązania i wskaż brakujące decyzje. Ustal z użytkownikiem zasady potrzebne do zaprojektowania danego obszaru. Jeśli wytyczne są sprzeczne, wskaż konflikt i poproś o rozstrzygnięcie przed przyjęciem docelowej zasady.
 
 ## Kontekst obecnego frontendu
 

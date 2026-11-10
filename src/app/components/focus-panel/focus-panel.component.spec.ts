@@ -3,6 +3,8 @@ import { signal } from '@angular/core';
 import { of, Subject, throwError } from 'rxjs';
 import { FocusPanelComponent } from './focus-panel.component';
 import { ProductivityService } from '../../services/productivity.service';
+import { AuthService } from '../../services/auth.service';
+import { MyTasksService } from '../../services/my-tasks.service';
 import { HabticiaTasksService } from '../../services/habitica-tasks.service';
 import { defaultPreferences, FocusSession } from '../../models/productivity.model';
 
@@ -23,8 +25,14 @@ describe('Pomodoro phase controls', () => {
   };
   let productivity: any;
   let tasks: any;
+  let ownTasks: any;
+  let token: string;
+  const ownSession: FocusSession = { ...session, taskType: 'own' };
+  const available = { completed: false, completionConfigured: true };
   beforeEach(() => {
+    token = 'own-account';
     productivity = {
+      accountChanged$: new Subject(),
       session: signal<FocusSession | null>(session),
       preferences: signal(defaultPreferences()),
       remainingSeconds: signal(0),
@@ -49,11 +57,18 @@ describe('Pomodoro phase controls', () => {
       refreshTasks: jasmine.createSpy(),
       changes$: new Subject(),
     };
+    ownTasks = {
+      getFocusStatus: jasmine.createSpy().and.returnValue(of(available)),
+      completeCard: jasmine.createSpy().and.returnValue(of({})),
+      focusChanges$: new Subject(),
+    };
     TestBed.configureTestingModule({
       imports: [FocusPanelComponent],
       providers: [
         { provide: ProductivityService, useValue: productivity },
         { provide: HabticiaTasksService, useValue: tasks },
+        { provide: MyTasksService, useValue: ownTasks },
+        { provide: AuthService, useValue: { getToken: () => token } },
       ],
     });
   });
@@ -85,6 +100,50 @@ describe('Pomodoro phase controls', () => {
       buttons.find((button) => button.textContent!.includes('Oznacz zadanie'))!.disabled,
     ).toBeTrue();
   });
+  it('keeps work available before a completed column is configured and completes only the own card', () => {
+    productivity.session.set(ownSession);
+    ownTasks.getFocusStatus.and.returnValue(of({ ...available, completionConfigured: false }));
+    const fixture = TestBed.createComponent(FocusPanelComponent);
+    fixture.detectChanges();
+    const component = fixture.componentInstance;
+    expect(component.canComplete()).toBeFalse();
+    expect(fixture.nativeElement.textContent).toContain('Wskaż kolumnę ukończonych');
+    component.next('work');
+    expect(productivity.start).toHaveBeenCalledOnceWith({ id: 'task', type: 'own' }, 'work');
+    tasks.changes$.next({ id: 'task', completed: true });
+    expect(component.taskStatus()).toBe('available');
+    ownTasks.getFocusStatus.and.returnValue(of(available));
+    ownTasks.focusChanges$.next({ token });
+    expect(component.canComplete()).toBeTrue();
+    component.completeTask();
+    expect(ownTasks.completeCard).toHaveBeenCalledOnceWith(token, 'task');
+    expect(tasks.getTasks).not.toHaveBeenCalled();
+    expect(tasks.completeTask).not.toHaveBeenCalled();
+    expect(component.completionNotice()).toContain('Czas pracy jest zapisany osobno');
+    expect(productivity.session().elapsedMs).toBe(1500000);
+  });
+
+  it('ignores a late completion from a different session or account', () => {
+    productivity.session.set(ownSession);
+    const oldResponse = new Subject();
+    const oldAccountResponse = new Subject();
+    ownTasks.completeCard.and.returnValues(oldResponse, oldAccountResponse);
+    const fixture = TestBed.createComponent(FocusPanelComponent);
+    fixture.detectChanges();
+    const component = fixture.componentInstance;
+    component.completeTask();
+    productivity.session.set({ ...ownSession, id: 'new-session' });
+    fixture.detectChanges();
+    oldResponse.next({});
+    expect(component.taskStatus()).toBe('available');
+    expect(component.completionNotice()).toBe('');
+    component.completeTask();
+    token = 'new-account';
+    oldAccountResponse.next({});
+    expect(component.taskStatus()).toBe('available');
+    expect(component.completionNotice()).toBe('');
+  });
+
   it('validates saved lengths and keeps second-by-second timer updates outside live announcements', () => {
     productivity.session.set({ ...session, state: 'running' });
     productivity.hasActiveSession.set(true);

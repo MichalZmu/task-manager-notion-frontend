@@ -6,7 +6,7 @@
   @if (productivity.session(); as session) {
     <div class="focus-task">
       <strong>{{ session.taskName }}</strong
-      ><span>{{ session.taskType === 'daily' ? 'Daily' : 'To Do' }}</span>
+      ><span>{{ focusTaskLabel(session.taskType) }}</span>
     </div>
     @if (productivity.hasActiveSession()) {
       <span class="timer" aria-label="Pozostały czas" aria-live="off">{{ timer() }}</span>
@@ -50,25 +50,46 @@
           Kolejna sesja
         </button>
         @if (session.phase === 'work') {
-          <button
-            type="button"
-            [disabled]="completing() || taskStatus() !== 'available'"
-            (click)="completeTask()"
-          >
-            {{ completing() ? 'Zapisywanie…' : 'Oznacz zadanie jako wykonane' }}
+          <button type="button" [disabled]="!canComplete()" (click)="completeTask()">
+            {{
+              completing()
+                ? 'Zapisywanie…'
+                : session.taskType === 'own'
+                  ? 'Ukończ kartę'
+                  : 'Oznacz zadanie jako wykonane'
+            }}
           </button>
         }
       </div>
-      @if (taskStatus() === 'missing') {
-        <p>Zadanie jest niedostępne w Habitica. Historia czasu pozostaje zachowana.</p>
+      @if (
+        session.taskType === 'own' &&
+        session.phase === 'work' &&
+        taskStatus() === 'available' &&
+        !ownCompletionConfigured()
+      ) {
+        <p>Wskaż kolumnę ukończonych w „Moich zadaniach”, aby ukończyć kartę.</p>
       }
-      @if (taskStatus() === 'completed') {
-        <p>Zadanie jest już wykonane.</p>
+      @if (taskStatus() === 'missing') {
+        <p>
+          {{
+            session.taskType === 'own'
+              ? 'Karta jest niedostępna na tablicy.'
+              : 'Zadanie jest niedostępne w Habitica.'
+          }}
+          Historia czasu pozostaje zachowana.
+        </p>
+      }
+      @if (taskStatus() === 'completed' && !completionNotice()) {
+        <p>
+          {{
+            session.taskType === 'own' ? 'Karta jest już ukończona.' : 'Zadanie jest już wykonane.'
+          }}
+        </p>
       }
       @if (taskStatus() === 'error') {
         <p>
           Nie udało się sprawdzić zadania.
-          <button type="button" (click)="productivity.loadFocus()">Sprawdź ponownie</button>
+          <button type="button" (click)="retryStatus()">Sprawdź ponownie</button>
         </p>
       }
     }

@@ -3,12 +3,13 @@ import { CommonModule } from '@angular/common';
 import { TimeUntilLastEditPipe } from '../../pipes/time-until-last-edit.pipe';
 import { TableModule } from 'primeng/table';
 import { TableColumn } from '../../interfaces/table-clumn.interface';
+import { ButtonComponent } from '../button/button.component';
 
 export type TableTheme = 'habitica' | 'notion';
 
 @Component({
   selector: 'app-table',
-  imports: [CommonModule, TimeUntilLastEditPipe, TableModule],
+  imports: [CommonModule, TimeUntilLastEditPipe, TableModule, ButtonComponent],
   templateUrl: './table.component.html',
   styleUrl: './table.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

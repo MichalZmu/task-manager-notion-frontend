@@ -70,28 +70,6 @@ textarea {
   font-weight: 400;
   color: var(--text-muted);
 }
-button {
-  min-height: 44px;
-  padding: 0.6rem 1rem;
-  border: 1px solid var(--border-soft);
-  border-radius: var(--border-radius);
-  font: inherit;
-  background: var(--bg-surface);
-  color: var(--color-primary);
-  cursor: pointer;
-}
-.primary {
-  background: var(--color-primary);
-  color: var(--text-inverse);
-  border-color: var(--color-primary);
-}
-.primary:hover:enabled {
-  background: var(--color-primary-dark);
-}
-button:disabled {
-  opacity: 0.6;
-  cursor: default;
-}
 .form-actions {
   display: flex;
   flex-wrap: wrap;

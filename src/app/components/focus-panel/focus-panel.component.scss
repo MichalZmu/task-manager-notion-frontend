@@ -50,6 +50,12 @@ small {
   flex-wrap: wrap;
   align-items: end;
 }
+button:disabled {
+  background: var(--bg-app);
+  border-color: var(--border-soft);
+  color: var(--text-muted);
+  cursor: default;
+}
 label {
   display: grid;
   gap: 0.4rem;

@@ -10,11 +10,13 @@ import {
   Injector,
   signal,
   viewChild,
+  input,
+  untracked,
 } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { catchError, finalize, map, of, startWith, Subject, switchMap, takeUntil } from 'rxjs';
-import { ButtonModule } from 'primeng/button';
+import { ButtonComponent } from '../../components/button/button.component';
 import { HabticiaTasksService } from '../../services/habitica-tasks.service';
 import { UserService } from '../../services/user.service';
 import { HabiticaTodoFormComponent } from '../../components/habitica-todo-form/habitica-todo-form.component';
@@ -32,7 +34,10 @@ import {
 } from '../../models/habitica.model';
 import { ProductivityService } from '../../services/productivity.service';
 import { warsawDate } from '../../utils/habitica-date';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { DayPlanService } from '../../services/day-plan.service';
+import { AuthService } from '../../services/auth.service';
+import { MyTasksBoard, MyTasksService } from '../../services/my-tasks.service';
 
 interface ViewState {
   data: HabiticaTask[];
@@ -42,7 +47,13 @@ interface ViewState {
 
 @Component({
   selector: 'app-habitica-tasks',
-  imports: [TaskListComponent, TaskDetailsComponent, HabiticaTodoFormComponent, ButtonModule],
+  imports: [
+    TaskListComponent,
+    TaskDetailsComponent,
+    HabiticaTodoFormComponent,
+    ButtonComponent,
+    RouterLink,
+  ],
   templateUrl: './habitica-tasks.component.html',
   styleUrl: './habitica-tasks.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -53,11 +64,21 @@ export class HabiticaTasksComponent {
   private readonly userService = inject(UserService);
   private readonly injector = inject(Injector);
   readonly productivity = inject(ProductivityService);
+  readonly dayPlan = inject(DayPlanService);
+  readonly dayPlanPage = inject(ActivatedRoute).snapshot.data['dayPlan'] === true;
+  readonly preview = input(false);
+  private readonly ownTasks = inject(MyTasksService);
+  private readonly auth = inject(AuthService);
+  private readonly refreshOwn = new Subject<void>();
+  readonly ownCompleting = signal<string | null>(null);
+  readonly ownCompletionError = signal('');
   private destroyRef = inject(DestroyRef);
   private refresh = new Subject<void>();
   private refreshToday = new Subject<void>();
   private readonly todoClosed = new Subject<void>();
-  private readonly addTodoTrigger = viewChild<ElementRef<HTMLButtonElement>>('addTodo');
+  private readonly addTodoTrigger = viewChild<unknown, ElementRef<HTMLButtonElement>>('addTodo', {
+    read: ElementRef,
+  });
   protected readonly todoOpen = signal(false);
   protected readonly todoOptions = signal<HabiticaTodoOptions | null>(null);
   protected readonly todoOptionsLoading = signal(false);
@@ -202,20 +223,17 @@ export class HabiticaTasksComponent {
   }
 
   constructor() {
-    effect(() => {
-      const state = this.todayMode() ? this.todayTodos() : this.tasksState();
-      if (
-        (!this.todayMode() && this.activeType() !== 'todos') ||
-        state.loading ||
-        state.error ||
-        this.productivity.preferencesLoading()
-      )
-        return;
-      const pins = this.productivity.preferences().pinnedTaskIds;
-      const valid = pins.filter((id) => state.data.some((task) => task.id === id));
-      if (valid.length !== pins.length)
-        this.productivity.patchPreferences({ pinnedTaskIds: valid });
-    });
+    this.dayPlan.load();
+    if (this.dayPlanPage) {
+      this.selectToday();
+      this.ownTasks.focusChanges$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((change) => {
+        if (change.completed && this.auth.getToken() === change.token) this.refreshOwn.next();
+      });
+      effect(() => {
+        this.dayPlan.habiticaConfigured();
+        untracked(() => this.refreshToday.next());
+      });
+    }
     effect(() => {
       const preferences = this.productivity.preferences()[this.activeType()];
       this.onlyDue.set(preferences.due);
@@ -224,6 +242,7 @@ export class HabiticaTasksComponent {
       this.sort.set(preferences.sort ?? 'original');
     });
     effect(() => {
+      if (this.dayPlanPage) return;
       const tags = this.availableTags();
       const id = this.tagId();
       if (
@@ -248,7 +267,11 @@ export class HabiticaTasksComponent {
       this.filters.dailys.query = '';
       this.resetViewFeedback();
       this.refresh.next();
-      this.refreshToday.next();
+      if (this.dayPlanPage) {
+        this.ownCompleting.set(null);
+        this.ownCompletionError.set('');
+        this.refreshOwn.next();
+      } else this.refreshToday.next();
     });
     this.userService.integrationChanges$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.closeTodo(false);
@@ -274,17 +297,19 @@ export class HabiticaTasksComponent {
   private todaySource(type: HabiticaTaskQueryType) {
     return this.refreshToday.pipe(
       switchMap(() =>
-        this.habiticaTasksService.getTasks([], [], type).pipe(
-          map((data) => ({ data: data ?? [], loading: false, error: null }) as ViewState),
-          catchError(() =>
-            of<ViewState>({
-              data: [],
-              loading: false,
-              error: `Nie udało się pobrać ${type === 'todos' ? 'To Do' : 'Daily'}.`,
-            }),
-          ),
-          startWith<ViewState>({ data: [], loading: true, error: null }),
-        ),
+        this.dayPlan.habiticaConfigured() !== true
+          ? of<ViewState>({ data: [], loading: false, error: null })
+          : this.habiticaTasksService.getTasks([], [], type).pipe(
+              map((data) => ({ data: data ?? [], loading: false, error: null }) as ViewState),
+              catchError(() =>
+                of<ViewState>({
+                  data: [],
+                  loading: false,
+                  error: `Nie udało się pobrać ${type === 'todos' ? 'To Do' : 'Daily'}.`,
+                }),
+              ),
+              startWith<ViewState>({ data: [], loading: true, error: null }),
+            ),
       ),
     );
   }
@@ -294,11 +319,97 @@ export class HabiticaTasksComponent {
   todayDailys = toSignal(this.todaySource('dailys'), {
     initialValue: { data: [], loading: false, error: null } as ViewState,
   });
+  readonly ownState = toSignal(
+    this.refreshOwn.pipe(
+      switchMap(() => {
+        const token = this.auth.getToken();
+        if (!token) return of({ board: null, loading: false, error: '' });
+        return this.ownTasks.load(token).pipe(
+          map(({ board }) => ({ board, loading: false, error: '' })),
+          catchError(() =>
+            of({ board: null, loading: false, error: 'Nie udało się wczytać własnych zadań.' }),
+          ),
+          startWith({ board: null, loading: true, error: '' }),
+        );
+      }),
+    ),
+    {
+      initialValue: { board: null, loading: false, error: '' } as {
+        board: MyTasksBoard | null;
+        loading: boolean;
+        error: string;
+      },
+    },
+  );
   viewLoading = computed(() =>
     this.todayMode()
-      ? this.todayTodos().loading || this.todayDailys().loading
+      ? this.todayTodos().loading ||
+        this.todayDailys().loading ||
+        this.ownState().loading ||
+        this.dayPlan.loading()
       : this.tasksState().loading,
   );
+
+  readonly priorityRows = computed(() => {
+    const habitica = new Map(this.todayTodos().data.map((task) => [task.id, task]));
+    const own = new Map(this.ownState().board?.cards.map((card) => [card.id, card]) ?? []);
+    return this.dayPlan.priorities().map((priority) => {
+      const task = priority.source === 'habitica' ? habitica.get(priority.id) : undefined;
+      return {
+        priority,
+        habitica: task
+          ? { ...this.toListItem(this.withOverrides(task)), scheduleLabel: 'Habitica' }
+          : null,
+        own: priority.source === 'own' ? own.get(priority.id) : undefined,
+      };
+    });
+  });
+
+  readonly ownFocusDisabled = computed(
+    () =>
+      this.ownState().loading ||
+      this.productivity.hasActiveSession() ||
+      this.productivity.focusPending() ||
+      this.productivity.focusLoading() ||
+      !this.productivity.focusConfirmed(),
+  );
+
+  focusOwn(id: string) {
+    const board = this.ownState().board;
+    const card = board?.cards.find((item) => item.id === id);
+    if (card && card.columnId !== board?.completedColumnId && !this.ownFocusDisabled()) {
+      this.productivity.start({ id, type: 'own' });
+    }
+  }
+
+  completeOwn(id: string) {
+    const token = this.auth.getToken();
+    if (!token || this.ownCompleting() || !this.ownState().board?.completedColumnId) return;
+    this.ownCompleting.set(id);
+    this.ownCompletionError.set('');
+    this.ownTasks
+      .completeCard(token, id)
+      .pipe(
+        takeUntil(this.productivity.accountChanged$),
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.ownCompleting.set(null)),
+      )
+      .subscribe({
+        next: ({ card }) => {
+          if (this.auth.getToken() !== token) return;
+          this.completionNotice.set('Ukończono zadanie: ' + card.title);
+        },
+        error: (error) => {
+          if (this.auth.getToken() !== token) return;
+          this.ownCompletionError.set(
+            typeof error.error?.error === 'string'
+              ? error.error.error
+              : 'Nie udało się ukończyć zadania.',
+          );
+          this.refreshOwn.next();
+        },
+      });
+  }
 
   private withOverrides(task: HabiticaTask): HabiticaTask {
     return {
@@ -312,15 +423,7 @@ export class HabiticaTasksComponent {
     const todos = this.todayTodos().data.map((task) => this.withOverrides(task));
     const dailys = this.todayDailys().data.map((task) => this.withOverrides(task));
     const today = warsawDate()!;
-    const pins = this.productivity.preferences().pinnedTaskIds;
     return [
-      {
-        key: 'pins',
-        title: 'Trzy priorytety',
-        empty: 'Przypnij do trzech To Do z listy zadań — także bez terminu.',
-        state: this.todayTodos(),
-        tasks: pins.flatMap((id) => todos.filter((task) => task.id === id)),
-      },
       {
         key: 'daily',
         title: 'Daily na dziś',
@@ -380,6 +483,7 @@ export class HabiticaTasksComponent {
     this.refresh.pipe(
       startWith(undefined),
       switchMap(() => {
+        if (this.dayPlanPage) return of<ViewState>({ data: [], loading: false, error: null });
         const type = this.activeType();
         this.completionOverrides.set(new Map());
         this.difficultyOverrides.set(new Map());
@@ -443,7 +547,7 @@ export class HabiticaTasksComponent {
   );
 
   private toListItem(task: HabiticaTask): TaskListItem {
-    const pins = this.productivity.preferences().pinnedTaskIds;
+    const pinned = this.dayPlan.isPinned('habitica', task.id);
     return {
       id: task.id,
       name: task.text,
@@ -468,8 +572,8 @@ export class HabiticaTasksComponent {
       difficulty: this.getDifficulty(task.priority),
       completed: !!task.completed,
       typeLabel: task.type === 'daily' ? 'Daily' : 'To Do',
-      pinned: pins.includes(task.id),
-      pinDisabled: !pins.includes(task.id) && pins.length >= 3,
+      pinned,
+      pinDisabled: this.dayPlan.disabled('habitica', task.id),
       focusDisabled:
         this.productivity.hasActiveSession() ||
         this.productivity.focusPending() ||
@@ -478,11 +582,7 @@ export class HabiticaTasksComponent {
   }
 
   pinTask(id: string) {
-    const pins = this.productivity.preferences().pinnedTaskIds;
-    if (!pins.includes(id) && pins.length >= 3) return;
-    this.productivity.patchPreferences({
-      pinnedTaskIds: pins.includes(id) ? pins.filter((pin) => pin !== id) : [...pins, id],
-    });
+    if (this.findTask(id)?.type === 'todo') this.dayPlan.toggle('habitica', id);
   }
 
   focusTask(id: string) {
@@ -521,7 +621,8 @@ export class HabiticaTasksComponent {
     this.todayMode.set(true);
     this.resetViewFeedback();
     this.habiticaTasksService.refreshTasks();
-    this.refreshToday.next();
+    if (this.dayPlanPage) this.refreshOwn.next();
+    else this.refreshToday.next();
   }
 
   setTag(tagId: string | null) {
@@ -600,14 +701,16 @@ export class HabiticaTasksComponent {
   onTabKeydown(event: KeyboardEvent) {
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
     event.preventDefault();
-    const modes = ['todos', 'dailys', 'today'] as const;
+    const modes = this.preview()
+      ? (['todos', 'dailys', 'today'] as const)
+      : (['todos', 'dailys'] as const);
     const current = this.todayMode() ? 2 : this.activeType() === 'todos' ? 0 : 1;
     const index =
       event.key === 'Home'
         ? 0
         : event.key === 'End'
-          ? 2
-          : (current + (event.key === 'ArrowLeft' ? 2 : 1)) % 3;
+          ? modes.length - 1
+          : (current + (event.key === 'ArrowLeft' ? modes.length - 1 : 1)) % modes.length;
     const type = modes[index];
     if (type === 'today') this.selectToday();
     else this.selectType(type);
@@ -656,8 +759,11 @@ export class HabiticaTasksComponent {
     this.resetViewFeedback();
     this.completionOverrides.set(new Map());
     this.difficultyOverrides.set(new Map());
-    if (this.todayMode()) this.refreshToday.next();
-    else this.refresh.next();
+    if (this.todayMode()) {
+      this.dayPlan.load();
+      this.refreshToday.next();
+      if (this.dayPlanPage) this.refreshOwn.next();
+    } else this.refresh.next();
   }
 
   changeDifficulty({ id, difficulty }: { id: string; difficulty: number }) {

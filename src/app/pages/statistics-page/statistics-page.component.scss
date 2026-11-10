@@ -44,14 +44,6 @@ h2 {
   font-size: 0.875rem;
   margin: 0.5rem 0 1rem;
 }
-button.primary {
-  background: var(--color-primary);
-  color: var(--text-inverse);
-  border-color: var(--color-primary);
-}
-button.primary:hover:enabled {
-  background: var(--color-primary-dark);
-}
 .actions,
 .catalog,
 .chart-controls {

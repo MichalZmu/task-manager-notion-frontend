@@ -10,6 +10,7 @@ import {
   FocusSession,
   FocusState,
   FocusSummary,
+  FocusTaskType,
   HabiticaPreferences,
   PreferencesPatch,
 } from '../models/productivity.model';
@@ -282,7 +283,7 @@ export class ProductivityService {
     }
   }
 
-  start(task: { id: string; type: 'todo' | 'daily' }, phase: 'work' | 'break' = 'work') {
+  start(task: { id: string; type: FocusTaskType }, phase: 'work' | 'break' = 'work') {
     if (
       this.syncAccount() ||
       !this.token ||

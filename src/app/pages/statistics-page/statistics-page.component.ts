@@ -17,6 +17,7 @@ import {
   EMPTY,
 } from 'rxjs';
 import { ApexOptions, ChartComponent } from 'ng-apexcharts';
+import { ButtonComponent } from '../../components/button/button.component';
 import { FocusStatisticsComponent } from '../../components/focus-statistics/focus-statistics.component';
 import { StatisticsLayoutService } from '../../services/statistics-layout.service';
 import { StatisticsTileId } from '../../models/statistics-layout.model';
@@ -51,6 +52,7 @@ const idle = <T>(): HistoryRead<T> => ({
     NgTemplateOutlet,
     ChartComponent,
     FocusStatisticsComponent,
+    ButtonComponent,
     RouterLink,
     FormsModule,
     CdkDrag,

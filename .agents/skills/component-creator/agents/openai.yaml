@@ -1,0 +1,3 @@
+interface:
+  display_name: "Component Creator"
+  short_description: "Zmiany UI z użyciem komponentów i stylów projektu"

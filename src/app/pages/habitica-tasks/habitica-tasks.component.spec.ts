@@ -8,6 +8,7 @@ import {
 } from '../../services/habitica-tasks.service';
 import { HabiticaTask } from '../../models/habitica.model';
 import { signal } from '@angular/core';
+import { DayPlanService, type DayPriority } from '../../services/day-plan.service';
 import { ProductivityService } from '../../services/productivity.service';
 import { defaultPreferences, PreferencesPatch } from '../../models/productivity.model';
 import { provideRouter, Router } from '@angular/router';
@@ -21,6 +22,8 @@ describe('Habitica task list', () => {
   let reopening: Subject<TaskCompletionResponse>;
   let difficultyUpdate: Subject<TaskDifficultyResponse>;
   let productivity: ReturnType<typeof makeProductivity>;
+  let priorities: ReturnType<typeof signal<DayPriority[]>>;
+  let togglePriority: jasmine.Spy;
   function makeProductivity() {
     const preferences = signal(defaultPreferences());
     return {
@@ -116,6 +119,16 @@ describe('Habitica task list', () => {
     reopening = new Subject<TaskCompletionResponse>();
     difficultyUpdate = new Subject<TaskDifficultyResponse>();
     productivity = makeProductivity();
+    priorities = signal<DayPriority[]>([]);
+    togglePriority = jasmine
+      .createSpy()
+      .and.callFake((source: DayPriority['source'], id: string) => {
+        priorities.update((pins) =>
+          pins.some((pin) => pin.source === source && pin.id === id)
+            ? pins.filter((pin) => pin.source !== source || pin.id !== id)
+            : [...pins, { source, id }],
+        );
+      });
     service = jasmine.createSpyObj(
       'HabiticaTasksService',
       [
@@ -141,6 +154,22 @@ describe('Habitica task list', () => {
         provideHttpClientTesting(),
         { provide: HabticiaTasksService, useValue: service },
         { provide: ProductivityService, useValue: productivity },
+        {
+          provide: DayPlanService,
+          useValue: {
+            priorities,
+            toggle: togglePriority,
+            load: () => {},
+            error: signal(''),
+            loading: signal(false),
+            habiticaConfigured: signal(true),
+            isPinned: (source: string, id: string) =>
+              priorities().some((pin) => pin.source === source && pin.id === id),
+            disabled: (source: string, id: string) =>
+              priorities().length >= 3 &&
+              !priorities().some((pin) => pin.source === source && pin.id === id),
+          },
+        },
       ],
     }).compileComponents();
     fixture = TestBed.createComponent(HabiticaTasksComponent);
@@ -567,7 +596,7 @@ describe('Habitica task list', () => {
     service.getTasks.and.callFake((_priorities, _sort, type) =>
       of(type === 'dailys' ? dailies : [todayTask]),
     );
-    productivity.preferences.update((value) => ({ ...value, pinnedTaskIds: ['one'] }));
+    priorities.set([{ source: 'habitica', id: 'one' }]);
     component.selectToday();
     fixture.detectChanges();
     const dialog = openDetails();
@@ -576,10 +605,10 @@ describe('Habitica task list', () => {
     service.updateTaskDifficulty.and.returnValue(of({ id: 'one', priority: 2 }));
     chooseDifficulty(dialog, 4);
     fixture.detectChanges();
-    const occurrences = component
-      .todaySections()
-      .flatMap((section) => section.items)
-      .filter((item) => item.id === 'one');
+    const occurrences = [
+      ...component.todaySections().flatMap((section) => section.items),
+      ...component.priorityRows().flatMap((row) => (row.habitica ? [row.habitica] : [])),
+    ].filter((item) => item.id === 'one');
     expect(occurrences.length).toBe(2);
     expect(occurrences.every((item) => item.difficulty === 4)).toBeTrue();
     expect(component.selectedTask()?.difficulty).toBe(4);
@@ -876,7 +905,10 @@ describe('Habitica task list', () => {
     fixture.detectChanges();
     expect(
       fixture.nativeElement.querySelector('[role="tabpanel"]').getAttribute('aria-labelledby'),
-    ).toBe('today-tab');
+    ).toBe('dailys-tab');
+    expect(fixture.nativeElement.querySelector('a[href="/today"]').textContent.trim()).toBe(
+      'Dzisiaj',
+    );
   });
 
   it('uses calendar deadlines for Today while retaining unknown Daily and independent source errors', () => {
@@ -922,7 +954,7 @@ describe('Habitica task list', () => {
   it('pins without changing the deadline and updates all Today occurrences after confirmation and undo', () => {
     const component = fixture.componentInstance;
     component.pinTask('one');
-    expect(productivity.patchPreferences).toHaveBeenCalledWith({ pinnedTaskIds: ['one'] });
+    expect(togglePriority).toHaveBeenCalledWith('habitica', 'one');
     service.getTasks.and.callFake((_p, _s, type) =>
       of(type === 'dailys' ? [] : [{ ...tasks[0], date: new Date().toISOString() }]),
     );
@@ -931,17 +963,13 @@ describe('Habitica task list', () => {
     completion.next({ id: 'one', completed: true });
     completion.complete();
     expect(
-      component
-        .todaySections()
-        .filter((section) => ['pins', 'today'].includes(section.key))
-        .every((section) => section.items[0].completed),
+      component.todaySections().find((section) => section.key === 'today')!.items[0].completed,
     ).toBeTrue();
+    expect(component.priorityRows()[0].habitica?.completed).toBeTrue();
     component.reopenTask('one');
     reopening.next({ id: 'one', completed: false });
     reopening.complete();
-    expect(
-      component.todaySections().find((section) => section.key === 'pins')!.items[0].completed,
-    ).toBeFalse();
+    expect(component.priorityRows()[0].habitica?.completed).toBeFalse();
     expect(tasks[0].date).toBe('2026-08-01');
   });
 
@@ -979,15 +1007,18 @@ describe('Habitica task list', () => {
     expect(productivity.preferences().pinnedTaskIds).toEqual([]);
   });
 
-  it('drops deleted pins/tags after a successful refresh and starts focus only on available tasks', () => {
+  it('retains unresolved shared priorities and clears missing tags while guarding focus', () => {
     const component = fixture.componentInstance;
+    priorities.set([
+      { source: 'habitica', id: 'removed' },
+      { source: 'own', id: 'own-card' },
+    ]);
     productivity.preferences.update((value) => ({
       ...value,
-      pinnedTaskIds: ['removed'],
       todos: { ...value.todos, tagId: 'removed-tag' },
     }));
     fixture.detectChanges();
-    expect(productivity.preferences().pinnedTaskIds).toEqual([]);
+    expect(priorities().map((pin) => pin.id)).toEqual(['removed', 'own-card']);
     expect(productivity.preferences().todos.tagId).toBeNull();
     component.focusTask('one');
     expect(productivity.start).toHaveBeenCalledOnceWith({ id: 'one', type: 'todo' });

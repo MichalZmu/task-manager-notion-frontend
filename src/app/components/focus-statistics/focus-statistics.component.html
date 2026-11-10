@@ -45,9 +45,7 @@
       >← Wróć do raportu tygodnia</a
     >
     <h3 #viewHeading tabindex="-1">{{ state.details()?.taskName || 'Czas skupienia zadania' }}</h3>
-    <p class="muted task-identity">
-      {{ task.taskType === 'daily' ? 'Daily' : 'To Do' }} · {{ task.taskId }}
-    </p>
+    <p class="muted task-identity">{{ focusTaskLabel(task.taskType) }} · {{ task.taskId }}</p>
     @if (state.detailsLoading()) {
       <p class="notice" role="status">Ładowanie czasu i sesji zadania…</p>
     } @else if (state.detailsError()) {
@@ -170,7 +168,7 @@
                       >{{ task.taskName }}</a
                     >
                   </th>
-                  <td>{{ task.taskType === 'daily' ? 'Daily' : 'To Do' }}</td>
+                  <td>{{ focusTaskLabel(task.taskType) }}</td>
                   <td class="duration">{{ duration(task.seconds) }}</td>
                 </tr>
               }

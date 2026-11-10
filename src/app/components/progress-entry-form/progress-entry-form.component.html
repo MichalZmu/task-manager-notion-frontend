@@ -50,11 +50,13 @@
   <div class="form-actions">
     <button
       type="submit"
-      class="primary"
+      appButton="primary"
       [disabled]="pending() || !form.valid || !description.trim()"
     >
       {{ pending() ? 'Zapisywanie…' : 'Zapisz wpis' }}
     </button>
-    <button type="button" (click)="cancel.emit()" [disabled]="pending()">Anuluj</button>
+    <button type="button" appButton="outlined" (click)="cancel.emit()" [disabled]="pending()">
+      Anuluj
+    </button>
   </div>
 </form>

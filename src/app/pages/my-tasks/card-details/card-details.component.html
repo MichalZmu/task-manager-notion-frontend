@@ -1,0 +1,83 @@
+<div class="details-body">
+  @if (!ready() && !loadError()) {
+    <p role="status">Wczytywanie karty…</p>
+  }
+  @if (loadError()) {
+    <div class="notice error" role="alert">
+      <span>{{ loadError() }}</span>
+      <button type="button" appButton="outlined" (click)="load()">Ponów odczyt</button>
+    </div>
+  }
+
+  @if (ready()) {
+    <label for="own-task-title">Tytuł zadania</label>
+    <input
+      #titleInput
+      id="own-task-title"
+      class="title-field"
+      type="text"
+      [value]="title()"
+      maxlength="300"
+      [disabled]="closing()"
+      (input)="setTitle(titleInput.value)"
+    />
+
+    <p class="hint">Wklej obraz lub dodaj go przez „+”. PNG, JPEG lub WebP do 5 MB.</p>
+  }
+  <div
+    #holder
+    class="editor"
+    [hidden]="!ready()"
+    role="group"
+    aria-label="Treść zadania"
+    (focusin)="revealEditorMenu($event)"
+    (input)="editorInput()"
+  ></div>
+
+  @if (uploadError()) {
+    <p class="notice error" role="alert">{{ uploadError() }}</p>
+  }
+  @if (saveError()) {
+    <div class="notice error" role="alert">
+      <span>{{ saveError() }}</span>
+      @if (!conflict()) {
+        <button
+          type="button"
+          appButton="outlined"
+          [disabled]="uploading() > 0 || closing()"
+          (click)="flush()"
+        >
+          Ponów zapis
+        </button>
+      }
+    </div>
+  }
+</div>
+
+<footer class="details-footer">
+  @if (ready()) {
+    <div class="save-state" role="status" aria-live="polite">
+      {{ uploading() ? 'Wysyłanie obrazów…' : statusMessage() }}
+    </div>
+  }
+  <div class="footer-actions">
+    @if (saveError()) {
+      <button
+        type="button"
+        appButton="danger"
+        [disabled]="uploading() > 0 || closing()"
+        (click)="discard()"
+      >
+        Zamknij bez zapisu
+      </button>
+    }
+    <button
+      type="button"
+      appButton="outlined"
+      [disabled]="uploading() > 0 || closing()"
+      (click)="close()"
+    >
+      Zamknij kartę
+    </button>
+  </div>
+</footer>

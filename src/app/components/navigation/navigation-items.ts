@@ -2,6 +2,12 @@ import { isAppModuleEnabled } from '../../config/app-modules.config';
 
 export const NAVIGATION_ITEMS = [
   { label: 'Pulpit', link: '/dashboard', icon: 'M3 10l9-7 9 7v11h-6v-7H9v7H3z', settings: false },
+  {
+    label: 'Moje zadania',
+    link: '/my-tasks',
+    icon: 'M3 4h18v16H3zM9 4v16m6-16v16',
+    settings: false,
+  },
   ...(isAppModuleEnabled('habitica')
     ? [
         {

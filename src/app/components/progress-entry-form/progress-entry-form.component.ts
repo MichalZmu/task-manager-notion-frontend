@@ -3,10 +3,11 @@ import { FormsModule } from '@angular/forms';
 import { DatePickerModule } from 'primeng/datepicker';
 import { ProgressEntry, ProgressInput } from '../../models/task-progress.model';
 import { warsawDate } from '../../utils/habitica-date';
+import { ButtonComponent } from '../button/button.component';
 
 @Component({
   selector: 'app-progress-entry-form',
-  imports: [FormsModule, DatePickerModule],
+  imports: [FormsModule, DatePickerModule, ButtonComponent],
   templateUrl: './progress-entry-form.component.html',
   styleUrl: './progress-entry-form.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

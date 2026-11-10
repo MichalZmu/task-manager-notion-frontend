@@ -1,0 +1,33 @@
+:host(.p-button) {
+  text-decoration: none;
+}
+
+:host(.p-button.app-button-icon) {
+  flex: none;
+  inline-size: var(--size-target);
+  padding: 0;
+}
+
+:host(.p-button.app-button-link) {
+  display: inline-block;
+  min-height: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  color: var(--color-primary);
+  font: inherit;
+  text-decoration: underline;
+}
+
+:host(.p-button.app-button-link:hover),
+:host(.p-button.app-button-link:active) {
+  border: 0;
+  background: transparent;
+  color: var(--color-primary-dark);
+}
+
+:host(.p-button.app-button-link:disabled) {
+  color: var(--text-muted);
+  cursor: default;
+}

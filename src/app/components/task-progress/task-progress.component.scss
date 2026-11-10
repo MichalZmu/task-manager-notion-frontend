@@ -45,18 +45,7 @@ h3 {
   margin-top: 0.4rem;
   line-height: 1.6;
 }
-button:hover:enabled {
-  background: var(--bg-highlight-soft);
-}
-button.primary {
-  color: var(--text-inverse);
-  background: var(--color-primary);
-  border-color: var(--color-primary);
-}
-button.primary:hover:enabled {
-  background: var(--color-primary-dark);
-}
-button:disabled {
+button:not([appButton]):disabled {
   opacity: 0.6;
   cursor: default;
 }

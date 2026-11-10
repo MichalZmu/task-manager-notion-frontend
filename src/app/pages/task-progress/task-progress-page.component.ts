@@ -1,15 +1,15 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { ButtonModule } from 'primeng/button';
 import { map } from 'rxjs';
+import { ButtonComponent } from '../../components/button/button.component';
 import { TaskProgressComponent } from '../../components/task-progress/task-progress.component';
 
 @Component({
   selector: 'app-task-progress-page',
-  imports: [RouterLink, TaskProgressComponent, ButtonModule],
+  imports: [RouterLink, TaskProgressComponent, ButtonComponent],
   template: `<main class="journal-page">
-    <a class="back" routerLink="/habitica-tasks" pButton [outlined]="true" size="small">
+    <a class="back" routerLink="/habitica-tasks" appButton="outlined" size="small">
       <span aria-hidden="true">←</span> Wróć do zadań
     </a>
     <div class="journal-surface"><app-task-progress [taskId]="taskId()" [full]="true" /></div>
@@ -26,7 +26,6 @@ import { TaskProgressComponent } from '../../components/task-progress/task-progr
     }
     .back {
       margin-block-end: var(--space-3);
-      text-decoration: none;
     }
     .journal-surface {
       padding: var(--space-6);

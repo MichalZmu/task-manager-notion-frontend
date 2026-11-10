@@ -1,0 +1,23 @@
+<form [class.inline]="inline()" [class.card]="inline()" (ngSubmit)="submitted.emit()">
+  <label [for]="fieldId()">{{ label() }}</label>
+  <div class="fields">
+    <input
+      #field
+      [id]="fieldId()"
+      name="draft"
+      [maxlength]="maxLength()"
+      [placeholder]="placeholder()"
+      [disabled]="busy()"
+      [(ngModel)]="draft"
+      required
+    />
+    <div class="actions">
+      <button type="submit" appButton="primary" [disabled]="busy() || !draft().trim()">
+        Dodaj
+      </button>
+      <button type="button" appButton="text" [disabled]="busy()" (click)="cancelled.emit()">
+        Anuluj
+      </button>
+    </div>
+  </div>
+</form>

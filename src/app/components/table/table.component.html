@@ -58,7 +58,7 @@
                   @if (first) {
                     <button
                       type="button"
-                      class="link-button"
+                      appButton="link"
                       (click)="$event.stopPropagation(); onRowClick(item)"
                     >
                       Otwórz: {{ getCellValue(item, col.field, col.resolve) }}

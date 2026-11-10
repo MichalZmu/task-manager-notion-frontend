@@ -1,0 +1,257 @@
+:host {
+  display: block;
+}
+
+.my-tasks {
+  inline-size: 100%;
+  max-inline-size: var(--page-max-width);
+  margin-inline: auto;
+  padding: var(--space-8) var(--page-gutter);
+}
+
+.task-sidebar-form {
+  padding: var(--space-6);
+  overflow: auto;
+}
+
+@media (max-width: 55rem) {
+  .task-sidebar-form {
+    padding-inline: var(--page-gutter);
+  }
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-block-end: var(--space-6);
+}
+
+.eyebrow {
+  color: var(--color-primary);
+  font: var(--type-meta);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-block-end: var(--space-1);
+}
+
+.intro,
+.board-hint,
+.lane-empty {
+  color: var(--text-secondary);
+}
+
+.intro {
+  margin-block-start: var(--space-1);
+}
+
+.board-hint {
+  font: var(--type-small);
+  margin-block: var(--space-4) var(--space-2);
+}
+
+.board-views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block-end: var(--space-4);
+}
+
+.empty-state,
+.notice {
+  padding: var(--space-4);
+  border-radius: var(--border-radius);
+  margin-block-end: var(--space-4);
+}
+
+.empty-state {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+
+  h2 {
+    font: var(--type-card);
+  }
+
+  p {
+    color: var(--text-secondary);
+  }
+}
+
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  background: var(--bg-muted);
+
+  &.error {
+    color: var(--text-danger-strong);
+    background: var(--bg-danger-soft);
+  }
+}
+
+.board-viewport {
+  overflow-x: auto;
+  padding: var(--space-1) var(--space-1) var(--space-3);
+  margin-inline: calc(-1 * var(--space-1));
+}
+
+.board {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+  min-inline-size: 100%;
+  inline-size: max-content;
+}
+
+.lane {
+  flex: 0 0 auto;
+  inline-size: clamp(16rem, 76vw, 19rem);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-panel);
+  background: var(--bg-muted);
+}
+
+.lane-head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+  padding: var(--space-2);
+}
+
+.lane-label {
+  flex: 1;
+  min-inline-size: 0;
+  padding-block: var(--space-2);
+}
+
+.lane-title {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+
+  h2 {
+    font: var(--type-card);
+    overflow-wrap: anywhere;
+  }
+}
+
+.count,
+.done-label {
+  font: var(--type-meta);
+  border-radius: var(--radius-field);
+  padding: var(--space-1) var(--space-2);
+}
+
+.count {
+  flex-shrink: 0;
+  background: var(--bg-muted-strong);
+  color: var(--text-secondary);
+}
+
+.done-label {
+  display: inline-block;
+  margin-block-start: var(--space-1);
+  background: var(--bg-success-strong-soft);
+  color: var(--text-success-dark);
+}
+
+.card-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  list-style: none;
+  margin: 0 var(--space-2);
+  padding: var(--space-1);
+  min-block-size: 4.5rem;
+  border-radius: var(--radius-field);
+
+  &.cdk-drop-list-receiving {
+    background: var(--bg-highlight-soft);
+  }
+}
+
+.lane-empty {
+  display: grid;
+  place-content: center;
+  min-block-size: 4rem;
+  font: var(--type-small);
+  border: 1px dashed var(--border-soft);
+  border-radius: var(--radius-field);
+  pointer-events: none;
+}
+
+.task-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-block-size: var(--size-target);
+  padding-inline: var(--space-3) var(--space-1);
+  box-shadow: var(--shadow-sm);
+
+  &:not(.cdk-drag-disabled),
+  &:not(.cdk-drag-disabled) .task-title {
+    cursor: grab;
+  }
+}
+
+.task-card .task-title {
+  flex: 1;
+  min-inline-size: 0;
+  text-align: start;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  padding-block: var(--space-2);
+}
+
+.menu-trigger {
+  font: var(--type-card);
+}
+
+.grip {
+  display: grid;
+  place-content: center;
+  flex: 0 0 auto;
+  inline-size: var(--size-target);
+  block-size: var(--size-target);
+  font: var(--type-card);
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+  color: var(--text-secondary);
+}
+
+.cdk-drag-disabled > .lane-head > .grip {
+  visibility: hidden;
+}
+
+.lane-footer {
+  padding: var(--space-2);
+}
+
+button.add-card {
+  inline-size: 100%;
+  justify-content: flex-start;
+}
+
+.cdk-drag-placeholder {
+  opacity: 0.25;
+}
+
+.sr-only {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

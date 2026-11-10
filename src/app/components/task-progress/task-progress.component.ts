@@ -23,6 +23,7 @@ import {
   progressDurationLabel,
 } from '../../models/task-progress.model';
 import { TaskProgressService } from '../../services/task-progress.service';
+import { ButtonComponent } from '../button/button.component';
 import { ProgressTimelineComponent } from '../progress-timeline/progress-timeline.component';
 import { ProgressEntryFormComponent } from '../progress-entry-form/progress-entry-form.component';
 
@@ -30,6 +31,7 @@ import { ProgressEntryFormComponent } from '../progress-entry-form/progress-entr
   selector: 'app-task-progress',
   imports: [
     NgTemplateOutlet,
+    ButtonComponent,
     RouterLink,
     ProgressEntryFormComponent,
     ProgressTimelineComponent,

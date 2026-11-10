@@ -1,0 +1,45 @@
+@use '../../../src/assets/scss/variables';
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg-app);
+  color: var(--text-main);
+  font: var(--type-body);
+}
+main {
+  max-width: 54rem;
+  margin: auto;
+  padding: 1.5rem 1rem;
+}
+h1 { font: var(--type-page); }
+.controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-block: .75rem;
+}
+button, input, select {
+  font: inherit;
+  color: inherit;
+}
+button {
+  border: 1px solid var(--border-control);
+  border-radius: var(--border-radius);
+  background: var(--bg-surface);
+  padding: .3rem .65rem;
+}
+button:disabled { opacity: .55; }
+:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.editor-surface {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--border-radius);
+  min-height: 7rem;
+  padding: .75rem;
+}
+.editor-surface img { display: block; max-width: 100%; height: auto; }
+.editor-surface .codex-editor__redactor { padding-bottom: 2rem !important; }
+.editor-surface .ce-block__content { max-width: none; }
+pre { overflow: auto; }

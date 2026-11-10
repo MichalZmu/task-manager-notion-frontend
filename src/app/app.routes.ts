@@ -12,6 +12,7 @@ import { StatisticsPageComponent } from './pages/statistics-page/statistics-page
 import { SettingsComponent } from './pages/settings/settings.component';
 import { HabiticaTasksComponent } from './pages/habitica-tasks/habitica-tasks.component';
 import { DEFAULT_APP_ROUTE, isAppModuleEnabled } from './config/app-modules.config';
+import type { MyTasksComponent } from './pages/my-tasks/my-tasks.component';
 
 const notionRoutes: Routes = isAppModuleEnabled('notion')
   ? [
@@ -82,6 +83,13 @@ export const routes: Routes = [
     children: [
       { path: '', pathMatch: 'full', redirectTo: DEFAULT_APP_ROUTE },
       { path: 'dashboard', component: DashboardComponent },
+      { path: 'today', component: HabiticaTasksComponent, data: { dayPlan: true } },
+      {
+        path: 'my-tasks',
+        canDeactivate: [(page: MyTasksComponent) => page.saveBeforeLeaving()],
+        loadComponent: () =>
+          import('./pages/my-tasks/my-tasks.component').then((m) => m.MyTasksComponent),
+      },
       ...habiticaRoutes,
       ...notionRoutes,
       { path: 'statistics', component: StatisticsPageComponent },

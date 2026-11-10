@@ -10,6 +10,7 @@ import {
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ApexOptions, ChartComponent } from 'ng-apexcharts';
+import { focusTaskLabel, isFocusTaskType } from '../../models/productivity.model';
 import { FocusStatisticsService } from '../../services/focus-statistics.service';
 import {
   calendarDay,
@@ -33,6 +34,7 @@ export class FocusStatisticsComponent implements AfterViewChecked {
   @ViewChild('viewHeading') private heading?: ElementRef<HTMLElement>;
   private focusHeading = false;
   readonly duration = focusDuration;
+  readonly focusTaskLabel = focusTaskLabel;
   readonly calendarDay = calendarDay;
   readonly weekLabel = computed(
     () =>
@@ -74,8 +76,8 @@ export class FocusStatisticsComponent implements AfterViewChecked {
       const task =
         taskId &&
         /^[a-f\d]{8}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{12}$/i.test(taskId) &&
-        (taskType === 'todo' || taskType === 'daily')
-          ? ({ taskId, taskType } as const)
+        isFocusTaskType(taskType)
+          ? { taskId, taskType }
           : null;
       this.state.select(week, task);
       // Deep links and subsequent in-place navigation announce the new view to keyboard users.

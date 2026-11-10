@@ -1,0 +1,60 @@
+<main>
+  <h1>Prototyp edytora blokowego</h1>
+  <p>Porównanie dwóch edytorów na Angularze 21. Dane próbne zostają w pamięci bieżącej strony.</p>
+  <div class="controls">
+    <label for="candidate">Edytor</label>
+    <select id="candidate" [(ngModel)]="candidate" [disabled]="opened">
+      <option value="editorjs">Editor.js</option>
+      <option value="ngx">ngx-editor</option>
+    </select>
+    @if (opened) {
+      <button type="button" [disabled]="loading" (click)="close()">Zamknij kartę</button>
+    } @else {
+      <button type="button" (click)="open()">Otwórz kartę</button>
+    }
+  </div>
+  @if (opened && !loading) {
+    <div class="controls">
+      <label for="title">Tytuł</label>
+      <input id="title" [ngModel]="title" (ngModelChange)="title = $event; changed()">
+    </div>
+    <div class="controls">
+      <button type="button" (click)="insert('text')">Dodaj tekst</button>
+      <button type="button" (click)="insert('list')">Dodaj listę</button>
+      <label for="image">Obraz z pliku</label>
+      <input #file id="image" type="file" accept="image/*" (change)="addFile(file)">
+    </div>
+    <div class="controls">
+      <label for="block">Blok</label>
+      <select id="block" [(ngModel)]="blockIndex">
+        @for (index of blocks; track index) {
+          <option [ngValue]="index">{{ index + 1 }}</option>
+        }
+      </select>
+      <button type="button" [disabled]="blockIndex < 1" (click)="move(-1)">Przesuń w górę</button>
+      <button type="button" [disabled]="blockIndex + 1 >= blocks.length" (click)="move(1)">Przesuń w dół</button>
+      <button type="button" [disabled]="!blocks.length" (click)="remove()">Usuń blok</button>
+    </div>
+  }
+  <div class="editor-surface" [hidden]="!opened || loading">
+    <div #holder [hidden]="candidate !== 'editorjs'"></div>
+    @if (ngx; as editor) {
+      <ngx-editor [editor]="editor" [outputFormat]="'doc'"></ngx-editor>
+    }
+  </div>
+  @if (opened && !loading) {
+    <div class="controls">
+      <label><input type="checkbox" [(ngModel)]="rejectNext"> Odrzuć następny zapis</label>
+      @if (error) {
+        <button type="button" (click)="save()">Ponów zapis</button>
+      }
+    </div>
+  }
+  <p role="status">{{ status }}</p>
+  @if (savedJson) {
+    <details>
+      <summary>Ostatni zapis JSON</summary>
+      <pre>{{ savedJson }}</pre>
+    </details>
+  }
+</main>

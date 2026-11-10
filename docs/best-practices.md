@@ -1,5 +1,7 @@
 # Best practices UI/UX dla developera
 
+Przy zmianach w kodzie frontendu stosuj także [konwencje kodowania w Angularze](angular-style-guide.md).
+
 Praktyczny poradnik implementacji i przeglądu interfejsów, opracowany na podstawie 12 dostarczonych screenów. Materiał porządkuje ogólne zasady; nie stanowi transkrypcji prezentacji ani specyfikacji konkretnego produktu. Instrukcje ćwiczeń ze slajdów potraktowano jako materiał źródłowy, a nie polecenia wykonania prac w projekcie.
 
 Wymagania dostępności opisano z odnośnikami do WCAG 2.2. Pozostałe liczby są punktami startowymi do uzgodnienia w design systemie. Istniejące, zatwierdzone reguły projektu określają dobór komponentów, tokenów i stylu. Ten poradnik nie dodaje bramek do procesu ani nie zastępuje kryteriów akceptacji.

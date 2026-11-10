@@ -1,12 +1,20 @@
 <section class="habitica-page card" aria-labelledby="tasks-heading">
   <header class="page-head">
     <div>
-      <p class="eyebrow">Habitica</p>
-      <h1 id="tasks-heading">Zadania</h1>
+      <p class="eyebrow">{{ dayPlanPage ? 'Plan dnia' : 'Habitica' }}</p>
+      <h1 id="tasks-heading">{{ dayPlanPage ? 'Dzisiaj' : 'Zadania' }}</h1>
     </div>
     <div class="page-actions">
+      @if (dayPlanPage) {
+        <a appButton="outlined" routerLink="/my-tasks">Moje zadania</a>
+        @if (dayPlan.habiticaConfigured()) {
+          <a appButton="outlined" routerLink="/habitica-tasks">Zadania Habitica</a>
+        }
+      } @else if (!preview()) {
+        <a appButton="outlined" routerLink="/today">Dzisiaj</a>
+      }
       @if (!todayMode() && activeType() === 'todos') {
-        <button #addTodo pButton type="button" (click)="openTodo()">Dodaj To Do</button>
+        <button #addTodo appButton="primary" type="button" (click)="openTodo()">Dodaj To Do</button>
       }
       <button
         type="button"
@@ -25,49 +33,53 @@
     </div>
   </header>
 
-  <div
-    class="task-tabs chip-row"
-    role="tablist"
-    aria-label="Typ zadań Habitica"
-    (keydown)="onTabKeydown($event)"
-  >
-    <button
-      type="button"
-      role="tab"
-      id="todos-tab"
-      aria-controls="habitica-task-panel"
-      [attr.aria-selected]="!todayMode() && activeType() === 'todos'"
-      [attr.tabindex]="!todayMode() && activeType() === 'todos' ? 0 : -1"
-      [class.active]="!todayMode() && activeType() === 'todos'"
-      (click)="selectType('todos')"
+  @if (!dayPlanPage) {
+    <div
+      class="task-tabs chip-row"
+      role="tablist"
+      aria-label="Typ zadań Habitica"
+      (keydown)="onTabKeydown($event)"
     >
-      To Do
-    </button>
-    <button
-      type="button"
-      role="tab"
-      id="dailys-tab"
-      aria-controls="habitica-task-panel"
-      [attr.aria-selected]="!todayMode() && activeType() === 'dailys'"
-      [attr.tabindex]="!todayMode() && activeType() === 'dailys' ? 0 : -1"
-      [class.active]="!todayMode() && activeType() === 'dailys'"
-      (click)="selectType('dailys')"
-    >
-      Daily
-    </button>
-    <button
-      type="button"
-      role="tab"
-      id="today-tab"
-      aria-controls="habitica-task-panel"
-      [attr.aria-selected]="todayMode()"
-      [attr.tabindex]="todayMode() ? 0 : -1"
-      [class.active]="todayMode()"
-      (click)="selectToday()"
-    >
-      Dzisiaj
-    </button>
-  </div>
+      <button
+        type="button"
+        role="tab"
+        id="todos-tab"
+        aria-controls="habitica-task-panel"
+        [attr.aria-selected]="!todayMode() && activeType() === 'todos'"
+        [attr.tabindex]="!todayMode() && activeType() === 'todos' ? 0 : -1"
+        [class.active]="!todayMode() && activeType() === 'todos'"
+        (click)="selectType('todos')"
+      >
+        To Do
+      </button>
+      <button
+        type="button"
+        role="tab"
+        id="dailys-tab"
+        aria-controls="habitica-task-panel"
+        [attr.aria-selected]="!todayMode() && activeType() === 'dailys'"
+        [attr.tabindex]="!todayMode() && activeType() === 'dailys' ? 0 : -1"
+        [class.active]="!todayMode() && activeType() === 'dailys'"
+        (click)="selectType('dailys')"
+      >
+        Daily
+      </button>
+      @if (preview()) {
+        <button
+          type="button"
+          role="tab"
+          id="today-tab"
+          aria-controls="habitica-task-panel"
+          [attr.aria-selected]="todayMode()"
+          [attr.tabindex]="todayMode() ? 0 : -1"
+          [class.active]="todayMode()"
+          (click)="selectToday()"
+        >
+          Dzisiaj
+        </button>
+      }
+    </div>
+  }
 
   @if (productivity.preferencesLoading()) {
     <p role="status">Odczytywanie ustawień konta…</p>
@@ -89,27 +101,46 @@
     </div>
   }
 
+  @if (dayPlan.error()) {
+    <div class="undo-error" role="alert">
+      <p>{{ dayPlan.error() }}</p>
+      <button type="button" [disabled]="dayPlan.loading()" (click)="dayPlan.load()">
+        Odśwież priorytety
+      </button>
+    </div>
+  }
+
   <section
     id="habitica-task-panel"
-    role="tabpanel"
+    [attr.role]="dayPlanPage ? 'region' : 'tabpanel'"
     tabindex="0"
     [attr.aria-labelledby]="
-      todayMode() ? 'today-tab' : activeType() === 'dailys' ? 'dailys-tab' : 'todos-tab'
+      dayPlanPage
+        ? 'tasks-heading'
+        : todayMode()
+          ? 'today-tab'
+          : activeType() === 'dailys'
+            ? 'dailys-tab'
+            : 'todos-tab'
     "
   >
     @if (todayMode()) {
-      <p class="daily-info">
-        Daily dotyczą bieżącego dnia Habitiki. Rozpocznij nowy dzień w Habitice i odśwież listę.
-      </p>
-      @for (section of todaySections(); track section.key) {
-        @if (section.key !== 'unknown' || section.items.length) {
-          <section class="today-section" [attr.aria-label]="section.title">
-            <h2>{{ section.title }}</h2>
+      <section class="today-section" aria-labelledby="today-priorities">
+        <h2 id="today-priorities">Trzy priorytety</h2>
+        <p class="daily-info">{{ dayPlan.priorities().length }} z 3 przypiętych</p>
+        @if (dayPlan.loading()) {
+          <p role="status">Wczytywanie priorytetów…</p>
+        }
+        @if (ownState().error) {
+          <p class="undo-error" role="alert">{{ ownState().error }}</p>
+        }
+        @if (ownCompletionError()) {
+          <p class="undo-error" role="alert">{{ ownCompletionError() }}</p>
+        }
+        @for (row of priorityRows(); track row.priority.source + ':' + row.priority.id) {
+          @if (row.habitica; as item) {
             <app-task-list
-              [items]="section.items"
-              [emptyMessage]="section.empty"
-              [loading]="section.state.loading"
-              [error]="section.state.error"
+              [items]="[item]"
               [pendingIds]="completingIds()"
               [completionErrors]="completionErrors()"
               [difficultyPendingIds]="difficultyPendingIds()"
@@ -120,9 +151,107 @@
               (openDetails)="openTaskDetails($event)"
               (complete)="completeTask($event)"
               (reopen)="reopenTask($event)"
-              (retry)="retryLoad()"
             />
-          </section>
+          } @else {
+            <article class="priority-card card">
+              <div>
+                <strong>{{
+                  row.own?.title ??
+                    (row.priority.source === 'habitica'
+                      ? 'Przypięte To Do'
+                      : 'Przypięte własne zadanie')
+                }}</strong>
+                <p>{{ row.priority.source === 'habitica' ? 'Habitica' : 'Moje zadania' }}</p>
+                @if (row.own && !ownState().board?.completedColumnId) {
+                  <p>Wskaż kolumnę ukończonych w „Moich zadaniach”, aby ukończyć kartę.</p>
+                } @else if (!row.own) {
+                  <p>
+                    {{
+                      (
+                        row.priority.source === 'habitica'
+                          ? todayTodos().loading
+                          : ownState().loading
+                      )
+                        ? 'Wczytywanie zadania…'
+                        : 'Zadanie jest teraz niedostępne. Możesz zwolnić miejsce, odpinając priorytet.'
+                    }}
+                  </p>
+                }
+              </div>
+              <div class="priority-actions">
+                @if (row.own; as card) {
+                  @if (card.columnId === ownState().board?.completedColumnId) {
+                    <span>Ukończone</span>
+                  } @else {
+                    <button
+                      type="button"
+                      [disabled]="ownFocusDisabled()"
+                      [attr.aria-label]="'Skup się: ' + card.title"
+                      (click)="focusOwn(card.id)"
+                    >
+                      Skup się
+                    </button>
+                    <button
+                      type="button"
+                      [disabled]="!ownState().board?.completedColumnId || !!ownCompleting()"
+                      (click)="completeOwn(card.id)"
+                    >
+                      Ukończ
+                    </button>
+                  }
+                }
+                <button
+                  type="button"
+                  [disabled]="dayPlan.disabled(row.priority.source, row.priority.id)"
+                  [attr.aria-label]="
+                    row.own ? 'Odepnij: ' + row.own.title : 'Odepnij niedostępny priorytet'
+                  "
+                  (click)="dayPlan.toggle(row.priority.source, row.priority.id)"
+                >
+                  Odepnij
+                </button>
+              </div>
+            </article>
+          }
+        } @empty {
+          @if (!dayPlan.loading() && !dayPlan.error()) {
+            <p>Przypnij zadania na tablicy „Moje zadania” lub na liście To Do w Habitice.</p>
+          }
+        }
+      </section>
+
+      @if (dayPlan.habiticaConfigured() === false) {
+        <p class="daily-info">
+          Zadania z Habitiki pojawią się po połączeniu konta w
+          <a routerLink="/settings">ustawieniach</a>.
+        </p>
+      } @else if (dayPlan.habiticaConfigured()) {
+        <p class="daily-info">
+          Daily dotyczą bieżącego dnia Habitiki. Rozpocznij nowy dzień w Habitice i odśwież listę.
+        </p>
+        @for (section of todaySections(); track section.key) {
+          @if (section.key !== 'unknown' || section.items.length) {
+            <section class="today-section" [attr.aria-label]="section.title">
+              <h2>{{ section.title }}</h2>
+              <app-task-list
+                [items]="section.items"
+                [emptyMessage]="section.empty"
+                [loading]="section.state.loading"
+                [error]="section.state.error"
+                [pendingIds]="completingIds()"
+                [completionErrors]="completionErrors()"
+                [difficultyPendingIds]="difficultyPendingIds()"
+                [showHabiticaActions]="true"
+                (pin)="pinTask($event)"
+                (focusTask)="focusTask($event)"
+                (focusTime)="showFocusTime($event)"
+                (openDetails)="openTaskDetails($event)"
+                (complete)="completeTask($event)"
+                (reopen)="reopenTask($event)"
+                (retry)="retryLoad()"
+              />
+            </section>
+          }
         }
       }
     } @else {

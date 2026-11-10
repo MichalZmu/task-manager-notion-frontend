@@ -1,0 +1,306 @@
+@let activePanel = taskPanel();
+<section class="my-tasks" aria-labelledby="my-tasks-title">
+  <header class="page-head">
+    <div>
+      <p class="eyebrow">{{ archiveView() ? 'Archiwum' : 'Tablica' }}</p>
+      <h1 id="my-tasks-title" tabindex="-1">Moje zadania</h1>
+      <p class="intro">Organizuj zadania we własnych kolumnach.</p>
+    </div>
+    @if (board() && (lanes().length || archiveView())) {
+      <button
+        id="my-tasks-add-column"
+        appButton="primary"
+        type="button"
+        [disabled]="busy() || columnFormOpen()"
+        (click)="openColumnForm()"
+      >
+        <span aria-hidden="true">+</span> Dodaj kolumnę
+      </button>
+    }
+  </header>
+
+  @if (hasSession()) {
+    <nav class="board-views" aria-label="Widoki moich zadań">
+      <a
+        [appButton]="archiveView() ? 'outlined' : 'primary'"
+        routerLink="/my-tasks"
+        [attr.aria-current]="!archiveView() ? 'page' : null"
+        >Tablica</a
+      >
+      <a
+        id="my-tasks-archive-link"
+        [appButton]="archiveView() ? 'primary' : 'outlined'"
+        routerLink="/my-tasks"
+        [queryParams]="{ widok: 'archiwum' }"
+        [attr.aria-current]="archiveView() ? 'page' : null"
+        >Archiwum</a
+      >
+      <a appButton="outlined" routerLink="/today">Dzisiaj</a>
+    </nav>
+  }
+
+  <p class="sr-only" aria-live="polite" aria-atomic="true">
+    {{ saving() ? 'Zapisywanie zmian…' : announcement() }}
+  </p>
+  @if (!hasSession()) {
+    <p class="notice" role="alert">
+      <a routerLink="/auth/login">Zaloguj się ponownie</a>, aby otworzyć tablicę.
+    </p>
+  } @else if (loading()) {
+    <p class="notice" role="status">Wczytywanie tablicy…</p>
+  }
+  @if (error()) {
+    <div class="notice error" role="alert">
+      <span>{{ error() }}</span>
+      <button type="button" appButton="outlined" [disabled]="busy()" (click)="refreshView()">
+        {{ archiveView() ? 'Odśwież widok' : 'Odśwież tablicę' }}
+      </button>
+    </div>
+  }
+
+  @if (dayPlan.error()) {
+    <div class="notice error" role="alert">
+      <span>{{ dayPlan.error() }}</span>
+      <button
+        type="button"
+        appButton="outlined"
+        [disabled]="dayPlan.loading()"
+        (click)="dayPlan.load()"
+      >
+        Odśwież priorytety
+      </button>
+    </div>
+  }
+
+  @if (board(); as current) {
+    @if (columnFormOpen()) {
+      <app-task-draft-form
+        fieldId="my-tasks-column-name"
+        label="Nazwa kolumny"
+        placeholder="np. Do zrobienia"
+        [maxLength]="120"
+        [inline]="true"
+        [busy]="busy()"
+        [(draft)]="columnDraft"
+        (submitted)="addColumn()"
+        (cancelled)="closeColumnForm()"
+      />
+    }
+    @if (archiveView()) {
+      @if (archiveLoading()) {
+        <p class="notice" role="status">Wczytywanie archiwum…</p>
+      }
+      @if (archiveError()) {
+        <div class="notice error" role="alert">
+          <span>{{ archiveError() }}</span>
+          <button type="button" appButton="outlined" (click)="loadArchive()">
+            Odśwież archiwum
+          </button>
+        </div>
+      }
+      @if (archivedCards(); as cards) {
+        <app-task-archive
+          [cards]="cards"
+          [columns]="current.columns"
+          [busy]="busy() || archiveLoading()"
+          (restore)="restoreCard($event)"
+        />
+      }
+    } @else if (!current.columns.length) {
+      @if (!columnFormOpen()) {
+        <div class="empty-state card">
+          <h2>Dodaj pierwszą kolumnę</h2>
+          <p>Nadaj jej nazwę, a potem dodaj pierwsze zadanie.</p>
+          <button
+            id="my-tasks-add-column"
+            type="button"
+            appButton="primary"
+            [disabled]="busy()"
+            (click)="openColumnForm()"
+          >
+            <span aria-hidden="true">+</span> Dodaj kolumnę
+          </button>
+        </div>
+      }
+    } @else {
+      <p class="board-hint" id="my-tasks-drag-hint">
+        Przeciągnij kafelek, aby przenieść zadanie. Użyj uchwytu, aby zmienić kolejność kolumn. Te
+        akcje są też w menu.
+      </p>
+      <div
+        class="board-viewport"
+        cdkScrollable
+        tabindex="0"
+        role="region"
+        aria-label="Tablica zadań"
+        aria-describedby="my-tasks-drag-hint"
+        [attr.aria-busy]="busy()"
+      >
+        <div
+          class="board"
+          cdkDropList
+          cdkDropListOrientation="horizontal"
+          [cdkDropListData]="current.columns"
+          [cdkDropListDisabled]="busy()"
+          (cdkDropListDropped)="dropColumn($event)"
+        >
+          @for (lane of lanes(); track lane.column.id; let index = $index) {
+            @let column = lane.column;
+            <section
+              class="lane"
+              [attr.aria-labelledby]="column.id + '-name'"
+              cdkDrag
+              cdkDragLockAxis="x"
+              [cdkDragStartDelay]="dragDelay"
+              [cdkDragDisabled]="busy() || current.columns.length < 2"
+            >
+              <header class="lane-head">
+                <span
+                  cdkDragHandle
+                  class="grip"
+                  data-drag="column"
+                  aria-hidden="true"
+                  title="Przeciągnij kolumnę"
+                  >⠿</span
+                >
+                <div class="lane-label">
+                  <div class="lane-title">
+                    <h2 [id]="column.id + '-name'">{{ column.name }}</h2>
+                    <span class="count" [attr.aria-label]="lane.cards.length + ' zadań'">{{
+                      lane.cards.length
+                    }}</span>
+                  </div>
+                  @if (current.completedColumnId === column.id) {
+                    <span class="done-label">Ukończone</span>
+                  }
+                </div>
+                <button
+                  class="menu-trigger"
+                  appButton="text"
+                  iconOnly
+                  type="button"
+                  aria-haspopup="menu"
+                  [attr.aria-label]="'Opcje kolumny: ' + column.name"
+                  [disabled]="busy()"
+                  (click)="showColumnActions($event, column, index)"
+                >
+                  <span aria-hidden="true">⋯</span>
+                </button>
+              </header>
+
+              <ul
+                class="card-list"
+                cdkDropList
+                cdkDropListSortingDisabled
+                [id]="listId(column.id)"
+                [cdkDropListData]="column.id"
+                [cdkDropListConnectedTo]="dropLists()"
+                [cdkDropListDisabled]="busy()"
+                [attr.aria-label]="'Zadania: ' + column.name"
+                (cdkDropListDropped)="dropCard($event)"
+              >
+                @for (card of lane.cards; track card.id) {
+                  <li
+                    class="task-card card"
+                    cdkDrag
+                    [cdkDragData]="card"
+                    [cdkDragStartDelay]="dragDelay"
+                    [cdkDragDisabled]="busy() || current.columns.length < 2"
+                  >
+                    <button
+                      type="button"
+                      class="task-title"
+                      appButton="link"
+                      [id]="'my-tasks-open-' + card.id"
+                      [disabled]="busy()"
+                      [attr.aria-expanded]="
+                        activePanel !== null &&
+                        activePanel.kind === 'edit' &&
+                        activePanel.id === card.id
+                      "
+                      [attr.aria-controls]="activePanel ? 'my-tasks-task-panel' : null"
+                      (click)="openCard(card.id)"
+                    >
+                      {{ card.title }}
+                    </button>
+                    <button
+                      class="menu-trigger"
+                      appButton="text"
+                      iconOnly
+                      type="button"
+                      aria-haspopup="menu"
+                      [id]="'my-tasks-move-' + card.id"
+                      [attr.aria-label]="'Opcje zadania: ' + card.title"
+                      [disabled]="busy()"
+                      (click)="showCardActions($event, card)"
+                    >
+                      <span aria-hidden="true">⋯</span>
+                    </button>
+                  </li>
+                } @empty {
+                  <li class="lane-empty">Brak zadań</li>
+                }
+              </ul>
+
+              <footer class="lane-footer">
+                <button
+                  class="add-card"
+                  appButton="text"
+                  type="button"
+                  [id]="'my-tasks-add-' + column.id"
+                  [disabled]="busy()"
+                  [attr.aria-expanded]="
+                    activePanel !== null &&
+                    activePanel.kind === 'create' &&
+                    activePanel.columnId === column.id
+                  "
+                  [attr.aria-controls]="activePanel ? 'my-tasks-task-panel' : null"
+                  (click)="openTaskForm(column.id)"
+                >
+                  <span aria-hidden="true">+</span> Dodaj zadanie
+                </button>
+              </footer>
+            </section>
+          }
+        </div>
+      </div>
+    }
+  }
+  <p-menu #actionsMenu [model]="actions()" [popup]="true" appendTo="body" />
+</section>
+
+@if (activePanel; as panel) {
+  <app-task-sidebar
+    [heading]="panel.kind === 'create' ? 'Nowe zadanie' : 'Szczegóły zadania'"
+    [closeDisabled]="taskPanelBusy()"
+    (closeRequested)="requestCloseTaskPanel()"
+    (escapeRequested)="closeTaskPanelOnEscape($event)"
+  >
+    @if (panel.kind === 'create') {
+      <div class="task-sidebar-form">
+        @if (taskError()) {
+          <p class="notice error" role="alert">{{ taskError() }}</p>
+        }
+        <app-task-draft-form
+          fieldId="my-tasks-new-task-title"
+          label="Tytuł zadania"
+          placeholder="np. Zarezerwuj termin"
+          [maxLength]="300"
+          [busy]="busy()"
+          [(draft)]="taskDraft"
+          (submitted)="addCard()"
+          (cancelled)="requestCloseTaskPanel()"
+        />
+      </div>
+    } @else {
+      @for (card of [panel]; track card.id) {
+        <app-own-card-details
+          [cardId]="card.id"
+          [token]="card.token"
+          (confirmed)="confirmCard($event)"
+          (closed)="closeTaskPanel()"
+        />
+      }
+    }
+  </app-task-sidebar>
+}

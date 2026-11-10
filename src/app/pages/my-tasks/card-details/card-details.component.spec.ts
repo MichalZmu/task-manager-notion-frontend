@@ -1,0 +1,103 @@
+import { Component } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { providePrimeNG } from 'primeng/config';
+import { of } from 'rxjs';
+import MyPreset from '../../../../assets/scss/myPreset';
+import { AuthService } from '../../../services/auth.service';
+import { CardDetails, MyTasksService } from '../../../services/my-tasks.service';
+import { TaskSidebarComponent } from '../task-sidebar.component';
+import { OwnCardDetailsComponent } from './card-details.component';
+
+@Component({
+  imports: [TaskSidebarComponent, OwnCardDetailsComponent],
+  template: `
+    <app-task-sidebar heading="Szczegóły zadania">
+      <app-own-card-details cardId="task" token="test" />
+    </app-task-sidebar>
+  `,
+})
+class TaskEditorHost {}
+
+describe('OwnCardDetailsComponent', () => {
+  it('fills the drawer, scrolls when space runs out and keeps the full block picker visible', async () => {
+    const card: CardDetails = {
+      id: 'task',
+      columnId: 'todo',
+      title: 'Zadanie',
+      version: 1,
+      content: {
+        schemaVersion: 1,
+        blocks: [
+          { id: 'first', type: 'text', text: 'Pierwszy blok' },
+          { id: 'last', type: 'list', style: 'unordered', items: ['Drugi blok'] },
+        ],
+      },
+    };
+    TestBed.configureTestingModule({
+      providers: [
+        provideNoopAnimations(),
+        providePrimeNG({ theme: { preset: MyPreset } }),
+        { provide: AuthService, useValue: { getToken: () => 'test' } },
+        { provide: MyTasksService, useValue: { getDetails: () => of({ card }) } },
+      ],
+    });
+    const fixture = TestBed.createComponent(TaskEditorHost);
+    const host: HTMLElement = fixture.nativeElement;
+    fixture.detectChanges();
+
+    for (
+      let attempt = 0;
+      attempt < 100 && !host.querySelector('.editor:not([hidden])');
+      attempt++
+    ) {
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      fixture.detectChanges();
+    }
+
+    const drawer = host.querySelector<HTMLElement>('#my-tasks-task-panel')!;
+    await Promise.allSettled(drawer.getAnimations().map((animation) => animation.finished));
+    const editor = host.querySelector<HTMLElement>('.editor:not([hidden])')!;
+    const editorRoot = editor.querySelector<HTMLElement>('.codex-editor')!;
+    const content = host.querySelector<HTMLElement>('.details-body')!;
+    const footer = host.querySelector<HTMLElement>('.details-footer')!;
+    drawer.style.height = '38rem';
+    expect(host.querySelector('.tools')).toBeNull();
+    expect(editorRoot.getBoundingClientRect().height).toBeCloseTo(editor.clientHeight, 0);
+    expect(editor.getBoundingClientRect().bottom).toBeCloseTo(
+      content.getBoundingClientRect().bottom - parseFloat(getComputedStyle(content).paddingBottom),
+      0,
+    );
+
+    drawer.style.height = '15rem';
+    const footerTop = footer.getBoundingClientRect().top;
+    expect(content.scrollHeight).toBeGreaterThan(content.clientHeight);
+    content.scrollTop = content.scrollHeight;
+    expect(content.scrollTop).toBeGreaterThan(0);
+    expect(footer.getBoundingClientRect().top).toBe(footerTop);
+
+    drawer.style.height = 'min(28rem, 80dvh)';
+    const lastBlock = host.querySelector<HTMLElement>('.ce-block:last-child .ce-block__content')!;
+    content.scrollTop = content.scrollHeight;
+    lastBlock.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+    host.querySelector<HTMLElement>('.ce-toolbar__plus')!.click();
+
+    const panel = host.querySelector<HTMLElement>(
+      '.ce-toolbox .ce-popover--opened > .ce-popover__container',
+    )!;
+    await Promise.allSettled(panel.getAnimations().map((animation) => animation.finished));
+
+    const choices = Array.from(panel.querySelectorAll<HTMLElement>('[data-item-name]'));
+    expect(choices.map((choice) => choice.dataset['itemName'])).toEqual(
+      jasmine.arrayContaining(['paragraph', 'list', 'image']),
+    );
+    const list = panel.querySelector<HTMLElement>('.ce-popover__items')!;
+    for (const choice of choices) {
+      const overflow = choice.getBoundingClientRect().bottom - list.getBoundingClientRect().bottom;
+      if (overflow > 0) list.scrollTop += Math.ceil(overflow);
+      const { x, y, width, height } = choice.getBoundingClientRect();
+      const hit = document.elementFromPoint(x + width / 2, y + height / 2);
+      expect(choice.contains(hit)).withContext(choice.textContent).toBeTrue();
+    }
+  });
+});

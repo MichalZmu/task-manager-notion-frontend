@@ -12,7 +12,6 @@ import {
   viewChildren,
 } from '@angular/core';
 import { FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { MultiSelectModule } from 'primeng/multiselect';
 import {
@@ -21,12 +20,13 @@ import {
   HabiticaTodoInput,
   HabiticaTodoOptions,
 } from '../../models/habitica.model';
+import { ButtonComponent } from '../button/button.component';
 
 type ChecklistControl = FormGroup<{ text: FormControl<string>; completed: FormControl<boolean> }>;
 
 @Component({
   selector: 'app-habitica-todo-form',
-  imports: [ReactiveFormsModule, ButtonModule, DialogModule, MultiSelectModule],
+  imports: [ReactiveFormsModule, ButtonComponent, DialogModule, MultiSelectModule],
   templateUrl: './habitica-todo-form.component.html',
   styleUrl: './habitica-todo-form.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -42,8 +42,13 @@ export class HabiticaTodoFormComponent {
   readonly close = output<void>();
 
   private readonly injector = inject(Injector);
-  private readonly keepEditingButton = viewChild<ElementRef<HTMLButtonElement>>('keepEditing');
-  private readonly cancelButton = viewChild<ElementRef<HTMLButtonElement>>('cancel');
+  private readonly keepEditingButton = viewChild<unknown, ElementRef<HTMLButtonElement>>(
+    'keepEditing',
+    { read: ElementRef },
+  );
+  private readonly cancelButton = viewChild<unknown, ElementRef<HTMLButtonElement>>('cancel', {
+    read: ElementRef,
+  });
   private readonly itemInputs = viewChildren<ElementRef<HTMLInputElement>>('itemInput');
 
   protected readonly confirmDiscard = signal(false);

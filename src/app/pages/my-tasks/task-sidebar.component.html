@@ -1,0 +1,38 @@
+<p-drawer
+  position="right"
+  [visible]="true"
+  [modal]="true"
+  [blockScroll]="true"
+  [dismissible]="false"
+  [closeOnEscape]="false"
+  [style]="{ width: 'min(34rem, 100%)', height: '100dvh' }"
+  [pt]="{
+    root: {
+      id: 'my-tasks-task-panel',
+      role: 'dialog',
+      'aria-modal': 'true',
+      'aria-labelledby': 'my-tasks-task-panel-title',
+    },
+  }"
+>
+  <ng-template #headless>
+    <div class="task-sidebar" (keydown.escape)="onEscape($event)">
+      <header>
+        <h2 id="my-tasks-task-panel-title" tabindex="-1">{{ heading() }}</h2>
+        <button
+          type="button"
+          appButton="text"
+          iconOnly
+          aria-label="Zamknij panel zadania"
+          [disabled]="closeDisabled()"
+          (click)="closeRequested.emit()"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m6 6 12 12M18 6 6 18" />
+          </svg>
+        </button>
+      </header>
+      <ng-content />
+    </div>
+  </ng-template>
+</p-drawer>

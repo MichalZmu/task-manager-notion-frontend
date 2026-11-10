@@ -13,7 +13,8 @@
     <div class="header-actions">
       @if (store.task() && !store.unavailable()) {
         <button
-          class="primary add-progress"
+          class="add-progress"
+          appButton="primary"
           type="button"
           (click)="edit(null)"
           [disabled]="store.pending() || store.loading() || editing() !== undefined"
