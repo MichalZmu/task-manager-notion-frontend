@@ -43,3 +43,4 @@ Thumbs.db
 
 .env*
 .vercel
+/docs/task-from-notion/
