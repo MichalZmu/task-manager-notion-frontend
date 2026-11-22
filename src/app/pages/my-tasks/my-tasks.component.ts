@@ -40,6 +40,7 @@ import { ProductivityService } from '../../services/productivity.service';
 import { OwnCardDetailsComponent } from './card-details/card-details.component';
 import { TaskArchiveComponent } from './task-archive.component';
 import { TaskDraftFormComponent } from './task-draft-form.component';
+import { CardFieldsComponent } from './card-fields/card-fields.component';
 import { TaskSidebarComponent } from './task-sidebar.component';
 
 type TaskPanel = { kind: 'create'; columnId: string } | { kind: 'edit'; id: string; token: string };
@@ -58,6 +59,7 @@ type TaskPanel = { kind: 'create'; columnId: string } | { kind: 'edit'; id: stri
     TaskArchiveComponent,
     TaskDraftFormComponent,
     TaskSidebarComponent,
+    CardFieldsComponent,
   ],
   templateUrl: './my-tasks.component.html',
   styleUrl: './my-tasks.component.scss',
@@ -79,6 +81,8 @@ export class MyTasksComponent {
   private readonly menu = viewChild<Menu>('actionsMenu');
   private readonly cardDetails = viewChild(OwnCardDetailsComponent);
 
+  protected readonly fieldsSettingsOpen = signal(false);
+  protected readonly settingsToken = computed(() => this.token() ?? '');
   readonly board = signal<MyTasksBoard | null>(null);
   readonly archiveView = signal(false);
   readonly archivedCards = signal<ArchivedTaskCard[] | null>(null);
@@ -148,6 +152,7 @@ export class MyTasksComponent {
     const token = this.auth.getToken();
     if (token === this.token()) return;
     this.token.set(token);
+    this.fieldsSettingsOpen.set(false);
     this.refreshAfterCompletion = false;
     this.accountChanged.next();
     this.showTaskPanel(null);

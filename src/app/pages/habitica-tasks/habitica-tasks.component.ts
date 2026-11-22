@@ -1,3 +1,4 @@
+import { InfoTooltipComponent } from '../../components/info-tooltip/info-tooltip.component';
 import {
   afterNextRender,
   ChangeDetectionStrategy,
@@ -52,6 +53,7 @@ interface ViewState {
     TaskDetailsComponent,
     HabiticaTodoFormComponent,
     ButtonComponent,
+    InfoTooltipComponent,
     RouterLink,
   ],
   templateUrl: './habitica-tasks.component.html',

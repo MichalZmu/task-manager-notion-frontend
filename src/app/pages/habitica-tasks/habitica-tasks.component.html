@@ -371,14 +371,22 @@
                 Ukończone
               </button>
               @if (activeType() === 'todos') {
-                <button
-                  type="button"
-                  [class.active]="onlyDue()"
-                  [attr.aria-pressed]="onlyDue()"
-                  (click)="toggleDueFilter()"
-                >
-                  Tylko na dziś
-                </button>
+                <div class="label-with-help">
+                  <button
+                    type="button"
+                    [class.active]="onlyDue()"
+                    [attr.aria-pressed]="onlyDue()"
+                    aria-describedby="todo-due-filter-hint"
+                    (click)="toggleDueFilter()"
+                  >
+                    Tylko na dziś
+                  </button>
+                  <app-info-tooltip
+                    label="Co pokazuje filtr Tylko na dziś"
+                    text="Pokazuje zadania z terminem na dzisiaj. Pomija zaległe zadania i zadania bez terminu."
+                    descriptionId="todo-due-filter-hint"
+                  />
+                </div>
               }
             </div>
           </div>

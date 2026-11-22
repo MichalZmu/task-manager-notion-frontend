@@ -20,6 +20,8 @@ import { Observable, firstValueFrom, from, map, mergeMap, toArray } from 'rxjs';
 import { ButtonComponent } from '../../../components/button/button.component';
 import { AuthService } from '../../../services/auth.service';
 import { CardDetails, CardDraft, MyTasksService } from '../../../services/my-tasks.service';
+import { CardFieldsComponent } from '../card-fields/card-fields.component';
+import { CardPlanning, emptyCardPlanning } from '../../../services/my-tasks.service';
 import { fromEditorData, toEditorData } from './card-editor.adapter';
 
 const imageTypes = ['image/png', 'image/jpeg', 'image/webp'];
@@ -28,7 +30,7 @@ const saveDelay = 550;
 
 @Component({
   selector: 'app-own-card-details',
-  imports: [ButtonComponent],
+  imports: [ButtonComponent, CardFieldsComponent],
   templateUrl: './card-details.component.html',
   styleUrl: './card-details.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -53,7 +55,9 @@ export class OwnCardDetailsComponent {
   private inFlight?: Promise<boolean>;
   private destroyed = false;
 
+  private planningError = '';
   readonly title = signal('');
+  readonly planning = signal<CardPlanning>(emptyCardPlanning());
   readonly loading = signal(false);
   readonly ready = signal(false);
   readonly loadError = signal('');
@@ -118,6 +122,7 @@ export class OwnCardDetailsComponent {
       if (!this.active()) return;
       for (const { id, blob } of images) this.imageUrls.set(id, URL.createObjectURL(blob));
       this.title.set(card.title);
+      this.planning.set(card.planning ?? emptyCardPlanning());
       this.saved = card;
       this.confirmed.emit(card);
 
@@ -165,6 +170,16 @@ export class OwnCardDetailsComponent {
     } finally {
       if (this.active()) this.loading.set(false);
     }
+  }
+
+  setPlanningValidation(error: string) {
+    this.planningError = error;
+    this.changed();
+  }
+
+  setPlanning(value: CardPlanning) {
+    this.planning.set(value);
+    this.changed();
   }
 
   setTitle(value: string) {
@@ -232,10 +247,16 @@ export class OwnCardDetailsComponent {
     try {
       const title = this.title().trim();
       if (!title) throw new Error('Podaj tytuł zadania.');
+      if (this.planningError) throw new Error(this.planningError);
       const content = fromEditorData(this.document, await this.editor.save());
       if (!this.active()) return false;
       if (this.uploading()) return false;
-      draft = { title, content, version: this.saved.version };
+      draft = {
+        title,
+        content,
+        planning: structuredClone(this.planning()),
+        version: this.saved.version,
+      };
       if (this.sameDraft(draft, this.saved)) {
         this.confirmedRevision = revision;
       } else {
@@ -252,7 +273,12 @@ export class OwnCardDetailsComponent {
       return true;
     } catch (error) {
       if (!this.active()) return false;
-      if (draft && error instanceof HttpErrorResponse && error.status === 409) {
+      if (
+        draft &&
+        error instanceof HttpErrorResponse &&
+        error.status === 409 &&
+        error.error?.code !== 'TAG_CONFIGURATION_CHANGED'
+      ) {
         // The previous attempt may have succeeded even if its response was lost.
         try {
           const { card } = await this.request(this.api.getDetails(this.token(), this.cardId()));
@@ -336,7 +362,12 @@ export class OwnCardDetailsComponent {
   }
 
   private sameDraft(a: CardDraft, b: CardDraft) {
-    return a.title === b.title && JSON.stringify(a.content) === JSON.stringify(b.content);
+    return (
+      a.title === b.title &&
+      JSON.stringify(a.content) === JSON.stringify(b.content) &&
+      JSON.stringify(a.planning ?? emptyCardPlanning()) ===
+        JSON.stringify(b.planning ?? emptyCardPlanning())
+    );
   }
 
   private message(error: unknown, fallback: string) {

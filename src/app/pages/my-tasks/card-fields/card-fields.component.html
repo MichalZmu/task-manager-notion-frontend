@@ -1,0 +1,276 @@
+@if (planning(); as values) {
+  <fieldset class="planning" [disabled]="disabled() || busy()">
+    <legend>Dane do planowania</legend>
+    <div class="planning-grid">
+      <div class="field">
+        <label [for]="prefix + '-date'">Termin</label>
+        <input
+          #dueDate
+          [id]="prefix + '-date'"
+          type="date"
+          [value]="values.dueDate ?? ''"
+          (change)="date(dueDate.value)"
+        />
+      </div>
+      <div class="field">
+        <label [for]="prefix + '-time'">Godzina (opcjonalnie)</label>
+        <input
+          #dueTime
+          [id]="prefix + '-time'"
+          type="time"
+          [disabled]="!values.dueDate"
+          [value]="values.dueTime ?? ''"
+          (change)="update({ dueTime: dueTime.value || null })"
+        />
+      </div>
+      <div class="field">
+        <div class="label-with-help">
+          <label [for]="prefix + '-priority'">Priorytet</label>
+          <app-info-tooltip
+            label="Jak działa priorytet karty"
+            text="Określa ważność zadania. Przypięcie do «Trzech priorytetów» wykonujesz osobno."
+            [descriptionId]="prefix + '-priority-hint'"
+          />
+        </div>
+        <div class="priority-select">
+          <select
+            #prioritySelect
+            [attr.aria-describedby]="prefix + '-priority-hint'"
+            [id]="prefix + '-priority'"
+            [value]="values.priority ?? ''"
+            (change)="priority(prioritySelect.value)"
+          >
+            <option value="">Bez priorytetu</option>
+            <option value="low">Niski</option>
+            <option value="medium">Średni</option>
+            <option value="high">Wysoki</option>
+          </select>
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </div>
+      </div>
+      <div class="field">
+        <div class="label-with-help">
+          <label [for]="prefix + '-estimate'">Estymata</label>
+          <app-info-tooltip
+            label="Jak wpisać estymatę"
+            [text]="estimateHint"
+            [descriptionId]="prefix + '-estimate-hint'"
+          />
+        </div>
+        <input
+          #estimateInput
+          [id]="prefix + '-estimate'"
+          type="text"
+          placeholder="np. 1h 30min"
+          [value]="estimateValue()"
+          [attr.aria-invalid]="estimateError() ? true : null"
+          [attr.aria-describedby]="
+            prefix + '-estimate-hint' + (estimateError() ? ' ' + prefix + '-estimate-error' : '')
+          "
+          (change)="estimate(estimateInput.value)"
+          (keydown.enter)="estimate(estimateInput.value)"
+        />
+        @if (estimateError()) {
+          <p class="notice" role="alert" [id]="prefix + '-estimate-error'">{{ estimateError() }}</p>
+        }
+      </div>
+    </div>
+    <div class="actions">
+      @if (values.dueDate) {
+        <button type="button" appButton="text" (click)="date('')">Wyczyść termin</button>
+      }
+      @if (values.dueTime) {
+        <button type="button" appButton="text" (click)="update({ dueTime: null })">
+          Usuń godzinę
+        </button>
+      }
+      @if (values.estimateMinutes) {
+        <button type="button" appButton="text" (click)="update({ estimateMinutes: null })">
+          Wyczyść estymatę
+        </button>
+      }
+    </div>
+  </fieldset>
+}
+<section class="tags" aria-label="Pola typu tag">
+  <div class="label-with-help">
+    <strong>Pola i tagi</strong>
+    <app-info-tooltip
+      label="Jak działają pola i tagi"
+      text="Pola i dostępne tagi są wspólne dla wszystkich Twoich kart. Każda karta ma własne przypisania."
+    />
+  </div>
+  @if (!loaded() && !error()) {
+    <p role="status">Wczytywanie pól…</p>
+  }
+  @if (error()) {
+    <div class="notice" role="alert">
+      <span>{{ error() }}</span
+      ><button type="button" appButton="outlined" [disabled]="busy()" (click)="load()">
+        Odśwież pola
+      </button>
+    </div>
+  }
+  @if (planning() && loaded()) {
+    @for (field of fields(); track field.id) {
+      <fieldset [disabled]="disabled() || busy()">
+        <legend>{{ field.name }}</legend>
+        <div class="tag-options">
+          @for (tag of field.tags; track tag.id) {
+            <label class="tag-choice"
+              ><input
+                type="checkbox"
+                [checked]="selected(field.id, tag.id)"
+                (change)="toggle(field.id, tag.id)"
+              /><span>{{ tag.name }}</span></label
+            >
+          } @empty {
+            <p class="hint">Brak tagów. Dodaj wartości w konfiguracji poniżej.</p>
+          }
+        </div>
+      </fieldset>
+    } @empty {
+      <p class="hint">Dodaj własne pole, np. „Projekt” lub „Nagroda”.</p>
+    }
+  }
+  @if (loaded()) {
+    <details class="configuration" [open]="!planning()">
+      <summary>Zarządzaj polami i tagami</summary>
+      @for (field of fields(); track field.id) {
+        <section class="field-config" [attr.aria-label]="field.name">
+          <form
+            class="name-form"
+            (submit)="
+              $event.preventDefault();
+              change({ action: 'renameField', fieldId: field.id, name: fieldName.value })
+            "
+          >
+            <label [for]="prefix + field.id">Nazwa pola</label>
+            <div class="actions">
+              <input
+                #fieldName
+                [id]="prefix + field.id"
+                required
+                maxlength="120"
+                [value]="field.name"
+                [disabled]="busy() || disabled()"
+              /><button type="submit" appButton="outlined" [disabled]="busy() || disabled()">
+                Zmień nazwę</button
+              ><button
+                type="button"
+                appButton="text"
+                [disabled]="busy() || disabled()"
+                (click)="change({ action: 'deleteField', fieldId: field.id })"
+              >
+                Usuń pole
+              </button>
+            </div>
+          </form>
+          @for (tag of field.tags; track tag.id) {
+            <form
+              class="name-form"
+              (submit)="
+                $event.preventDefault();
+                change({
+                  action: 'renameTag',
+                  fieldId: field.id,
+                  tagId: tag.id,
+                  name: tagName.value,
+                })
+              "
+            >
+              <label [for]="prefix + tag.id">Nazwa tagu</label>
+              <div class="actions">
+                <input
+                  #tagName
+                  [id]="prefix + tag.id"
+                  required
+                  maxlength="120"
+                  [value]="tag.name"
+                  [disabled]="busy() || disabled()"
+                /><button type="submit" appButton="outlined" [disabled]="busy() || disabled()">
+                  Zmień</button
+                ><button
+                  type="button"
+                  appButton="text"
+                  [disabled]="busy() || disabled()"
+                  (click)="change({ action: 'deleteTag', fieldId: field.id, tagId: tag.id })"
+                >
+                  Usuń tag
+                </button>
+              </div>
+            </form>
+          }
+          <form
+            class="name-form"
+            (submit)="
+              $event.preventDefault();
+              change({ action: 'addTag', fieldId: field.id, name: newTag.value }, newTag)
+            "
+          >
+            <label [for]="prefix + field.id + '-new'">Nowy tag w polu „{{ field.name }}”</label>
+            <div class="actions">
+              <input
+                #newTag
+                [id]="prefix + field.id + '-new'"
+                required
+                maxlength="120"
+                [disabled]="busy() || disabled()"
+              /><button type="submit" appButton="outlined" [disabled]="busy() || disabled()">
+                Dodaj tag
+              </button>
+            </div>
+          </form>
+        </section>
+      }
+      <form
+        class="name-form"
+        (submit)="
+          $event.preventDefault(); change({ action: 'addField', name: newField.value }, newField)
+        "
+      >
+        <label [for]="prefix + '-new-field'">Nazwa nowego pola</label>
+        <div class="actions">
+          <input
+            #newField
+            [id]="prefix + '-new-field'"
+            placeholder="np. Projekt"
+            required
+            maxlength="120"
+            [disabled]="busy() || disabled()"
+          /><button type="submit" appButton="outlined" [disabled]="busy() || disabled()">
+            Dodaj pole
+          </button>
+        </div>
+      </form>
+    </details>
+  }
+  @if (pendingDelete(); as pending) {
+    <div #confirmation class="confirmation" role="alert" tabindex="-1">
+      <p>
+        Usunięcie {{ pending.action === 'deleteField' ? 'pola i jego tagów' : 'tagu' }} usunie też
+        przypisania ze wszystkich kart, także z archiwum. Kontynuować?
+      </p>
+      <div class="actions">
+        <button
+          type="button"
+          appButton="danger"
+          [disabled]="busy() || disabled()"
+          (click)="change(pending)"
+        >
+          Usuń wraz z przypisaniami</button
+        ><button
+          type="button"
+          appButton="outlined"
+          [disabled]="busy()"
+          (click)="pendingDelete.set(null)"
+        >
+          Anuluj
+        </button>
+      </div>
+    </div>
+  }
+  <p class="hint" role="status">{{ message() }}</p>
+</section>

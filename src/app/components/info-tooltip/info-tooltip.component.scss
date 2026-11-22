@@ -1,0 +1,23 @@
+:host {
+  display: inline-flex;
+  flex: none;
+  vertical-align: middle;
+}
+.info-trigger.p-button {
+  flex: none;
+  width: var(--space-6);
+  height: var(--space-6);
+  min-height: var(--space-6);
+  margin: 0;
+  padding: 0;
+  color: var(--text-secondary);
+
+  svg {
+    width: var(--space-4);
+    height: var(--space-4);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+  }
+}

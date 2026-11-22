@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { providePrimeNG } from 'primeng/config';
-import { of } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import MyPreset from '../../../../assets/scss/myPreset';
 import { AuthService } from '../../../services/auth.service';
 import { CardDetails, MyTasksService } from '../../../services/my-tasks.service';
@@ -39,7 +39,14 @@ describe('OwnCardDetailsComponent', () => {
         provideNoopAnimations(),
         providePrimeNG({ theme: { preset: MyPreset } }),
         { provide: AuthService, useValue: { getToken: () => 'test' } },
-        { provide: MyTasksService, useValue: { getDetails: () => of({ card }) } },
+        {
+          provide: MyTasksService,
+          useValue: {
+            getDetails: () => of({ card }),
+            getTagFields: () => of({ fields: [] }),
+            fieldChanges$: new Subject(),
+          },
+        },
       ],
     });
     const fixture = TestBed.createComponent(TaskEditorHost);
@@ -64,6 +71,7 @@ describe('OwnCardDetailsComponent', () => {
     drawer.style.height = '38rem';
     expect(host.querySelector('.tools')).toBeNull();
     expect(editorRoot.getBoundingClientRect().height).toBeCloseTo(editor.clientHeight, 0);
+    content.scrollTop = content.scrollHeight;
     expect(editor.getBoundingClientRect().bottom).toBeCloseTo(
       content.getBoundingClientRect().bottom - parseFloat(getComputedStyle(content).paddingBottom),
       0,
@@ -99,5 +107,132 @@ describe('OwnCardDetailsComponent', () => {
       const hit = document.elementFromPoint(x + width / 2, y + height / 2);
       expect(choice.contains(hit)).withContext(choice.textContent).toBeTrue();
     }
+  });
+  it('autosaves planning with the card content, keeps failed edits and clears optional values', async () => {
+    let stored: CardDetails = {
+      id: 'task',
+      columnId: 'todo',
+      title: 'Zadanie',
+      version: 0,
+      content: {
+        schemaVersion: 1,
+        blocks: [{ id: 'note', type: 'text', text: 'Zachowana treść' }],
+      },
+    };
+    let rejectWrites = false;
+    const saveDetails = jasmine.createSpy('saveDetails').and.callFake((_token, _id, draft) => {
+      if (rejectWrites) return throwError(() => new Error('Brak połączenia'));
+      stored = { ...stored, ...structuredClone(draft), version: stored.version + 1 };
+      return of({ card: structuredClone(stored) });
+    });
+    TestBed.configureTestingModule({
+      providers: [
+        provideNoopAnimations(),
+        providePrimeNG({ theme: { preset: MyPreset } }),
+        { provide: AuthService, useValue: { getToken: () => 'test' } },
+        {
+          provide: MyTasksService,
+          useValue: {
+            getDetails: () => of({ card: structuredClone(stored) }),
+            getTagFields: () =>
+              of({
+                fields: [
+                  {
+                    id: 'project',
+                    name: 'Projekt',
+                    tags: [
+                      { id: 'home', name: 'Dom' },
+                      { id: 'work', name: 'Praca' },
+                    ],
+                  },
+                ],
+              }),
+            fieldChanges$: new Subject(),
+            saveDetails,
+          },
+        },
+      ],
+    });
+    const fixture = TestBed.createComponent(TaskEditorHost);
+    const host: HTMLElement = fixture.nativeElement;
+    fixture.detectChanges();
+    for (
+      let attempt = 0;
+      attempt < 100 && !host.querySelector('.editor:not([hidden])');
+      attempt++
+    ) {
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      fixture.detectChanges();
+    }
+    const change = (selector: string, value: string) => {
+      const control = host.querySelector<HTMLInputElement | HTMLSelectElement>(selector)!;
+      control.value = value;
+      control.dispatchEvent(
+        new Event(
+          control instanceof HTMLInputElement && control.type === 'number' ? 'input' : 'change',
+          { bubbles: true },
+        ),
+      );
+      fixture.detectChanges();
+    };
+    const settle = async () => {
+      await new Promise((resolve) => setTimeout(resolve, 700));
+      fixture.detectChanges();
+    };
+    change('input[type=date]', '2026-12-01');
+    change('input[type=time]', '14:30');
+    change('select', 'high');
+    change('input[id$="-estimate"]', '45 min');
+    for (
+      let attempt = 0;
+      attempt < 100 && host.querySelectorAll('input[type=checkbox]').length < 2;
+      attempt++
+    ) {
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      fixture.detectChanges();
+    }
+    const checkboxes = host.querySelectorAll<HTMLInputElement>('input[type=checkbox]');
+    checkboxes[0].click();
+    fixture.detectChanges();
+    checkboxes[1].click();
+    fixture.detectChanges();
+    await settle();
+    expect(stored.planning).toEqual({
+      dueDate: '2026-12-01',
+      dueTime: '14:30',
+      priority: 'high',
+      estimateMinutes: 45,
+      tags: [{ fieldId: 'project', tagIds: ['home', 'work'] }],
+    });
+    expect(stored.content.blocks).toEqual([{ id: 'note', type: 'text', text: 'Zachowana treść' }]);
+    rejectWrites = true;
+    change('input[id$="-estimate"]', '1h 30min');
+    await settle();
+    expect(host.querySelector('.save-state')?.textContent).toContain('Zmiany niezapisane');
+    expect(stored.planning?.estimateMinutes).toBe(45);
+    expect(host.querySelector<HTMLInputElement>('input[id$="-estimate"]')!.value).toBe('1h 30min');
+    rejectWrites = false;
+    Array.from(host.querySelectorAll('button'))
+      .find((button) => button.textContent?.includes('Ponów zapis'))!
+      .click();
+    await settle();
+    expect(stored.planning?.estimateMinutes).toBe(90);
+    change('input[type=time]', '');
+    await settle();
+    expect(stored.planning?.dueDate).toBe('2026-12-01');
+    expect(stored.planning?.dueTime).toBeNull();
+    change('input[type=date]', '');
+    change('select', '');
+    Array.from(host.querySelectorAll('button'))
+      .find((button) => button.textContent?.includes('Wyczyść estymatę'))!
+      .click();
+    await settle();
+    expect(stored.planning).toEqual({
+      dueDate: null,
+      dueTime: null,
+      priority: null,
+      estimateMinutes: null,
+      tags: [{ fieldId: 'project', tagIds: ['home', 'work'] }],
+    });
   });
 });

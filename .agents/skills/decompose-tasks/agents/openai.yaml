@@ -1,4 +1,0 @@
-interface:
-  display_name: "Dekompozycja zadań"
-  short_description: "Przełóż wynik refinementu na zadania implementacyjne"
-  default_prompt: "Użyj $decompose-tasks, aby przełożyć wynik user-story-refinement na zadania implementacyjne z kryteriami, zależnościami i pokryciem wymagań, zapisane w pliku Markdown."

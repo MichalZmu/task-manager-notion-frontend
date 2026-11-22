@@ -36,9 +36,28 @@
         >Archiwum</a
       >
       <a appButton="outlined" routerLink="/today">Dzisiaj</a>
+      <button
+        type="button"
+        appButton="outlined"
+        [attr.aria-expanded]="fieldsSettingsOpen()"
+        aria-controls="board-field-settings"
+        (click)="fieldsSettingsOpen.set(!fieldsSettingsOpen())"
+      >
+        Ustawienia pól
+      </button>
     </nav>
   }
 
+  @if (hasSession() && fieldsSettingsOpen()) {
+    <section
+      id="board-field-settings"
+      class="card field-settings"
+      aria-label="Ustawienia pól tablicy"
+    >
+      <h2>Pola kart</h2>
+      <app-card-fields [token]="settingsToken()" />
+    </section>
+  }
   <p class="sr-only" aria-live="polite" aria-atomic="true">
     {{ saving() ? 'Zapisywanie zmian…' : announcement() }}
   </p>

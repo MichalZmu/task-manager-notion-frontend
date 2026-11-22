@@ -106,9 +106,17 @@
           </div>
 
           <div class="form-group">
-            <label for="todo-target">Cel liczby To Do</label>
+            <div class="label-with-help">
+              <label for="todo-target">Cel liczby To Do</label>
+              <app-info-tooltip
+                label="Jak działa cel liczby To Do"
+                text="Cel porównujemy z liczbą ukończonych To Do na liście Habitiki, a nie z liczbą ukończonych dzisiaj."
+                descriptionId="todo-target-hint"
+              />
+            </div>
             <input
               id="todo-target"
+              aria-describedby="todo-target-hint"
               type="number"
               [value]="todoTarget() ?? ''"
               (input)="updateTodoTarget($event)"
@@ -133,9 +141,17 @@
           </div>
 
           <div class="form-group">
-            <label for="consistency-target">Dni konsekwencji w tygodniu</label>
+            <div class="label-with-help">
+              <label for="consistency-target">Dni konsekwencji w tygodniu</label>
+              <app-info-tooltip
+                label="Jak liczymy dni konsekwencji"
+                text="Cel liczby aktywnych dni od poniedziałku do niedzieli. Nie oznacza serii kolejnych dni."
+                descriptionId="consistency-target-hint"
+              />
+            </div>
             <input
               id="consistency-target"
+              aria-describedby="consistency-target-hint"
               type="number"
               [value]="consistencyDaysTarget() ?? ''"
               (input)="updateConsistencyDaysTarget($event)"

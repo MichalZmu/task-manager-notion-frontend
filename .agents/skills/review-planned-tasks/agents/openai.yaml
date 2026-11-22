@@ -1,4 +1,0 @@
-interface:
-  display_name: "Przegląd zaplanowanych zadań"
-  short_description: "Doprecyzuj zadania i oszacuj czas wykonania"
-  default_prompt: "Użyj $review-planned-tasks, aby sprawdzić jasność moich zaplanowanych zadań, wyjaśnić niejasności i uzupełnić estymowany czas wykonania."

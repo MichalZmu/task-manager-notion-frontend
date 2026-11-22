@@ -151,3 +151,11 @@ button[type='submit']:disabled {
     grid-template-columns: 1fr;
   }
 }
+
+.form-group > .label-with-help {
+  margin-bottom: var(--space-2);
+
+  label {
+    margin: 0;
+  }
+}

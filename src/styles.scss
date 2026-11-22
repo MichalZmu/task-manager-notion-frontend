@@ -127,3 +127,10 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+.label-with-help {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--space-6);
+}

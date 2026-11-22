@@ -1,0 +1,23 @@
+<button
+  type="button"
+  appButton="text"
+  class="info-trigger"
+  [attr.aria-label]="label()"
+  [pTooltip]="text()"
+  tooltipEvent="focus"
+  tooltipPosition="top"
+  [autoHide]="false"
+  appendTo="body"
+  (mouseenter)="tooltip().activate()"
+  (mouseleave)="tooltip().onMouseLeave($event)"
+  (click)="tooltip().activate()"
+  (keydown.escape)="dismiss($event)"
+>
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 11v6M12 7h.01" />
+  </svg>
+</button>
+@if (descriptionId()) {
+  <span hidden [id]="descriptionId()">{{ text() }}</span>
+}

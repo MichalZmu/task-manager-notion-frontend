@@ -1,3 +1,4 @@
+import { InfoTooltipComponent } from '../info-tooltip/info-tooltip.component';
 import { ChangeDetectionStrategy, Component, effect, input, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DatePickerModule } from 'primeng/datepicker';
@@ -7,7 +8,7 @@ import { ButtonComponent } from '../button/button.component';
 
 @Component({
   selector: 'app-progress-entry-form',
-  imports: [FormsModule, DatePickerModule, ButtonComponent],
+  imports: [FormsModule, DatePickerModule, ButtonComponent, InfoTooltipComponent],
   templateUrl: './progress-entry-form.component.html',
   styleUrl: './progress-entry-form.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

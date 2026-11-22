@@ -19,19 +19,29 @@
           required
         />
       </div>
-      <label
-        >Czas <span class="optional">(opcjonalnie)</span>
-        <span class="time-input"
-          ><input
+      <div class="date-field">
+        <div class="label-with-help">
+          <label for="progress-duration">Czas <span class="optional">(opcjonalnie)</span></label>
+          <app-info-tooltip
+            label="Co oznacza czas w dzienniku postępów"
+            text="Ręcznie wpisany czas dotyczy tego wpisu. Nie zwiększa czasu zapisanego przez Pomodoro."
+            descriptionId="progress-duration-hint"
+          />
+        </div>
+        <span class="time-input">
+          <input
+            id="progress-duration"
             type="number"
             name="duration"
             [(ngModel)]="durationMinutes"
             min="1"
             step="1"
             placeholder="np. 45"
-          /><span>min</span></span
-        >
-      </label>
+            aria-describedby="progress-duration-hint"
+          />
+          <span>min</span>
+        </span>
+      </div>
     </div>
     <label
       >Opis wykonanej pracy

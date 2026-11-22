@@ -255,3 +255,9 @@ button.add-card {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+.field-settings {
+  max-width: 48rem;
+  padding: var(--space-6);
+  margin-block-end: var(--space-4);
+}

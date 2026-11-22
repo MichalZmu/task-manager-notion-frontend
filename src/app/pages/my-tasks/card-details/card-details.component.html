@@ -22,6 +22,13 @@
       (input)="setTitle(titleInput.value)"
     />
 
+    <app-card-fields
+      [token]="token()"
+      [planning]="planning()"
+      [disabled]="closing()"
+      (planningChange)="setPlanning($event)"
+      (validationChange)="setPlanningValidation($event)"
+    />
     <p class="hint">Wklej obraz lub dodaj go przez „+”. PNG, JPEG lub WebP do 5 MB.</p>
   }
   <div

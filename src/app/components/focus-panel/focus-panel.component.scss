@@ -90,3 +90,8 @@ form {
     width: 100%;
   }
 }
+
+.phase-field {
+  display: grid;
+  gap: var(--space-2);
+}

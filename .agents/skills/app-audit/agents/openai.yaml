@@ -1,4 +1,0 @@
-interface:
-  display_name: "Analiza aplikacji"
-  short_description: "Przegląd funkcji, użyteczności i jakości kodu"
-  default_prompt: "Użyj $app-audit, aby przejść przez całą aplikację i przygotować raport braków funkcjonalnych, problemów użyteczności oraz problemów technicznych z dowodami i priorytetami."

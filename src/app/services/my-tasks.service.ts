@@ -37,12 +37,40 @@ export interface CardContent {
   blocks: CardBlock[];
 }
 
+export interface TagField {
+  id: string;
+  name: string;
+  tags: { id: string; name: string }[];
+}
+export interface CardPlanning {
+  dueDate: string | null;
+  dueTime: string | null;
+  priority: 'low' | 'medium' | 'high' | null;
+  estimateMinutes: number | null;
+  tags: { fieldId: string; tagIds: string[] }[];
+}
+export const emptyCardPlanning = (): CardPlanning => ({
+  dueDate: null,
+  dueTime: null,
+  priority: null,
+  estimateMinutes: null,
+  tags: [],
+});
+export type TagFieldChange =
+  | { action: 'addField'; name: string }
+  | { action: 'renameField'; fieldId: string; name: string }
+  | { action: 'deleteField'; fieldId: string; confirm?: boolean }
+  | { action: 'addTag'; fieldId: string; name: string }
+  | { action: 'renameTag'; fieldId: string; tagId: string; name: string }
+  | { action: 'deleteTag'; fieldId: string; tagId: string; confirm?: boolean };
+
 export interface CardDetails extends OwnTaskCard {
+  planning?: CardPlanning;
   version: number;
   content: CardContent;
 }
 
-export type CardDraft = Pick<CardDetails, 'title' | 'version' | 'content'>;
+export type CardDraft = Pick<CardDetails, 'title' | 'version' | 'content' | 'planning'>;
 
 @Injectable({ providedIn: 'root' })
 export class MyTasksService {
@@ -52,8 +80,19 @@ export class MyTasksService {
     cardId?: string;
     completed?: boolean;
   }>();
+  private readonly fieldChanges = new Subject<{ token: string; fields: TagField[] }>();
+  readonly fieldChanges$ = this.fieldChanges.asObservable();
   readonly focusChanges$ = this.focusChanges.asObservable();
   private readonly base = `${environment.apiUrl}/api/my-tasks`;
+
+  getTagFields(token: string) {
+    return this.http.get<{ fields: TagField[] }>(`${this.base}/fields`, this.options(token));
+  }
+  changeTagFields(token: string, change: TagFieldChange) {
+    return this.http
+      .post<{ fields: TagField[] }>(`${this.base}/fields`, change, this.options(token))
+      .pipe(tap(({ fields }) => this.fieldChanges.next({ token, fields })));
+  }
 
   load(token: string) {
     return this.http.get<{ board: MyTasksBoard }>(this.base, this.options(token));

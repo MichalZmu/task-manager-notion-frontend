@@ -116,18 +116,30 @@
   <details>
     <summary>Długość faz</summary>
     <form (ngSubmit)="saveSettings()" class="actions">
-      <label
-        >Praca (1–120 min)<input
+      <div class="phase-field">
+        <div class="label-with-help">
+          <label for="focus-work-minutes">Praca (1–120 min)</label>
+          <app-info-tooltip
+            label="Jak działa zmiana długości faz Pomodoro"
+            text="Zmiany dotyczą kolejnych faz. Nie zmieniają długości trwającej sesji."
+            descriptionId="focus-phase-length-hint"
+          />
+        </div>
+        <input
+          id="focus-work-minutes"
           name="workMinutes"
           type="number"
           min="1"
           max="120"
           step="1"
           [(ngModel)]="workMinutes"
+          aria-describedby="focus-phase-length-hint"
           required
-      /></label>
+        />
+      </div>
       <label
         >Przerwa (1–60 min)<input
+          aria-describedby="focus-phase-length-hint"
           name="breakMinutes"
           type="number"
           min="1"
@@ -139,7 +151,6 @@
       <button type="submit" [disabled]="!validSettings() || productivity.preferencesSaving() > 0">
         Zapisz długości
       </button>
-      <small>Zmiany dotyczą kolejnych faz.</small>
     </form>
     @if (productivity.preferencesSaving()) {
       <p role="status">Zapisywanie długości…</p>

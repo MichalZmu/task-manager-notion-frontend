@@ -48,6 +48,8 @@ describe('My Tasks sidebar', () => {
         {
           provide: MyTasksService,
           useValue: {
+            fieldChanges$: new Subject(),
+            getTagFields: () => of({ fields: [] }),
             focusChanges$: EMPTY,
             load: () =>
               of({
