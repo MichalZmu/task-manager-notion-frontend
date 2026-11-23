@@ -27,7 +27,13 @@ repozytorium. Dotyczy to również merge PR do `main`. PR, ręczne uruchomienie 
 nieudane, pominięte lub anulowane testy nie uruchamiają publikacji.
 
 Publikowany jest dokładny `head_sha` sprawdzonego przebiegu CI. Osobny runner
-odtwarza produkcyjny build z lockfile, używa Vercel CLI 50.5.0 i sprawdza artefakt.
+odtwarza produkcyjny build `npm run build` z lockfile, używa Vercel CLI 66.6.0
+i sprawdza artefakt. Statyczne pliki są pakowane w Build Output API v3 wraz
+z regułą SPA i nagłówkiem wspierającym okno Google. `.vercel/project.json`
+zawiera tylko identyfikatory projektu i zespołu. Nie pobieramy ustawień konta
+przez `vercel pull`, które nie obsługuje poprawnie tokenów ograniczonych do
+projektu. Kompilacja korzysta z publicznego `environment.prod.ts`; token jest
+udostępniany wyłącznie krokowi publikacji, po zakończeniu builda.
 Bezpośrednio przed publikacją sprawdza, czy SHA nadal jest aktualnym `main`;
 starsze przebiegi pomija. Wdrożenia są serializowane i trwający deploy nie jest
 anulowany przez kolejne zmiany. Po publikacji sprawdzany jest `/auth/login`.
