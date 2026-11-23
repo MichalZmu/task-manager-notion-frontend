@@ -2,7 +2,10 @@
 
 Wymagane: Node.js 22, npm i Chrome/Chromium. Dla domyślnego środowiska E2E
 potrzebny jest działający Docker lub zgodne środowisko obsługiwane przez Testcontainers.
-Pierwsze uruchomienie pobiera obraz `mongo:7.0.16` i przeglądarkę.
+Pierwsze uruchomienie lokalne pobiera obraz `mongo:7.0.16` i przeglądarkę.
+CI na Ubuntu 24.04 używa Chrome dostarczonego z obrazem runnera i izolowanej
+sesji agent-browser, bez dodatkowego pobierania Chromium i pakietów APT.
+Brak Chrome przerywa E2E; nie pomija testów.
 
 ## Kontrole lokalne
 
@@ -128,3 +131,6 @@ Workflow uruchamia osobne kontrole typów, ESLint, builda, infrastruktury,
 testów jednostkowych i E2E; backend dodatkowo integracje. Starsze przebiegi tego
 samego PR są anulowane. Workflow ma tylko uprawnienie `contents: read` i nie wdraża
 aplikacji. Wymagane statusy blokujące merge trzeba ustawić w regułach gałęzi GitHub.
+
+Automatyczny deploy produkcyjny działa w osobnym workflow `deploy.yml` po pełnym
+sukcesie CI dla `push` na `main`. Szczegóły: [wdrażanie](deployment.md).
