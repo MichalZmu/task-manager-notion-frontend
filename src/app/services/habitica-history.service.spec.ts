@@ -43,6 +43,36 @@ describe('Account scoped history reads', () => {
     http = TestBed.inject(HttpTestingController);
   });
   afterEach(() => http.verify());
+  it('adds ranges only when both endpoints are supplied and supports direct default reads', () => {
+    service.getHistory().subscribe();
+    http.expectOne((r) => r.url.endsWith('/history')).flush({ data: [] });
+    service.getHistory(['todo'], 20, '2026-01-01', '2026-02-01').subscribe();
+    const ranged = http.expectOne((r) => r.url.endsWith('/history'));
+    expect(ranged.request.params.get('start')).toBe('2026-01-01');
+    ranged.flush({ data: [] });
+    service.getHistory([], 20, '2026-01-01').subscribe();
+    http.expectOne((r) => r.url.endsWith('/history')).flush({ data: [] });
+    service.getSummary('2026-01-01', '2026-02-01').subscribe();
+    http.expectOne((r) => r.url.endsWith('/summary')).flush({});
+    service.getSummary('2026-01-01').subscribe();
+    const partial = http.expectOne((r) => r.url.endsWith('/summary'));
+    expect(partial.request.params.has('start')).toBeFalse();
+    partial.flush({});
+  });
+  it('refreshes a visible tab and skips hidden tabs on browser resume events', () => {
+    const refresh = spyOn(service, 'refresh').and.callThrough();
+    const hidden = spyOnProperty(document, 'hidden', 'get').and.returnValue(true);
+    window.dispatchEvent(new Event('focus'));
+    expect(refresh).not.toHaveBeenCalled();
+    hidden.and.returnValue(false);
+    for (const [target, type] of [
+      [window, 'focus'],
+      [window, 'storage'],
+      [document, 'visibilitychange'],
+    ] as const)
+      target.dispatchEvent(new Event(type));
+    expect(refresh).toHaveBeenCalledTimes(3);
+  });
   it('clears displayed A data, cancels its late response, and refetches for a new session of the same account', () => {
     let state: HistoryRead<HabiticaHistoryDto>;
     const subscription = service.watchHistory().subscribe((value) => (state = value));

@@ -168,18 +168,16 @@ describe('Account preferences and persistent Pomodoro', () => {
         { status: 409, statusText: 'conflict' },
       );
     expect(service.focusConfirmed()).toBeFalse();
-    http
-      .expectOne(base + '/api/focus')
-      .flush({
-        session: {
-          ...session,
-          state: 'finished',
-          elapsedMs: 1500000,
-          runningSince: null,
-          version: 4,
-        },
-        serverNow: '2026-10-18T10:25:00Z',
-      });
+    http.expectOne(base + '/api/focus').flush({
+      session: {
+        ...session,
+        state: 'finished',
+        elapsedMs: 1500000,
+        runningSince: null,
+        version: 4,
+      },
+      serverNow: '2026-10-18T10:25:00Z',
+    });
     http
       .expectOne((request) => request.url.endsWith('/focus/summary'))
       .flush({}, { status: 503, statusText: 'offline' });
@@ -200,5 +198,172 @@ describe('Account preferences and persistent Pomodoro', () => {
     request.flush({ session, serverNow: '2026-10-18T10:00:00Z' });
     http.expectOne((request) => request.url.endsWith('/focus/summary')).flush(summary);
     expect(service.hasActiveSession()).toBeTrue();
+  });
+
+  it('retries failed preference reads, ignores superseded failures and restores focus reads', () => {
+    http
+      .expectOne(base + '/api/user/habitica-preferences')
+      .flush({}, { status: 503, statusText: 'offline' });
+    http.expectOne(base + '/api/focus').flush({}, { status: 503, statusText: 'offline' });
+    http.expectOne((r) => r.url.endsWith('/focus/summary')).flush(summary);
+    expect(service.preferencesError()).toContain('odczytać');
+    expect(service.focusConfirmed()).toBeFalse();
+    service.retryPreferences();
+    const old = http.expectOne(base + '/api/user/habitica-preferences');
+    service.loadPreferences();
+    http
+      .expectOne(base + '/api/user/habitica-preferences')
+      .flush({ preferences: defaultPreferences() });
+    old.flush({}, { status: 500, statusText: 'late error' });
+    service.loadFocus();
+    const oldFocus = http.expectOne(base + '/api/focus');
+    service.loadFocus();
+    http
+      .expectOne(base + '/api/focus')
+      .flush({ session: null, serverNow: new Date().toISOString() });
+    oldFocus.flush({}, { status: 500, statusText: 'late error' });
+    expect(service.preferencesError()).toBe('');
+    expect(service.focusError()).toBe('');
+  });
+
+  it('synchronizes storage changes and removes listeners when destroyed', () => {
+    flushReads();
+    token = 'storage-account';
+    window.dispatchEvent(new Event('storage'));
+    flushReads();
+    spyOnProperty(document, 'hidden', 'get').and.returnValue(true);
+    document.dispatchEvent(new Event('visibilitychange'));
+    http.expectNone(base + '/api/focus');
+    TestBed.resetTestingModule();
+    window.dispatchEvent(new Event('storage'));
+  });
+
+  it('ticks remaining time and notices account changes without a browser event', () => {
+    flushReads();
+    TestBed.resetTestingModule();
+    let tick!: () => void;
+    spyOn(window, 'setInterval').and.callFake(((callback: () => void) => {
+      tick = callback;
+      return 986;
+    }) as any);
+    const clear = spyOn(window, 'clearInterval');
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: AuthService, useValue: { getToken: () => token, authChanges$: authChanges } },
+      ],
+    });
+    http = TestBed.inject(HttpTestingController);
+    service = TestBed.inject(ProductivityService);
+    flushReads(session);
+    tick();
+    expect(service.remainingSeconds()).toBeLessThanOrEqual(1200);
+    token = 'timer-account';
+    tick();
+    flushReads();
+    TestBed.resetTestingModule();
+    expect(clear).toHaveBeenCalledWith(986);
+  });
+  it('drops queued writes after account changes and saves Pomodoro and optional preference fields', () => {
+    flushReads();
+    service.patchPreferences({ todos: { due: true } });
+    const old = http.expectOne(base + '/api/user/habitica-preferences');
+    service.patchPreferences({ todos: { due: false } });
+    token = 'next';
+    authChanges.next({});
+    expect(old.cancelled).toBeTrue();
+    flushReads();
+    service.patchPreferences({ pomodoro: { workMinutes: 30 }, todos: undefined });
+    http
+      .expectOne(base + '/api/user/habitica-preferences')
+      .flush({ preferences: defaultPreferences() });
+    expect(service.preferences().pomodoro.workMinutes).toBe(30);
+    token = 'clean';
+    authChanges.next({});
+    flushReads();
+    service.loadPreferences();
+    const preferences = http.expectOne(base + '/api/user/habitica-preferences');
+    service.patchPreferences({ todos: { due: true } });
+    service.loadPreferences();
+    preferences.flush({ preferences: defaultPreferences() });
+    http
+      .expectOne(base + '/api/user/habitica-preferences')
+      .flush({ preferences: defaultPreferences() });
+    token = null;
+    service.patchPreferences({ todos: { due: true } });
+    expect(service.session()).toBeNull();
+    token = 'new';
+    service.refresh();
+    flushReads();
+    token = 'action-account';
+    service.action('pause');
+    flushReads();
+  });
+
+  it('starts breaks with the preceding session and ignores older focus and summary reads', () => {
+    flushReads({ ...session, state: 'finished' });
+    service.start({ id: 'task', type: 'todo' }, 'break');
+    const start = http.expectOne(base + '/api/focus');
+    expect(start.request.body.previousSessionId).toBe(session.id);
+    start.flush({}, { status: 503, statusText: 'Offline' });
+    expect(service.focusError()).toContain('Odtwarzanie');
+    http
+      .expectOne(base + '/api/focus')
+      .flush({ session: null, serverNow: new Date().toISOString() });
+    http.expectOne((r) => r.url.endsWith('/focus/summary')).flush(summary);
+    service.loadFocus();
+    const oldFocus = http.expectOne(base + '/api/focus');
+    service.loadFocus();
+    http
+      .expectOne(base + '/api/focus')
+      .flush({ session: null, serverNow: new Date().toISOString() });
+    oldFocus.flush({ session, serverNow: new Date().toISOString() });
+    expect(service.session()).toBeNull();
+    for (const error of [false, true]) {
+      service.loadSummary();
+      const old = http.expectOne((r) => r.url.endsWith('/focus/summary'));
+      service.loadSummary();
+      http.expectOne((r) => r.url.endsWith('/focus/summary')).flush(summary);
+      if (error) old.flush({}, { status: 503, statusText: 'Old' });
+      else old.flush({ ...summary, minutes: 999 });
+      expect(service.summary()?.minutes).toBe(25);
+    }
+  });
+  it('refreshes an expired running timer once and waits while a focus operation is pending', () => {
+    flushReads(session);
+    const internal = service as any;
+    service.session.set({ ...session, plannedSeconds: 0 });
+    service.focusLoading.set(true);
+    internal.tick();
+    http.expectNone(base + '/api/focus');
+    service.focusLoading.set(false);
+    service.focusPending.set(true);
+    internal.tick();
+    http.expectNone(base + '/api/focus');
+    service.focusPending.set(false);
+    internal.expiryRequested = session.id;
+    internal.tick();
+    http.expectNone(base + '/api/focus');
+    internal.expiryRequested = '';
+    internal.tick();
+    const request = http.expectOne(base + '/api/focus');
+    internal.tick();
+    request.flush({ session: null, serverNow: new Date().toISOString() });
+    http.expectOne((r) => r.url.endsWith('/focus/summary')).flush(summary);
+    expect(service.remainingSeconds()).toBe(0);
+  });
+  it('ignores mutation callbacks from an obsolete account epoch', () => {
+    flushReads(session);
+    for (const error of [false, true]) {
+      service.action('pause');
+      const request = http.expectOne(base + `/api/focus/${session.id}/action`);
+      (service as any).epoch++;
+      if (error) request.flush({}, { status: 503, statusText: 'Old' });
+      else request.flush({ session: null, serverNow: new Date().toISOString() });
+      expect(service.session()?.id).toBe(session.id);
+      expect(service.focusError()).toBe('');
+      service.focusPending.set(false);
+    }
   });
 });

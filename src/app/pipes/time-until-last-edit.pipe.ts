@@ -4,7 +4,7 @@ import { Pipe, PipeTransform } from '@angular/core';
   name: 'timeUntilLastEdit',
 })
 export class TimeUntilLastEditPipe implements PipeTransform {
-  transform(value: string, ...args: unknown[]): string {
+  transform(value: string, ..._args: unknown[]): string {
     const now = new Date().getTime();
     const past = new Date(value).getTime();
 
@@ -18,7 +18,7 @@ export class TimeUntilLastEditPipe implements PipeTransform {
 
     const years = Math.floor(diffMs / year);
     const months = Math.floor((diffMs % year) / month);
-    const days = Math.floor((diffMs % month) / day);
+    const days = Math.floor(((diffMs % year) % month) / day);
     const hours = Math.floor((diffMs % day) / hour);
     const minutes = Math.floor((diffMs % hour) / minute);
 

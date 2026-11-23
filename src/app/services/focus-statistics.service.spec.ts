@@ -187,4 +187,97 @@ describe('Focus statistics state', () => {
     expect(focusDuration(4800)).toBe('1 godz. 20 min');
     expect(focusWeekStart('2027-01-01')).toBe('2026-12-28');
   });
+  it('ignores obsolete failures, distinguishes initial detail failures and discovers unannounced account changes', () => {
+    const oldWeek = weekRequest();
+    state.refresh();
+    weekRequest().flush(report(state.week()));
+    oldWeek.flush({}, { status: 503, statusText: 'Old' });
+    expect(state.error()).toBe('');
+    state.select(state.week(), task);
+    weekRequest().flush(report(state.week()));
+    const oldTask = taskRequest();
+    state.loadDetails();
+    taskRequest().flush({}, { status: 503, statusText: 'Offline' });
+    oldTask.flush({}, { status: 500, statusText: 'Old' });
+    expect(state.detailsError()).toContain('czasu');
+    token = 'unannounced';
+    state.loadDetails();
+    weekRequest().flush(report(state.week()));
+    taskRequest().flush(details(state.week()));
+    token = null;
+    state.refresh();
+    state.refresh();
+    expect(state.report()).toBeNull();
+  });
+
+  it('refreshes on storage, account and visibility events, but not while hidden', () => {
+    weekRequest().flush(report(state.week()));
+    const hidden = spyOnProperty(document, 'hidden', 'get').and.returnValue(true);
+    document.dispatchEvent(new Event('visibilitychange'));
+    http.expectNone((r) => r.url.endsWith('/focus/week'));
+    hidden.and.returnValue(false);
+    document.dispatchEvent(new Event('visibilitychange'));
+    weekRequest().flush(report(state.week()));
+    token = 'storage-account';
+    window.dispatchEvent(new Event('storage'));
+    weekRequest().flush(report(state.week()));
+    token = 'productivity-account';
+    (TestBed.inject(ProductivityService).accountChanged$ as Subject<void>).next();
+    weekRequest().flush(report(state.week()));
+    TestBed.resetTestingModule();
+    window.dispatchEvent(new Event('focus'));
+    window.dispatchEvent(new Event('storage'));
+  });
+
+  it('checks account and calendar changes on its timer and clears the timer on disposal', () => {
+    weekRequest().flush(report(state.week()));
+    TestBed.resetTestingModule();
+    let tick!: () => void;
+    spyOn(window, 'setInterval').and.callFake(((callback: () => void) => {
+      tick = callback;
+      return 987;
+    }) as any);
+    const clear = spyOn(window, 'clearInterval');
+    TestBed.configureTestingModule({
+      providers: [
+        FocusStatisticsService,
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: AuthService, useValue: { authChanges$: authChanges, getToken: () => token } },
+        {
+          provide: ProductivityService,
+          useValue: { accountChanged$: new Subject(), focusSaved$: saved },
+        },
+      ],
+    });
+    http = TestBed.inject(HttpTestingController);
+    state = TestBed.inject(FocusStatisticsService);
+    weekRequest().flush(report(state.week()));
+    tick();
+    http.expectNone((r) => r.url.endsWith('/focus/week'));
+    state.currentWeek.set('1900-01-01');
+    state.week.set('1900-01-01');
+    tick();
+    weekRequest().flush(report(state.week()));
+    expect(state.week()).toBe(focusWeekStart());
+    token = 'timer-account';
+    tick();
+    weekRequest().flush(report(state.week()));
+    TestBed.resetTestingModule();
+    expect(clear).toHaveBeenCalledWith(987);
+  });
+
+  it('deduplicates overlapping sessions when appending history', () => {
+    weekRequest().flush(report(state.week()));
+    state.select(state.week(), task);
+    weekRequest().flush(report(state.week()));
+    const row = { id: 'first' } as FocusTaskStatistics['sessions'][number];
+    taskRequest().flush({ ...details(state.week(), 'next'), sessions: [row] });
+    state.loadDetails(true);
+    state.loadDetails(true);
+    taskRequest().flush({ ...details(state.week()), sessions: [row, { id: 'second' }] });
+    expect(state.details()!.sessions.map((session) => session.id)).toEqual(['first', 'second']);
+    state.loadDetails(true);
+    http.expectNone((r) => r.url.endsWith('/focus/task'));
+  });
 });

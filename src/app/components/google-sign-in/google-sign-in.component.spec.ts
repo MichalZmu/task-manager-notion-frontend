@@ -56,6 +56,70 @@ describe('Google sign in and explicit consent', () => {
     fixture.detectChanges();
     return fixture;
   }
+  it('drops a pending SDK load when cancelled before initialization', async () => {
+    let resolve!: (sdk: any) => void;
+    google.loadSdk.and.returnValue(new Promise((done) => (resolve = done)));
+    const fixture = TestBed.createComponent(GoogleSignInComponent);
+    fixture.detectChanges();
+    fixture.componentInstance.cancel();
+    resolve({ cancel: () => {}, disableAutoSelect: () => {} });
+    await fixture.whenStable();
+    expect(google.begin).not.toHaveBeenCalled();
+  });
+  it('validates attempt generation at each backend callback boundary', async () => {
+    const fixture = await ready(),
+      c = fixture.componentInstance;
+    const active = spyOn(c as any, 'active').and.returnValues(true, false);
+    google.render.calls.reset();
+    await c.start();
+    expect(google.render).not.toHaveBeenCalled();
+    active.and.callThrough();
+    await c.start();
+    active.and.returnValues(true, false);
+    receive('credential');
+    expect(c.email()).toBe('');
+    active.and.callThrough();
+    await c.start();
+    receive('credential');
+    c.acceptTerms = true;
+    active.and.returnValue(false);
+    c.complete();
+    expect(TestBed.inject(AuthService).getToken()).toBeNull();
+    expect(TestBed.inject(Router).navigate).not.toHaveBeenCalled();
+  });
+  it('waits for the Google popup, expires attempts, and displays server and fallback errors', async () => {
+    const fixture = await ready();
+    const waiting = google.render.calls.mostRecent().args[4]!;
+    waiting();
+    expect(fixture.componentInstance.state()).toBe('waiting');
+    waiting();
+    receive('credential');
+    google.complete.and.returnValue(throwError(() => ({})));
+    fixture.componentInstance.acceptTerms = true;
+    fixture.componentInstance.complete();
+    expect(fixture.componentInstance.message()).toContain('serwerem');
+    google.begin.and.returnValue(throwError(() => ({ error: { error: 'Próba odrzucona' } })));
+    await fixture.componentInstance.start();
+    expect(fixture.componentInstance.message()).toBe('Próba odrzucona');
+    google.begin.and.returnValue(of({ ...attempt, expiresAt: new Date(0).toISOString() }));
+    await fixture.componentInstance.start();
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    expect(fixture.componentInstance.message()).toContain('wygasła');
+    waiting();
+    expect(fixture.componentInstance.state()).toBe('error');
+  });
+  it('accepts an existing Google session directly and blocks callbacks while disabled', async () => {
+    const fixture = await ready();
+    fixture.componentRef.setInput('disabled', true);
+    receive('credential');
+    expect(google.verify).not.toHaveBeenCalled();
+    await fixture.componentInstance.start();
+    fixture.componentRef.setInput('disabled', false);
+    google.verify.and.returnValue(of(session));
+    receive('credential');
+    expect(TestBed.inject(AuthService).getToken()).toBe('google-session');
+    expect(TestBed.inject(Router).navigate).toHaveBeenCalled();
+  });
   it('creates no session until explicit document acceptance; remembers the selected storage', async () => {
     const fixture = await ready();
     fixture.componentRef.setInput('rememberMe', true);

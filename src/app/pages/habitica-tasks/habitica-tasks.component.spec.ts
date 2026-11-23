@@ -255,6 +255,23 @@ describe('Habitica task list', () => {
       'Cofnij ukończenie',
     );
   });
+  it('ignores old difficulty confirmations and failures after changing the view', () => {
+    const c = fixture.componentInstance;
+    c.changeDifficulty({ id: 'one', difficulty: 1 });
+    expect(service.updateTaskDifficulty).not.toHaveBeenCalled();
+    c.changeDifficulty({ id: 'one', difficulty: 2 });
+    c.selectType('dailys');
+    difficultyUpdate.next({ id: 'one', priority: 1 });
+    difficultyUpdate.complete();
+    expect(c.difficultyErrors()).toEqual({});
+    difficultyUpdate = new Subject();
+    service.updateTaskDifficulty.and.returnValue(difficultyUpdate);
+    c.selectType('todos');
+    c.changeDifficulty({ id: 'one', difficulty: 2 });
+    c.selectType('dailys');
+    difficultyUpdate.error(new Error('late'));
+    expect(c.difficultyErrors()).toEqual({});
+  });
 
   it('opens focus history for completed To Do and Daily without starting or scoring them', () => {
     const router = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);

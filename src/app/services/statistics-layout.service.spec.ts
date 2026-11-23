@@ -44,6 +44,84 @@ describe('Statistics layout account preferences', () => {
   function loaded() {
     http.expectOne(layoutUrl).flush({ layout: defaultStatisticsLayout() });
   }
+  it('rejects malformed reads and writes and handles expired sessions', () => {
+    http.expectOne(layoutUrl).flush({ layout: null });
+    expect(state.loaded()).toBeFalse();
+    state.reset();
+    state.setVisible('todo-summary', true);
+    state.reorder(0, 1);
+    state.load();
+    loaded();
+    state.edit();
+    state.setVisible('todo-summary', true);
+    for (const [from, to] of [
+      [0, 0],
+      [-1, 0],
+      [99, 0],
+      [0, -1],
+      [0, 99],
+    ])
+      state.reorder(from, to);
+    state.save();
+    state.cancel();
+    state.reset();
+    state.setVisible('todo-summary', false);
+    state.reorder(0, 1);
+    http.expectOne(layoutUrl).flush({ layout: null });
+    expect(state.saveError()).toContain('Szkic');
+    state.save();
+    http.expectOne(layoutUrl).flush({}, { status: 401, statusText: 'Unauthorized' });
+    expect(token).toBeNull();
+    token = 'new';
+    auth.next({});
+    http.expectOne(layoutUrl).flush({}, { status: 401, statusText: 'Unauthorized' });
+    expect(token).toBeNull();
+  });
+
+  it('ignores stale reads and writes when a token changes before its storage event', () => {
+    const old = http.expectOne(layoutUrl);
+    token = 'unannounced';
+    old.flush({ layout: defaultStatisticsLayout() });
+    expect(state.loaded()).toBeFalse();
+    state.load();
+    const oldError = http.expectOne(layoutUrl);
+    token = 'other';
+    oldError.flush({}, { status: 500, statusText: 'Late' });
+    expect(state.error()).toBe('');
+    state.load();
+    loaded();
+    state.edit();
+    state.save();
+    const write = http.expectOne(layoutUrl);
+    token = 'another';
+    write.flush({ layout: defaultStatisticsLayout() });
+    expect(state.draft()).not.toBeNull();
+    state.load();
+    loaded();
+    state.edit();
+    state.save();
+    const failure = http.expectOne(layoutUrl);
+    token = 'last';
+    failure.flush({}, { status: 500, statusText: 'Late' });
+    expect(state.saveError()).toBe('');
+  });
+
+  it('derives hidden tiles from the draft and reloads only when storage changes the account', () => {
+    loaded();
+    state.edit();
+    state.setVisible('daily-summary', false);
+    expect(state.hidden().some((tile) => tile.id === 'daily-summary')).toBeTrue();
+    expect(state.hidden().some((tile) => tile.id === 'todo-summary')).toBeFalse();
+    window.dispatchEvent(new Event('storage'));
+    http.expectNone(layoutUrl);
+    token = 'storage-account';
+    window.dispatchEvent(new Event('storage'));
+    loaded();
+    expect(state.draft()).toBeNull();
+    token = null;
+    window.dispatchEvent(new Event('storage'));
+    expect(state.hasSession()).toBeFalse();
+  });
 
   it('normalizes missing and future tiles as hidden and preserves disabled module preferences', () => {
     loaded();

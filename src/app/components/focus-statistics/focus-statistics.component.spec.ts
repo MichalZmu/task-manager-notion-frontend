@@ -61,6 +61,14 @@ describe('Focus statistics navigation and accessible content', () => {
     harness = await RouterTestingHarness.create('/statistics?week=' + week);
   });
   afterEach(() => http.verify());
+  it('keeps a missing chart empty and clamps future deep links to the current week', async () => {
+    const c = harness.routeDebugElement!.componentInstance as FocusStatisticsComponent;
+    expect((c.chart().series as any)[0].data).toEqual([]);
+    flushWeek();
+    await TestBed.inject(Router).navigateByUrl('/statistics?week=2099-01-01');
+    flushWeek(focusWeekStart());
+    expect(c.state.week()).toBe(focusWeekStart());
+  });
 
   it('renders all seven dates as calendar dates, readable durations and task links', () => {
     flushWeek();
@@ -72,6 +80,11 @@ describe('Focus statistics navigation and accessible content', () => {
     expect(link.href).toContain('week=2026-10-05');
     expect(link.href).toContain('taskType=daily');
     expect(link.href).toContain(id);
+    const component = harness.routeDebugElement!.componentInstance as FocusStatisticsComponent;
+    const chart = component.chart();
+    expect(chart.yaxis && (chart.yaxis as any).labels.formatter(1.256)).toBe('1.3');
+    expect((chart.tooltip as any).y.formatter(25)).toBe('25 min');
+    expect(component.sessionDate(null)).toBe('');
   });
 
   it('shows a distinct empty week and disables navigation beyond the current week', async () => {

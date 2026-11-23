@@ -74,6 +74,38 @@ describe('Task progress journal', () => {
     fixture.detectChanges();
   });
   afterEach(() => http.verify());
+  it('confirms removal from either event target and closes a deleted entry editor', () => {
+    read().flush(page());
+    const c = fixture.componentInstance;
+    const confirmation = (c as any).confirmation;
+    const confirm = spyOn(confirmation, 'confirm');
+    c.store.pending.set(true);
+    c.confirmRemove(new Event('click'), first);
+    expect(confirm).not.toHaveBeenCalled();
+    c.store.pending.set(false);
+    c.confirmRemove({ currentTarget: null, target: document.body } as any, first);
+    expect((confirm.calls.mostRecent().args[0] as any).target).toBe(document.body);
+    c.confirmRemove(new Event('click'), first);
+    expect((confirm.calls.mostRecent().args[0] as any).target).toBeUndefined();
+    c.edit(first);
+    c.remove(first.id);
+    http.expectOne((r) => r.method === 'DELETE').flush({ id: first.id });
+    read().flush(page([]));
+    expect(c.editing()).toBeUndefined();
+  });
+
+  it('resets cached entries when another tab changes storage and skips hidden refreshes', () => {
+    read().flush(page());
+    window.dispatchEvent(new Event('storage'));
+    expect(fixture.componentInstance.store.entries()).toEqual([]);
+    read().flush(page());
+    const hidden = spyOnProperty(document, 'hidden', 'get').and.returnValue(true);
+    document.dispatchEvent(new Event('visibilitychange'));
+    http.expectNone((r) => r.url === url);
+    hidden.and.returnValue(false);
+    document.dispatchEvent(new Event('visibilitychange'));
+    read().flush(page());
+  });
 
   it('merges a day split over API pages and never duplicates an entry', () => {
     read().flush(page([first], 'next'));

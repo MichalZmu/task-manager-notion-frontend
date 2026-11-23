@@ -1,6 +1,6 @@
 import { GoogleAuthService } from '../../services/google-auth.service';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { RegistrationComponent } from './registration.component';
@@ -58,6 +58,27 @@ describe('Registration password confirmation and session choice', () => {
     expect(auth.getToken()).toBe('new-session');
     expect(localStorage.getItem('auth_token')).toBeNull();
     expect(sessionStorage.getItem('auth_token')).toContain('new-session');
+    http.verify();
+  });
+  it('redirects an authenticated user and explains an existing email conflict', () => {
+    const auth = TestBed.inject(AuthService);
+    spyOn(auth, 'isAuthenticated').and.returnValue(true);
+    const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+    const fixture = TestBed.createComponent(RegistrationComponent);
+    fixture.componentInstance.ngOnInit();
+    expect(navigate).toHaveBeenCalled();
+    fixture.componentInstance.registerForm.setValue({
+      email: 'existing@example.test',
+      password: 'abcdef',
+      confirmPassword: 'abcdef',
+      acceptTerms: true,
+    });
+    fixture.componentInstance.onSubmit();
+    const http = TestBed.inject(HttpTestingController);
+    http
+      .expectOne((r) => r.url.endsWith('/register'))
+      .flush({}, { status: 409, statusText: 'Conflict' });
+    expect(fixture.componentInstance.errorMessage).toContain('już istnieje');
     http.verify();
   });
   it('hides document links and permits password registration without consent in portfolio mode', () => {

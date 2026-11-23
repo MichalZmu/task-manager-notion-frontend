@@ -14,87 +14,91 @@ import { HabiticaTasksComponent } from './pages/habitica-tasks/habitica-tasks.co
 import { DEFAULT_APP_ROUTE, isAppModuleEnabled } from './config/app-modules.config';
 import type { MyTasksComponent } from './pages/my-tasks/my-tasks.component';
 
-const notionRoutes: Routes = isAppModuleEnabled('notion')
-  ? [
-      {
-        path: 'tasks',
-        loadComponent: () =>
-          import('./pages/notion-tasks/notion-tasks.component').then(
-            (component) => component.NotionTasksComponent,
-          ),
-      },
-    ]
-  : [];
+export function createAppRoutes(): Routes {
+  const notionRoutes: Routes = isAppModuleEnabled('notion')
+    ? [
+        {
+          path: 'tasks',
+          loadComponent: () =>
+            import('./pages/notion-tasks/notion-tasks.component').then(
+              (component) => component.NotionTasksComponent,
+            ),
+        },
+      ]
+    : [];
 
-const habiticaRoutes: Routes = isAppModuleEnabled('habitica')
-  ? [
-      { path: 'habitica-tasks', component: HabiticaTasksComponent },
-      {
-        path: 'habitica-tasks/:taskId/progress',
-        loadComponent: () =>
-          import('./pages/task-progress/task-progress-page.component').then(
-            (m) => m.TaskProgressPageComponent,
-          ),
-      },
-      {
-        path: 'habitica-stats',
-        pathMatch: 'full',
-        redirectTo: ({ queryParams, fragment }) =>
-          inject(Router).createUrlTree(['/statistics'], {
-            queryParams,
-            fragment: fragment ?? undefined,
-          }),
-      },
-    ]
-  : [];
+  const habiticaRoutes: Routes = isAppModuleEnabled('habitica')
+    ? [
+        { path: 'habitica-tasks', component: HabiticaTasksComponent },
+        {
+          path: 'habitica-tasks/:taskId/progress',
+          loadComponent: () =>
+            import('./pages/task-progress/task-progress-page.component').then(
+              (m) => m.TaskProgressPageComponent,
+            ),
+        },
+        {
+          path: 'habitica-stats',
+          pathMatch: 'full',
+          redirectTo: ({ queryParams, fragment }) =>
+            inject(Router).createUrlTree(['/statistics'], {
+              queryParams,
+              fragment: fragment ?? undefined,
+            }),
+        },
+      ]
+    : [];
 
-const publicDocumentsGuard: CanMatchFn = () =>
-  environment.publicDocumentsEnabled || inject(Router).createUrlTree(['/auth/login']);
+  const publicDocumentsGuard: CanMatchFn = () =>
+    environment.publicDocumentsEnabled || inject(Router).createUrlTree(['/auth/login']);
 
-export const routes: Routes = [
-  { path: 'forgot-password', component: PasswordRecoveryComponent },
-  { path: 'reset-password', component: PasswordRecoveryComponent, data: { reset: true } },
-  {
-    path: 'terms',
-    component: PublicDocumentComponent,
-    canMatch: [publicDocumentsGuard],
-    data: { document: 'terms' },
-  },
-  {
-    path: 'privacy',
-    component: PublicDocumentComponent,
-    canMatch: [publicDocumentsGuard],
-    data: { document: 'privacy' },
-  },
-  {
-    path: '__habitica-daily-preview',
-    loadComponent: () =>
-      import('./pages/habitica-tasks/habitica-preview').then((m) => m.HabiticaPreviewComponent),
-  },
-  {
-    path: 'auth',
-    component: AuthLayoutComponent,
-    children: [{ path: 'login', component: LoginComponent }],
-  },
-  {
-    path: '',
-    component: MainLayoutComponent,
-    canActivate: [AuthGuard],
-    children: [
-      { path: '', pathMatch: 'full', redirectTo: DEFAULT_APP_ROUTE },
-      { path: 'dashboard', component: DashboardComponent },
-      { path: 'today', component: HabiticaTasksComponent, data: { dayPlan: true } },
-      {
-        path: 'my-tasks',
-        canDeactivate: [(page: MyTasksComponent) => page.saveBeforeLeaving()],
-        loadComponent: () =>
-          import('./pages/my-tasks/my-tasks.component').then((m) => m.MyTasksComponent),
-      },
-      ...habiticaRoutes,
-      ...notionRoutes,
-      { path: 'statistics', component: StatisticsPageComponent },
-      { path: 'settings', component: SettingsComponent },
-    ],
-  },
-  { path: '**', redirectTo: DEFAULT_APP_ROUTE },
-];
+  return [
+    { path: 'forgot-password', component: PasswordRecoveryComponent },
+    { path: 'reset-password', component: PasswordRecoveryComponent, data: { reset: true } },
+    {
+      path: 'terms',
+      component: PublicDocumentComponent,
+      canMatch: [publicDocumentsGuard],
+      data: { document: 'terms' },
+    },
+    {
+      path: 'privacy',
+      component: PublicDocumentComponent,
+      canMatch: [publicDocumentsGuard],
+      data: { document: 'privacy' },
+    },
+    {
+      path: '__habitica-daily-preview',
+      loadComponent: () =>
+        import('./pages/habitica-tasks/habitica-preview').then((m) => m.HabiticaPreviewComponent),
+    },
+    {
+      path: 'auth',
+      component: AuthLayoutComponent,
+      children: [{ path: 'login', component: LoginComponent }],
+    },
+    {
+      path: '',
+      component: MainLayoutComponent,
+      canActivate: [AuthGuard],
+      children: [
+        { path: '', pathMatch: 'full', redirectTo: DEFAULT_APP_ROUTE },
+        { path: 'dashboard', component: DashboardComponent },
+        { path: 'today', component: HabiticaTasksComponent, data: { dayPlan: true } },
+        {
+          path: 'my-tasks',
+          canDeactivate: [(page: MyTasksComponent) => page.saveBeforeLeaving()],
+          loadComponent: () =>
+            import('./pages/my-tasks/my-tasks.component').then((m) => m.MyTasksComponent),
+        },
+        ...habiticaRoutes,
+        ...notionRoutes,
+        { path: 'statistics', component: StatisticsPageComponent },
+        { path: 'settings', component: SettingsComponent },
+      ],
+    },
+    { path: '**', redirectTo: DEFAULT_APP_ROUTE },
+  ];
+}
+
+export const routes: Routes = createAppRoutes();

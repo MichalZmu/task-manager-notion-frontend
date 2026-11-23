@@ -16,10 +16,14 @@ export const APP_MODULES: Record<AppModuleKey, AppModuleConfig> = {
   },
 } as const;
 
-export const DEFAULT_APP_ROUTE =
-  (APP_MODULES.habitica.enabled && APP_MODULES.habitica.defaultRoute) ||
-  (APP_MODULES.notion.enabled && APP_MODULES.notion.defaultRoute) ||
-  'settings';
+export function defaultAppRoute(): string {
+  return (
+    (APP_MODULES.habitica.enabled && APP_MODULES.habitica.defaultRoute) ||
+    (APP_MODULES.notion.enabled && APP_MODULES.notion.defaultRoute) ||
+    'settings'
+  );
+}
+export const DEFAULT_APP_ROUTE = defaultAppRoute();
 
 export function isAppModuleEnabled(module: AppModuleKey): boolean {
   return APP_MODULES[module].enabled;

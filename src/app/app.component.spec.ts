@@ -15,6 +15,14 @@ import { DEFAULT_APP_ROUTE } from './config/app-modules.config';
 class FocusStub {}
 
 describe('Application entry routing', () => {
+  it('toggles the side navigation state in both directions', () => {
+    const component = TestBed.createComponent(AppComponent).componentInstance;
+    expect(component.isSidenavOpened).toBeTrue();
+    component.toggleSidenav();
+    expect(component.isSidenavOpened).toBeFalse();
+    component.toggleSidenav();
+    expect(component.isSidenavOpened).toBeTrue();
+  });
   let authenticated: boolean;
   beforeEach(() => {
     authenticated = false;

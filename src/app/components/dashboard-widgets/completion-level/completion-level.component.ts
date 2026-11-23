@@ -1,11 +1,5 @@
 import { Component, computed, input } from '@angular/core';
 
-interface BorrowerState {
-  code: string;
-  amount: number; // w mln
-  color: string;
-}
-
 @Component({
   selector: 'app-completion-level',
   imports: [],

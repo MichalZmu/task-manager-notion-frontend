@@ -44,3 +44,6 @@ Thumbs.db
 .env*
 .vercel
 /docs/task-from-notion/
+
+# Disposable test artifacts
+/test-results/

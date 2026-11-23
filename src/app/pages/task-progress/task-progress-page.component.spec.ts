@@ -1,15 +1,21 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, ActivatedRoute, convertToParamMap } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { Subject } from 'rxjs';
+import { Subject, of } from 'rxjs';
 import { AuthService } from '../../services/auth.service';
 import { AuthGuard } from '../../services/auth-guard.service';
 import { UserService } from '../../services/user.service';
 import { TaskProgressPageComponent } from './task-progress-page.component';
 
 describe('Task progress page routing', () => {
+  it('keeps the task empty when its route has no identifier', () => {
+    TestBed.configureTestingModule({
+      providers: [{ provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({})) } }],
+    }).overrideComponent(TaskProgressPageComponent, { set: { template: '' } });
+    expect(TestBed.createComponent(TaskProgressPageComponent).componentInstance.taskId()).toBe('');
+  });
   it('loads a completed task from a cold URL and reloads when the route task changes', async () => {
     await TestBed.configureTestingModule({
       providers: [

@@ -20,6 +20,54 @@ import { OwnCardDetailsComponent } from './card-details.component';
 class TaskEditorHost {}
 
 describe('OwnCardDetailsComponent', () => {
+  it('loads owned images once and configures constrained editor tools and upload callbacks', async () => {
+    let token = 'test';
+    const card: CardDetails = {
+      id: 'task',
+      columnId: 'todo',
+      title: 'Images',
+      version: 0,
+      content: { schemaVersion: 1, blocks: [{ id: 'image', type: 'image', assetId: 'asset' }] },
+    };
+    const getImage = jasmine
+      .createSpy()
+      .and.returnValue(of(new Blob(['image'], { type: 'image/png' })));
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: AuthService, useValue: { getToken: () => token } },
+        { provide: MyTasksService, useValue: { getDetails: () => of({ card }), getImage } },
+      ],
+    }).overrideComponent(OwnCardDetailsComponent, { set: { template: '<div #holder></div>' } });
+    const fixture = TestBed.createComponent(OwnCardDetailsComponent),
+      c = fixture.componentInstance as any;
+    fixture.componentRef.setInput('cardId', 'task');
+    fixture.componentRef.setInput('token', 'test');
+    fixture.detectChanges();
+    for (let attempt = 0; attempt < 150 && !c.ready(); attempt++)
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    expect(c.ready()).toBeTrue();
+    expect(getImage).toHaveBeenCalledOnceWith('test', 'task', 'asset');
+    const config = c.editor.configuration;
+    expect(config.tools.image.class.pasteConfig.files.mimeTypes).toEqual([
+      'image/png',
+      'image/jpeg',
+      'image/webp',
+    ]);
+    expect(config.tools.list.class.prototype.renderSettings.call({})).toEqual([]);
+    const upload = spyOn(c, 'upload').and.resolveTo({ success: 0 });
+    const file = new File(['data'], 'new.png', { type: 'image/png' });
+    await config.tools.image.config.uploader.uploadByFile(file);
+    expect(upload).toHaveBeenCalledOnceWith(file);
+    config.onChange();
+    expect(c.status()).toBe('dirty');
+    c.disposeEditor();
+    await Promise.resolve();
+    c.ready.set(false);
+    c.confirmed.subscribe(() => (token = 'other'));
+    await c.load();
+    expect(c.ready()).toBeFalse();
+    fixture.destroy();
+  }, 15000);
   it('fills the drawer, scrolls when space runs out and keeps the full block picker visible', async () => {
     const card: CardDetails = {
       id: 'task',
@@ -107,7 +155,7 @@ describe('OwnCardDetailsComponent', () => {
       const hit = document.elementFromPoint(x + width / 2, y + height / 2);
       expect(choice.contains(hit)).withContext(choice.textContent).toBeTrue();
     }
-  });
+  }, 15000);
   it('autosaves planning with the card content, keeps failed edits and clears optional values', async () => {
     let stored: CardDetails = {
       id: 'task',

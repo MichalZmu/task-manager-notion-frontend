@@ -72,6 +72,103 @@ describe('Pomodoro phase controls', () => {
       ],
     });
   });
+  it('refreshes own status only for the same account/card and handles Habitica read failures', () => {
+    productivity.session.set(ownSession);
+    const fixture = TestBed.createComponent(FocusPanelComponent);
+    fixture.detectChanges();
+    ownTasks.getFocusStatus.calls.reset();
+    ownTasks.focusChanges$.next({ token: 'someone-else', cardId: 'task' });
+    ownTasks.focusChanges$.next({ token, cardId: 'another-card' });
+    expect(ownTasks.getFocusStatus).not.toHaveBeenCalled();
+    ownTasks.focusChanges$.next({ token, cardId: 'task' });
+    expect(ownTasks.getFocusStatus).toHaveBeenCalledOnceWith(token, 'task');
+    tasks.getTasks.and.returnValue(throwError(() => new Error('offline')));
+    productivity.session.set({ ...session, id: 'habitica' });
+    fixture.detectChanges();
+    expect(fixture.componentInstance.taskStatus()).toBe('error');
+    fixture.componentInstance.retryStatus();
+    expect(productivity.loadFocus).toHaveBeenCalled();
+    tasks.getTasks.and.returnValue(
+      of([{ id: 'task', type: 'daily', completed: false, isDue: false }]),
+    );
+    productivity.session.set({ ...session, id: 'daily', taskType: 'daily' });
+    fixture.detectChanges();
+    expect(fixture.componentInstance.taskStatus()).toBe('missing');
+  });
+  it('distinguishes finished, paused and cancelled phases and accepts Habitica completion events', () => {
+    const fixture = TestBed.createComponent(FocusPanelComponent);
+    fixture.detectChanges();
+    const c = fixture.componentInstance;
+    for (const [state, label] of [
+      ['paused', 'pauza'],
+      ['cancelled', 'anulowana'],
+    ] as const) {
+      productivity.session.set({ ...session, state, phase: 'break' });
+      expect(c.status()).toBe('Przerwa: ' + label);
+    }
+    productivity.session.set(session);
+    fixture.detectChanges();
+    tasks.changes$.next({ id: 'task', completed: true });
+    expect(c.taskStatus()).toBe('completed');
+    tasks.changes$.next({ id: 'task', completed: false });
+    expect(c.taskStatus()).toBe('available');
+    tasks.completeTask.and.returnValue(of({}));
+    c.completeTask();
+    expect(c.completionNotice()).toContain('Habitica');
+    tasks.changes$.next({ id: 'other', priority: 2 });
+  });
+
+  it('handles own missing/error/completed states, retries and rejects a stale status or failure', () => {
+    productivity.session.set(ownSession);
+    const fixture = TestBed.createComponent(FocusPanelComponent);
+    fixture.detectChanges();
+    const c = fixture.componentInstance;
+    for (const status of [404, 503]) {
+      ownTasks.getFocusStatus.and.returnValue(throwError(() => ({ status })));
+      c.retryStatus();
+      expect(c.taskStatus()).toBe(status === 404 ? 'missing' : 'error');
+    }
+    ownTasks.getFocusStatus.and.returnValue(of({ completed: true, completionConfigured: true }));
+    c.retryStatus();
+    expect(c.taskStatus()).toBe('completed');
+    ownTasks.getFocusStatus.and.returnValue(of(available));
+    c.retryStatus();
+    ownTasks.completeCard.and.returnValue(throwError(() => new Error('offline')));
+    c.completeTask();
+    expect(c.completionError()).toContain('karty');
+    const pending = new Subject();
+    ownTasks.completeCard.and.returnValue(pending);
+    c.completeTask();
+    token = 'other';
+    pending.error({});
+    expect(c.completing()).toBeTrue();
+    const delayed = new Subject();
+    ownTasks.getFocusStatus.and.returnValue(delayed);
+    c.retryStatus();
+    token = 'third';
+    delayed.next(available);
+    expect(c.taskStatus()).toBe('available');
+    token = '';
+    c.retryStatus();
+    expect(c.taskStatus()).toBe('available');
+    productivity.session.set({ ...ownSession, id: 'anonymous' });
+    fixture.detectChanges();
+    expect(c.taskStatus()).toBe('missing');
+    c.taskStatus.set('available');
+    c.ownCompletionConfigured.set(true);
+    c.completeTask();
+    expect(ownTasks.completeCard).toHaveBeenCalledTimes(2);
+    tasks.getTasks.and.returnValue(of([{ id: 'task', type: 'daily', completed: true }]));
+    productivity.session.set({ ...session, taskType: 'daily', id: 'done-daily' });
+    fixture.detectChanges();
+    expect(c.taskStatus()).toBe('completed');
+    tasks.getTasks.and.returnValue(
+      of([{ id: 'task', type: 'daily', isDue: true, unsupportedGroupTask: true }]),
+    );
+    productivity.session.set({ ...session, taskType: 'daily', id: 'group' });
+    fixture.detectChanges();
+    expect(c.taskStatus()).toBe('missing');
+  });
   it('offers three independent post-work actions and retains saved time after Habitica failure', () => {
     const fixture = TestBed.createComponent(FocusPanelComponent);
     fixture.detectChanges();
