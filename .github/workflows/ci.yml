@@ -73,10 +73,20 @@ jobs:
           if (!/^MichalZmu\/task-manager-notion(-frontend)?$/.test(config.repository) || !/^[a-f0-9]{40}$/.test(config.ref)) throw new Error('Companion must be pinned to a full SHA');
           appendFileSync(process.env.GITHUB_OUTPUT, `repository=${config.repository}\nref=${config.ref}\n`);
           NODE
-      - uses: actions/checkout@v6
+      - name: Check companion checkout token
+        env:
+          COMPANION_REPO_TOKEN: ${{ secrets.E2E_COMPANION_TOKEN }}
+        run: |
+          if [ -z "$COMPANION_REPO_TOKEN" ]; then
+            echo '::error::Set the E2E_COMPANION_TOKEN Actions secret to a token with Contents: read access to MichalZmu/task-manager-notion. GITHUB_TOKEN only has access to this repository. Secrets are unavailable to fork and Dependabot pull requests.'
+            exit 1
+          fi
+      - name: Checkout private backend
+        uses: actions/checkout@v6
         with:
           repository: ${{ steps.companion.outputs.repository }}
           ref: ${{ steps.companion.outputs.ref }}
+          token: ${{ secrets.E2E_COMPANION_TOKEN }}
           path: backend
           persist-credentials: false
       - uses: actions/setup-node@v6

@@ -91,8 +91,27 @@ ekranu. Katalog jest ignorowany przez Git i przesyłany jako artefakt CI na 14 d
 Każde repozytorium uruchamia swój PR wraz z wersją drugiego repozytorium wskazaną
 pełnym SHA w `.github/e2e-companion.json`. Aktualizacja tej wersji wymaga jawnej
 zmiany pliku; nie pobieramy pływającego `main`. Oba SHA trafiają do `versions.json`.
-Checkout repozytorium pomocniczego musi być publicznie dostępny dla przebiegów PR
-z forków — konfiguracja nie używa sekretów ani dodatkowego PAT.
+
+Backend jest prywatny. Domyślny `GITHUB_TOKEN` frontendu ma dostęp tylko do
+repozytorium frontendu, więc nie wystarcza do checkoutu backendu. W repozytorium
+frontendu skonfiguruj **Settings → Secrets and variables → Actions → New repository
+secret** o nazwie `E2E_COMPANION_TOKEN`. Wartością powinien być fine-grained PAT
+właściciela mającego dostęp do backendu, ograniczony do repozytorium
+`MichalZmu/task-manager-notion` z uprawnieniem **Contents: Read-only**.
+Token twórz w ustawieniach konta GitHub: **Developer settings → Personal access
+tokens → Fine-grained tokens**. Nie zapisuj wartości tokena w repozytorium ani logach.
+
+Workflow przekazuje ten sekret wyłącznie do sprawdzenia obecności i checkoutu
+backendu; `persist-credentials: false` usuwa poświadczenia po pobraniu kodu.
+Brak sekretu przerywa E2E z instrukcją konfiguracji przed próbą pobrania backendu.
+Wygasły token lub brak dostępu do repozytorium wymagają aktualizacji sekretu.
+Po dodaniu sekretu ponów nieudany job; po zmianie workflow najpierw wypchnij poprawkę.
+
+PR z forków oraz Dependabot nie otrzymują tego sekretu i nie uruchomią pełnego E2E
+z prywatnym backendem. Kontrole jakości i testy jednostkowe działają niezależnie.
+E2E dla przejrzanych zmian można uruchomić przez `workflow_dispatch` na gałęzi
+w tym repozytorium. Workflow pozostaje przy `pull_request` i nie używa
+`pull_request_target` do wykonywania kodu PR z dostępem do sekretów.
 
 Harness `testing/e2e/` jest identyczny w obu repozytoriach, dzięki czemu CI może działać
 niezależnie także z wersją pomocniczą sprzed dodania harnessu. Zmiany tego katalogu
