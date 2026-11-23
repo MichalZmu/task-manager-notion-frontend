@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": { "deploymentEnabled": false },
   "framework": "angular",
   "buildCommand": "npm run build",
   "outputDirectory": "dist/task-manager-notion-frontend/browser",
