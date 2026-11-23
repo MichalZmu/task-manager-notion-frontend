@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync, mkdtempSync, readFileSync as read, rmSync } from 'node:fs';
+import { readFileSync, mkdtempSync, readFileSync as read, rmSync, mkdirSync, writeFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -65,7 +65,40 @@ test('Vercel native deploy cannot bypass CI and publication uses the checked art
   assert.equal(config.git.deploymentEnabled, false);
   assert.match(workflow, /npm run check:artifact -- \.vercel\/output\/static/);
   assert.match(workflow, /vercel deploy --prebuilt --prod --yes/);
-  assert.match(workflow, /vercel@50\.5\.0/);
+  assert.match(workflow, /vercel@66\.6\.0/);
+  assert.doesNotMatch(workflow, /vercel pull|vercel build/);
+});
+
+test('static deployment output preserves assets, SPA fallback and Google popup headers without secrets', t => {
+  const root = mkdtempSync(join(tmpdir(), 'vercel-output-unit-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const config = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'));
+  mkdirSync(join(root, config.outputDirectory), { recursive: true });
+  writeFileSync(join(root, config.outputDirectory, 'index.html'), '<main>app</main>');
+  writeFileSync(join(root, config.outputDirectory, 'main.js'), 'console.log("app")');
+  writeFileSync(join(root, 'vercel.json'), JSON.stringify(config));
+  writeFileSync(join(root, '.env.production'), 'NEVER_SHIP=secret');
+  mkdirSync(join(root, '.vercel/output/static'), { recursive: true });
+  writeFileSync(join(root, '.vercel/output/static/old.txt'), 'stale');
+  const step = workflow.match(/      - name: Package static Vercel artifact\n([\s\S]*?)(?=      - name:)/)[1];
+  const script = step.split("          node --input-type=module <<'NODE'\n")[1].split('          NODE')[0].replace(/^          /gm, '');
+  const result = spawnSync(process.execPath, ['--input-type=module', '-e', script], {
+    cwd: root, encoding: 'utf8', env: { VERCEL_ORG_ID: 'team_unit', VERCEL_PROJECT_ID: 'prj_unit', VERCEL_TOKEN: 'never-copy-this-token' },
+  });
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(JSON.parse(read(join(root, '.vercel/project.json'), 'utf8')), { orgId: 'team_unit', projectId: 'prj_unit' });
+  const output = JSON.parse(read(join(root, '.vercel/output/config.json'), 'utf8'));
+  assert.equal(output.version, 3);
+  assert.deepEqual(output.routes, [
+    { src: '/(.*)', headers: { 'Cross-Origin-Opener-Policy': 'same-origin-allow-popups' }, continue: true },
+    { handle: 'filesystem' },
+    { src: '/(.*)', dest: '/index.html' },
+  ]);
+  assert.equal(read(join(root, '.vercel/output/static/index.html'), 'utf8'), '<main>app</main>');
+  assert.equal(read(join(root, '.vercel/output/static/main.js'), 'utf8'), 'console.log("app")');
+  assert.equal(existsSync(join(root, '.vercel/output/static/old.txt')), false);
+  assert.equal(existsSync(join(root, '.vercel/output/static/.env.production')), false);
+  assert.doesNotMatch(read(join(root, '.vercel/project.json'), 'utf8'), /never-copy-this-token/);
 });
 
 
