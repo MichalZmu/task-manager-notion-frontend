@@ -14,8 +14,13 @@
           </div>
         }
 
-        <div class="form-group">
-          <label for="email">Email</label>
+        <app-form-field
+          #emailField
+          class="form-group"
+          controlId="email"
+          label="Email"
+          [error]="formatFieldError(!!(email?.invalid && (email?.dirty || email?.touched)), email?.errors, { required: 'Email jest wymagany', email: 'Wprowadź poprawny adres email' })"
+        >
           <input
             type="email"
             id="email"
@@ -23,24 +28,17 @@
             placeholder="Wprowadź email"
             [ngClass]="{ invalid: email?.invalid && (email?.dirty || email?.touched) }"
             [attr.aria-invalid]="email?.invalid && (email?.dirty || email?.touched) ? true : null"
-            [attr.aria-describedby]="
-              email?.invalid && (email?.dirty || email?.touched) ? 'email-error' : null
-            "
+            [attr.aria-describedby]="emailField.describedBy()"
           />
-          @if (email?.invalid && (email?.dirty || email?.touched)) {
-            <div id="email-error" class="validation-message">
-              @if (email?.errors?.['required']) {
-                <span>Email jest wymagany</span>
-              }
-              @if (email?.errors?.['email']) {
-                <span>Wprowadź poprawny adres email</span>
-              }
-            </div>
-          }
-        </div>
+        </app-form-field>
 
-        <div class="form-group">
-          <label for="password">Hasło</label>
+        <app-form-field
+          #passwordField
+          class="form-group"
+          controlId="password"
+          label="Hasło"
+          [error]="formatFieldError(!!(password?.invalid && (password?.dirty || password?.touched)), password?.errors, { required: 'Hasło jest wymagane' })"
+        >
           <input
             type="password"
             id="password"
@@ -50,18 +48,9 @@
             [attr.aria-invalid]="
               password?.invalid && (password?.dirty || password?.touched) ? true : null
             "
-            [attr.aria-describedby]="
-              password?.invalid && (password?.dirty || password?.touched) ? 'password-error' : null
-            "
+            [attr.aria-describedby]="passwordField.describedBy()"
           />
-          @if (password?.invalid && (password?.dirty || password?.touched)) {
-            <div id="password-error" class="validation-message">
-              @if (password?.errors?.['required']) {
-                <span>Hasło jest wymagane</span>
-              }
-            </div>
-          }
-        </div>
+        </app-form-field>
 
         <div class="form-group checkbox-group">
           <input type="checkbox" id="rememberMe" formControlName="rememberMe" />

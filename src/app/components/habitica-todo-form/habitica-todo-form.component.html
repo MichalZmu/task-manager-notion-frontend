@@ -48,14 +48,13 @@
           </label>
 
           <div class="field-pair">
-            <label class="field">
-              <span>Trudność</span>
-              <select formControlName="priority">
+            <app-form-field controlId="todo-difficulty" label="Trudność" class="field">
+              <select id="todo-difficulty" formControlName="priority">
                 @for (difficulty of difficulties; track difficulty.priority) {
                   <option [ngValue]="difficulty.priority">{{ difficulty.label }}</option>
                 }
               </select>
-            </label>
+            </app-form-field>
             <div class="field">
               <label for="todo-date">Termin</label>
               <div class="date-input">
@@ -107,8 +106,7 @@
                   [showToggleAll]="false"
                   [maxSelectedLabels]="3"
                   selectedItemsLabel="Wybrano tagów: {0}"
-                  [fluid]="true"
-                />
+                  [fluid]="true"></p-multiselect>
               } @else {
                 <p class="hint">Brak tagów na połączonym koncie.</p>
               }
@@ -167,15 +165,14 @@
               <details class="advanced">
                 <summary>Opcje zaawansowane</summary>
                 @if (todoOptions.canSetAttribute) {
-                  <label class="field">
-                    <span>Atrybut postaci</span>
-                    <select formControlName="attribute">
+                  <app-form-field controlId="todo-attribute" label="Atrybut postaci" class="field">
+                    <select id="todo-attribute" formControlName="attribute">
                       <option value="">Domyślny Habitiki</option>
                       @for (attribute of attributes; track attribute.value) {
                         <option [value]="attribute.value">{{ attribute.label }}</option>
                       }
                     </select>
-                  </label>
+                  </app-form-field>
                 }
                 @if (todoOptions.canSetAlias) {
                   <label class="field">

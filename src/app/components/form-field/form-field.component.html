@@ -1,0 +1,17 @@
+<div class="field-label">
+  <label [id]="controlId() + '-label'" [for]="controlId()">{{ label() }}</label>
+  @if (helpText()) {
+    <app-info-tooltip
+      [label]="helpLabel()"
+      [text]="helpText()!"
+      [descriptionId]="controlId() + '-help'"
+    />
+  }
+</div>
+<ng-content />
+@if (hint()) {
+  <p class="field-hint" [id]="controlId() + '-hint'">{{ hint() }}</p>
+}
+@if (error()) {
+  <p class="field-error" [id]="controlId() + '-error'" role="alert">{{ error() }}</p>
+}

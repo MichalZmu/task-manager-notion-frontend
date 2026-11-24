@@ -1,4 +1,6 @@
 import { ButtonComponent } from '../../components/button/button.component';
+import { FormFieldComponent } from '../../components/form-field/form-field.component';
+import { formatFormFieldError } from '../../components/form-field/format-form-field-error';
 import { GoogleSignInComponent } from '../../components/google-sign-in/google-sign-in.component';
 import { Component, OnInit, output } from '@angular/core';
 import {
@@ -21,9 +23,10 @@ import { environment } from '../../../environments/environment';
   templateUrl: './registration.component.html',
   styleUrls: ['./registration.component.scss'],
   standalone: true,
-  imports: [ButtonComponent, GoogleSignInComponent, ReactiveFormsModule, NgClass, RouterLink],
+  imports: [ButtonComponent, FormFieldComponent, GoogleSignInComponent, ReactiveFormsModule, NgClass, RouterLink],
 })
 export class RegistrationComponent implements OnInit {
+  readonly formatFieldError = formatFormFieldError;
   readonly publicDocumentsEnabled = environment.publicDocumentsEnabled;
   registerForm: FormGroup;
   isSubmitting = false;

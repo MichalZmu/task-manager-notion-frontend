@@ -18,6 +18,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { catchError, finalize, map, of, startWith, Subject, switchMap, takeUntil } from 'rxjs';
 import { ButtonComponent } from '../../components/button/button.component';
+import { FormFieldComponent } from '../../components/form-field/form-field.component';
 import { HabticiaTasksService } from '../../services/habitica-tasks.service';
 import { UserService } from '../../services/user.service';
 import { HabiticaTodoFormComponent } from '../../components/habitica-todo-form/habitica-todo-form.component';
@@ -54,6 +55,7 @@ interface ViewState {
     HabiticaTodoFormComponent,
     ButtonComponent,
     InfoTooltipComponent,
+    FormFieldComponent,
     RouterLink,
   ],
   templateUrl: './habitica-tasks.component.html',
@@ -91,6 +93,11 @@ export class HabiticaTasksComponent {
   todayMode = signal(false);
   tagId = signal<string | null>(null);
   sort = signal<'original' | 'date' | 'difficulty'>('original');
+  protected readonly sortOptions = [
+    { value: 'original', label: 'Kolejność oryginalna' },
+    { value: 'date', label: 'Termin rosnąco' },
+    { value: 'difficulty', label: 'Trudność malejąco' },
+  ];
   private viewVersion = 0;
   private filters: Record<
     HabiticaTaskQueryType,

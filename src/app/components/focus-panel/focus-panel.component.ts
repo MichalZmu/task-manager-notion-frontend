@@ -1,4 +1,4 @@
-import { InfoTooltipComponent } from '../info-tooltip/info-tooltip.component';
+import { FormFieldComponent } from '../form-field/form-field.component';
 import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
@@ -25,7 +25,7 @@ type TaskStatus = 'loading' | 'available' | 'completed' | 'missing' | 'error';
 
 @Component({
   selector: 'app-focus-panel',
-  imports: [FormsModule, InfoTooltipComponent],
+  imports: [FormsModule, FormFieldComponent],
   templateUrl: './focus-panel.component.html',
   styleUrl: './focus-panel.component.scss',
 })

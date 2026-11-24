@@ -21,12 +21,13 @@ import {
   HabiticaTodoOptions,
 } from '../../models/habitica.model';
 import { ButtonComponent } from '../button/button.component';
+import { FormFieldComponent } from '../form-field/form-field.component';
 
 type ChecklistControl = FormGroup<{ text: FormControl<string>; completed: FormControl<boolean> }>;
 
 @Component({
   selector: 'app-habitica-todo-form',
-  imports: [ReactiveFormsModule, ButtonComponent, DialogModule, MultiSelectModule],
+  imports: [ReactiveFormsModule, ButtonComponent, DialogModule, MultiSelectModule, FormFieldComponent],
   templateUrl: './habitica-todo-form.component.html',
   styleUrl: './habitica-todo-form.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

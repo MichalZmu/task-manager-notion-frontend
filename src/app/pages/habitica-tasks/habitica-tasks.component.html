@@ -312,24 +312,30 @@
           </svg>
         </summary>
         <section class="filter-shell" aria-label="Filtry zadań">
-          <label class="search-field"
-            ><span>Tag</span>
-            <select [value]="tagId() ?? ''" (change)="setTag($any($event.target).value || null)">
+          <app-form-field controlId="task-tag-filter" label="Tag" class="search-field">
+            <select
+              id="task-tag-filter"
+              [value]="tagId() ?? ''"
+              (change)="setTag($any($event.target).value || null)"
+            >
               <option value="">Wszystkie tagi</option>
               @for (tag of availableTags(); track tag.id) {
                 <option [value]="tag.id">{{ tag.label }}</option>
               }
             </select>
-          </label>
+          </app-form-field>
           @if (activeType() === 'todos') {
-            <label class="search-field"
-              ><span>Sortowanie To Do</span>
-              <select [value]="sort()" (change)="setSort($any($event.target).value)">
-                <option value="original">Kolejność oryginalna</option>
-                <option value="date">Termin rosnąco</option>
-                <option value="difficulty">Trudność malejąco</option>
+            <app-form-field controlId="task-sort-filter" label="Sortowanie To Do" class="search-field">
+              <select
+                id="task-sort-filter"
+                [value]="sort()"
+                (change)="setSort($any($event.target).value)"
+              >
+                @for (option of sortOptions; track option.value) {
+                  <option [value]="option.value">{{ option.label }}</option>
+                }
               </select>
-            </label>
+            </app-form-field>
           }
           <button type="button" class="filter-reset" (click)="clearFilters()">
             Wyczyść filtry

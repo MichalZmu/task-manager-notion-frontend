@@ -44,8 +44,7 @@
         </button>
       </div>
       <form (submit)="saveSettings(); $event.preventDefault()">
-        <div class="form-group">
-          <label for="habitica-user-id">Habitica User ID</label>
+        <app-form-field class="form-group" controlId="habitica-user-id" label="Habitica User ID">
           <input
             id="habitica-user-id"
             type="text"
@@ -53,10 +52,9 @@
             (input)="updateUserId($event)"
             placeholder="Wklej User ID"
           />
-        </div>
+        </app-form-field>
 
-        <div class="form-group">
-          <label for="habitica-api-key">Habitica API Key</label>
+        <app-form-field class="form-group" controlId="habitica-api-key" label="Habitica API Key">
           <input
             id="habitica-api-key"
             type="password"
@@ -65,7 +63,7 @@
             (input)="updateApiKey($event)"
             placeholder="Wklej API Key"
           />
-        </div>
+        </app-form-field>
 
         <button type="submit" [disabled]="!isValid() || isSaving() || integrationLoading()">
           {{ isSaving() ? 'Zapisywanie...' : 'Zapisz ustawienia' }}
@@ -92,8 +90,7 @@
 
       <form (submit)="saveGoals(); $event.preventDefault()">
         <div class="form-grid">
-          <div class="form-group">
-            <label for="daily-target">Daily ukończone dziennie</label>
+          <app-form-field class="form-group" controlId="daily-target" label="Daily ukończone dziennie">
             <input
               id="daily-target"
               type="number"
@@ -103,20 +100,19 @@
               step="1"
               placeholder="np. 3"
             />
-          </div>
+          </app-form-field>
 
-          <div class="form-group">
-            <div class="label-with-help">
-              <label for="todo-target">Cel liczby To Do</label>
-              <app-info-tooltip
-                label="Jak działa cel liczby To Do"
-                text="Cel porównujemy z liczbą ukończonych To Do na liście Habitiki, a nie z liczbą ukończonych dzisiaj."
-                descriptionId="todo-target-hint"
-              />
-            </div>
+          <app-form-field
+            class="form-group"
+            #todoField
+            controlId="todo-target"
+            label="Cel liczby To Do"
+            helpLabel="Jak działa cel liczby To Do"
+            helpText="Cel porównujemy z liczbą ukończonych To Do na liście Habitiki, a nie z liczbą ukończonych dzisiaj."
+          >
             <input
               id="todo-target"
-              aria-describedby="todo-target-hint"
+              [attr.aria-describedby]="todoField.describedBy()"
               type="number"
               [value]="todoTarget() ?? ''"
               (input)="updateTodoTarget($event)"
@@ -124,10 +120,9 @@
               step="1"
               placeholder="np. 5"
             />
-          </div>
+          </app-form-field>
 
-          <div class="form-group">
-            <label for="focus-target">Minuty skupienia dziennie</label>
+          <app-form-field class="form-group" controlId="focus-target" label="Minuty skupienia dziennie">
             <input
               id="focus-target"
               type="number"
@@ -138,20 +133,19 @@
               step="1"
               placeholder="np. 90"
             />
-          </div>
+          </app-form-field>
 
-          <div class="form-group">
-            <div class="label-with-help">
-              <label for="consistency-target">Dni konsekwencji w tygodniu</label>
-              <app-info-tooltip
-                label="Jak liczymy dni konsekwencji"
-                text="Cel liczby aktywnych dni od poniedziałku do niedzieli. Nie oznacza serii kolejnych dni."
-                descriptionId="consistency-target-hint"
-              />
-            </div>
+          <app-form-field
+            class="form-group"
+            #consistencyField
+            controlId="consistency-target"
+            label="Dni konsekwencji w tygodniu"
+            helpLabel="Jak liczymy dni konsekwencji"
+            helpText="Cel liczby aktywnych dni od poniedziałku do niedzieli. Nie oznacza serii kolejnych dni."
+          >
             <input
               id="consistency-target"
-              aria-describedby="consistency-target-hint"
+              [attr.aria-describedby]="consistencyField.describedBy()"
               type="number"
               [value]="consistencyDaysTarget() ?? ''"
               (input)="updateConsistencyDaysTarget($event)"
@@ -160,7 +154,7 @@
               max="7"
               placeholder="np. 5"
             />
-          </div>
+          </app-form-field>
         </div>
 
         <button

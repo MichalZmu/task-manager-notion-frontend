@@ -194,3 +194,52 @@ describe('Shared card planning fields', () => {
     expect(c.error()).toBe('');
   });
 });
+
+describe('Card planning priority select', () => {
+  it('renders the saved priority, emits changes and inherits fieldset disabling', async () => {
+    const fields = new Subject<any>();
+    TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: MyTasksService,
+          useValue: {
+            fieldChanges$: fields,
+            getTagFields: () => of({ fields: [] }),
+          },
+        },
+        { provide: AuthService, useValue: { getToken: () => 'owner' } },
+      ],
+    });
+    const fixture = TestBed.createComponent(CardFieldsComponent);
+    fixture.componentRef.setInput('token', 'owner');
+    fixture.componentRef.setInput('planning', {
+      ...emptyCardPlanning(),
+      priority: 'high',
+      dueDate: '2026-11-23',
+    });
+    fixture.componentInstance.planningChange.subscribe((planning) => {
+      fixture.componentRef.setInput('planning', planning);
+    });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const select: HTMLSelectElement = fixture.nativeElement.querySelector('select');
+    expect(select.value).toBe('high');
+    expect(select.options.length).toBe(4);
+    expect(select.labels?.[0]?.textContent).toBe('Priorytet');
+    expect(document.getElementById(select.getAttribute('aria-describedby')!)).toBeTruthy();
+    for (const value of ['low', ''] as const) {
+      select.value = value;
+      select.dispatchEvent(new Event('change'));
+      fixture.detectChanges();
+      expect(fixture.componentInstance.planning()?.priority).toBe(value || null);
+      expect(fixture.componentInstance.planning()?.dueDate).toBe('2026-11-23');
+    }
+    fixture.componentRef.setInput('planning', { ...emptyCardPlanning(), priority: 'medium' });
+    fixture.detectChanges();
+    expect(select.value).toBe('medium');
+    fixture.componentRef.setInput('disabled', true);
+    fixture.detectChanges();
+    expect(select.matches(':disabled')).toBeTrue();
+  });
+});

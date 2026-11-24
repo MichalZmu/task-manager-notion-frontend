@@ -2,8 +2,7 @@
   <fieldset class="planning" [disabled]="disabled() || busy()">
     <legend>Dane do planowania</legend>
     <div class="planning-grid">
-      <div class="field">
-        <label [for]="prefix + '-date'">Termin</label>
+      <app-form-field class="field" [controlId]="prefix + '-date'" label="Termin">
         <input
           #dueDate
           [id]="prefix + '-date'"
@@ -11,9 +10,12 @@
           [value]="values.dueDate ?? ''"
           (change)="date(dueDate.value)"
         />
-      </div>
-      <div class="field">
-        <label [for]="prefix + '-time'">Godzina (opcjonalnie)</label>
+      </app-form-field>
+      <app-form-field
+        class="field"
+        [controlId]="prefix + '-time'"
+        label="Godzina (opcjonalnie)"
+      >
         <input
           #dueTime
           [id]="prefix + '-time'"
@@ -22,43 +24,37 @@
           [value]="values.dueTime ?? ''"
           (change)="update({ dueTime: dueTime.value || null })"
         />
-      </div>
-      <div class="field">
-        <div class="label-with-help">
-          <label [for]="prefix + '-priority'">Priorytet</label>
-          <app-info-tooltip
-            label="Jak działa priorytet karty"
-            text="Określa ważność zadania. Przypięcie do «Trzech priorytetów» wykonujesz osobno."
-            [descriptionId]="prefix + '-priority-hint'"
-          />
-        </div>
-        <div class="priority-select">
-          <select
-            #prioritySelect
-            [attr.aria-describedby]="prefix + '-priority-hint'"
-            [id]="prefix + '-priority'"
-            [value]="values.priority ?? ''"
-            (change)="priority(prioritySelect.value)"
-          >
-            <option value="">Bez priorytetu</option>
-            <option value="low">Niski</option>
-            <option value="medium">Średni</option>
-            <option value="high">Wysoki</option>
-          </select>
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path d="m6 9 6 6 6-6" />
-          </svg>
-        </div>
-      </div>
-      <div class="field">
-        <div class="label-with-help">
-          <label [for]="prefix + '-estimate'">Estymata</label>
-          <app-info-tooltip
-            label="Jak wpisać estymatę"
-            [text]="estimateHint"
-            [descriptionId]="prefix + '-estimate-hint'"
-          />
-        </div>
+      </app-form-field>
+      <app-form-field
+        #priorityField
+        class="field"
+        [controlId]="prefix + '-priority'"
+        label="Priorytet"
+        helpLabel="Jak działa priorytet karty"
+        helpText="Określa ważność zadania. Przypięcie do «Trzech priorytetów» wykonujesz osobno."
+      >
+        <select
+          #prioritySelect
+          [attr.aria-describedby]="priorityField.describedBy()"
+          [id]="prefix + '-priority'"
+          [value]="values.priority ?? ''"
+          (change)="priority(prioritySelect.value)"
+        >
+          <option value="">Bez priorytetu</option>
+          <option value="low">Niski</option>
+          <option value="medium">Średni</option>
+          <option value="high">Wysoki</option>
+        </select>
+      </app-form-field>
+      <app-form-field
+        #estimateField
+        class="field"
+        [controlId]="prefix + '-estimate'"
+        label="Estymata"
+        helpLabel="Jak wpisać estymatę"
+        [helpText]="estimateHint"
+        [error]="estimateError()"
+      >
         <input
           #estimateInput
           [id]="prefix + '-estimate'"
@@ -66,16 +62,11 @@
           placeholder="np. 1h 30min"
           [value]="estimateValue()"
           [attr.aria-invalid]="estimateError() ? true : null"
-          [attr.aria-describedby]="
-            prefix + '-estimate-hint' + (estimateError() ? ' ' + prefix + '-estimate-error' : '')
-          "
+          [attr.aria-describedby]="estimateField.describedBy()"
           (change)="estimate(estimateInput.value)"
           (keydown.enter)="estimate(estimateInput.value)"
         />
-        @if (estimateError()) {
-          <p class="notice" role="alert" [id]="prefix + '-estimate-error'">{{ estimateError() }}</p>
-        }
-      </div>
+      </app-form-field>
     </div>
     <div class="actions">
       @if (values.dueDate) {

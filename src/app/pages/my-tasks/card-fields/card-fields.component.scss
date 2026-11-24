@@ -47,31 +47,6 @@ select {
   width: 100%;
   min-width: 0;
 }
-.priority-select {
-  position: relative;
-  display: grid;
-  align-self: start;
-
-  select {
-    appearance: none;
-    padding-inline-end: calc(var(--space-3) * 2 + var(--space-4));
-  }
-
-  svg {
-    position: absolute;
-    inset-inline-end: var(--space-3);
-    inset-block-start: 50%;
-    width: var(--space-4);
-    height: var(--space-4);
-    transform: translateY(-50%);
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.5;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    pointer-events: none;
-  }
-}
 .actions,
 .tag-options {
   display: flex;
@@ -138,8 +113,3 @@ summary {
   }
 }
 
-.planning-grid > .field > label {
-  display: flex;
-  align-items: center;
-  min-height: var(--space-6);
-}

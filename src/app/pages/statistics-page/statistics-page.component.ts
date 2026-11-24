@@ -18,6 +18,7 @@ import {
 } from 'rxjs';
 import { ApexOptions, ChartComponent } from 'ng-apexcharts';
 import { ButtonComponent } from '../../components/button/button.component';
+import { FormFieldComponent } from '../../components/form-field/form-field.component';
 import { FocusStatisticsComponent } from '../../components/focus-statistics/focus-statistics.component';
 import { StatisticsLayoutService } from '../../services/statistics-layout.service';
 import { StatisticsTileId } from '../../models/statistics-layout.model';
@@ -53,6 +54,7 @@ const idle = <T>(): HistoryRead<T> => ({
     ChartComponent,
     FocusStatisticsComponent,
     ButtonComponent,
+    FormFieldComponent,
     RouterLink,
     FormsModule,
     CdkDrag,
@@ -76,6 +78,14 @@ export class StatisticsPageComponent {
   readonly weekDays = ['Pon.', 'Wt.', 'Śr.', 'Czw.', 'Pt.', 'Sob.', 'Niedz.'];
   readonly activityRange = signal<'week' | 'month'>('week');
   readonly activityMode = signal<'total' | 'days'>('total');
+  protected readonly activityRangeOptions = [
+    { value: 'week', label: 'Bieżący tydzień' },
+    { value: 'month', label: 'Miesiąc kalendarza' },
+  ];
+  protected readonly activityModeOptions = [
+    { value: 'total', label: 'Suma w okresie' },
+    { value: 'days', label: 'Według dni' },
+  ];
   readonly formatDateTime = formatWarsawDateTime;
   private summaryRetry = new Subject<void>();
   private notionRetry = new Subject<void>();

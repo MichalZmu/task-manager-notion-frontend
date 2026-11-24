@@ -17,6 +17,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { InfoTooltipComponent } from '../../../components/info-tooltip/info-tooltip.component';
 import { ButtonComponent } from '../../../components/button/button.component';
+import { FormFieldComponent } from '../../../components/form-field/form-field.component';
 import { AuthService } from '../../../services/auth.service';
 import {
   CardPlanning,
@@ -30,7 +31,7 @@ import { formatCardEstimate, parseCardEstimate } from './card-estimate';
 let nextId = 0;
 @Component({
   selector: 'app-card-fields',
-  imports: [ButtonComponent, InfoTooltipComponent],
+  imports: [ButtonComponent, InfoTooltipComponent, FormFieldComponent],
   templateUrl: './card-fields.component.html',
   styleUrl: './card-fields.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

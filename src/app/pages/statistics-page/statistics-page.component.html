@@ -202,20 +202,36 @@
             }
             @if (tile.id === 'activity-types') {
               <div class="chart-controls">
-                <label
-                  >Okres
-                  <select [ngModel]="activityRange()" (ngModelChange)="activityRange.set($event)">
-                    <option value="week">Bieżący tydzień</option>
-                    <option value="month">Miesiąc kalendarza</option>
-                  </select></label
+                <app-form-field
+                  #rangeField
+                  controlId="activity-range"
+                  label="Okres"
                 >
-                <label
-                  >Widok
-                  <select [ngModel]="activityMode()" (ngModelChange)="activityMode.set($event)">
-                    <option value="total">Suma w okresie</option>
-                    <option value="days">Według dni</option>
-                  </select></label
+                  <select
+                    id="activity-range"
+                    [attr.aria-describedby]="rangeField.describedBy()"
+                    [ngModel]="activityRange()"
+                    (ngModelChange)="activityRange.set($event)"
+                  >
+                    @for (option of activityRangeOptions; track option.value) {
+                      <option [value]="option.value">{{ option.label }}</option>
+                    }
+                  </select>
+                </app-form-field>
+                <app-form-field
+                  controlId="activity-mode"
+                  label="Widok"
                 >
+                  <select
+                    id="activity-mode"
+                    [ngModel]="activityMode()"
+                    (ngModelChange)="activityMode.set($event)"
+                  >
+                    @for (option of activityModeOptions; track option.value) {
+                      <option [value]="option.value">{{ option.label }}</option>
+                    }
+                  </select>
+                </app-form-field>
               </div>
             }
             @if (

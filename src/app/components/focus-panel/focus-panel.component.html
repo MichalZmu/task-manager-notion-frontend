@@ -116,15 +116,14 @@
   <details>
     <summary>Długość faz</summary>
     <form (ngSubmit)="saveSettings()" class="actions">
-      <div class="phase-field">
-        <div class="label-with-help">
-          <label for="focus-work-minutes">Praca (1–120 min)</label>
-          <app-info-tooltip
-            label="Jak działa zmiana długości faz Pomodoro"
-            text="Zmiany dotyczą kolejnych faz. Nie zmieniają długości trwającej sesji."
-            descriptionId="focus-phase-length-hint"
-          />
-        </div>
+      <app-form-field
+        #workField
+        class="phase-field"
+        controlId="focus-work-minutes"
+        label="Praca (1–120 min)"
+        helpLabel="Jak działa zmiana długości faz Pomodoro"
+        helpText="Zmiany dotyczą kolejnych faz. Nie zmieniają długości trwającej sesji."
+      >
         <input
           id="focus-work-minutes"
           name="workMinutes"
@@ -133,12 +132,20 @@
           max="120"
           step="1"
           [(ngModel)]="workMinutes"
-          aria-describedby="focus-phase-length-hint"
+          [attr.aria-describedby]="workField.describedBy()"
           required
         />
-      </div>
-      <label
-        >Przerwa (1–60 min)<input
+      </app-form-field>
+      <app-form-field
+        #breakField
+        controlId="focus-break-minutes"
+        label="Przerwa (1–60 min)"
+        helpLabel="Jak działa zmiana długości faz Pomodoro"
+        helpText="Zmiany dotyczą kolejnych faz. Nie zmieniają długości trwającej sesji."
+      >
+        <input
+          id="focus-break-minutes"
+          [attr.aria-describedby]="breakField.describedBy()"
           aria-describedby="focus-phase-length-hint"
           name="breakMinutes"
           type="number"
@@ -147,7 +154,8 @@
           step="1"
           [(ngModel)]="breakMinutes"
           required
-      /></label>
+        />
+      </app-form-field>
       <button type="submit" [disabled]="!validSettings() || productivity.preferencesSaving() > 0">
         Zapisz długości
       </button>

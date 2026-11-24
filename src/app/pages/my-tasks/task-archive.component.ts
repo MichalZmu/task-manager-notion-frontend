@@ -1,11 +1,12 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { ButtonComponent } from '../../components/button/button.component';
+import { FormFieldComponent } from '../../components/form-field/form-field.component';
 import type { ArchivedTaskCard, TaskColumn } from '../../services/my-tasks.service';
 
 @Component({
   selector: 'app-task-archive',
-  imports: [DatePipe, ButtonComponent],
+  imports: [DatePipe, ButtonComponent, FormFieldComponent],
   templateUrl: './task-archive.component.html',
   styleUrl: './task-archive.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

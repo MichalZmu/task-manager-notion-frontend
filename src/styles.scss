@@ -71,6 +71,37 @@ body {
   color: var(--text-main);
 }
 
+:where(app-form-field select) {
+  appearance: none;
+  padding-inline-end: calc(var(--space-3) * 2 + var(--space-4));
+  background-image:
+    linear-gradient(45deg, transparent 40%, currentColor 40%, currentColor 60%, transparent 60%),
+    linear-gradient(-45deg, transparent 40%, currentColor 40%, currentColor 60%, transparent 60%);
+  background-repeat: no-repeat;
+  background-size: calc(var(--space-3) / 2) calc(var(--space-3) / 2);
+  background-position:
+    right calc(var(--space-3) * 1.5) center,
+    right var(--space-3) center;
+}
+
+:where(app-form-field select:dir(rtl)) {
+  background-position:
+    left var(--space-3) center,
+    left calc(var(--space-3) * 1.5) center;
+}
+
+:where(app-form-field select:disabled) {
+  cursor: not-allowed;
+}
+
+@media (forced-colors: active) {
+  :where(app-form-field select) {
+    appearance: auto;
+    background-image: none;
+    padding-inline-end: var(--space-3);
+  }
+}
+
 :where(input:not([type='checkbox'], [type='radio'], [type='range']), select, textarea):not(
     .p-component
   ):focus {

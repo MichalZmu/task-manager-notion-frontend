@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 import { DialogModule } from 'primeng/dialog';
 import { TagModule } from 'primeng/tag';
 import { TaskListItem } from '../task-list/task-list.component';
+import { FormFieldComponent } from '../form-field/form-field.component';
 import { TaskProgressComponent } from '../task-progress/task-progress.component';
 import { HABITICA_DIFFICULTIES } from '../../models/habitica.model';
 
@@ -11,7 +12,7 @@ export interface TaskDetailsItem extends TaskListItem {
 
 @Component({
   selector: 'app-task-details',
-  imports: [DialogModule, TagModule, TaskProgressComponent],
+  imports: [DialogModule, TagModule, TaskProgressComponent, FormFieldComponent],
   templateUrl: './task-details.component.html',
   styleUrl: './task-details.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

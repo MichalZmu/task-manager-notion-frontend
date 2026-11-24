@@ -1,4 +1,6 @@
 import { ButtonComponent } from '../../components/button/button.component';
+import { FormFieldComponent } from '../../components/form-field/form-field.component';
+import { formatFormFieldError } from '../../components/form-field/format-form-field-error';
 import { GoogleSignInComponent } from '../../components/google-sign-in/google-sign-in.component';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -17,6 +19,7 @@ import { finalize } from 'rxjs/operators';
   standalone: true,
   imports: [
     ButtonComponent,
+    FormFieldComponent,
     GoogleSignInComponent,
     ReactiveFormsModule,
     NgClass,
@@ -25,6 +28,7 @@ import { finalize } from 'rxjs/operators';
   ],
 })
 export class LoginComponent implements OnInit {
+  readonly formatFieldError = formatFormFieldError;
   loginForm = new FormGroup({
     email: new FormControl('', [Validators.required, Validators.email]),
     password: new FormControl('', [Validators.required]),
