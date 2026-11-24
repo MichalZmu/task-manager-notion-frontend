@@ -325,7 +325,11 @@
             </select>
           </app-form-field>
           @if (activeType() === 'todos') {
-            <app-form-field controlId="task-sort-filter" label="Sortowanie To Do" class="search-field">
+            <app-form-field
+              controlId="task-sort-filter"
+              label="Sortowanie To Do"
+              class="search-field"
+            >
               <select
                 id="task-sort-filter"
                 [value]="sort()"

@@ -23,7 +23,14 @@ import { environment } from '../../../environments/environment';
   templateUrl: './registration.component.html',
   styleUrls: ['./registration.component.scss'],
   standalone: true,
-  imports: [ButtonComponent, FormFieldComponent, GoogleSignInComponent, ReactiveFormsModule, NgClass, RouterLink],
+  imports: [
+    ButtonComponent,
+    FormFieldComponent,
+    GoogleSignInComponent,
+    ReactiveFormsModule,
+    NgClass,
+    RouterLink,
+  ],
 })
 export class RegistrationComponent implements OnInit {
   readonly formatFieldError = formatFormFieldError;

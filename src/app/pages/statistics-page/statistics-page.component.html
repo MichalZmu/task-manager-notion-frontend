@@ -202,11 +202,7 @@
             }
             @if (tile.id === 'activity-types') {
               <div class="chart-controls">
-                <app-form-field
-                  #rangeField
-                  controlId="activity-range"
-                  label="Okres"
-                >
+                <app-form-field #rangeField controlId="activity-range" label="Okres">
                   <select
                     id="activity-range"
                     [attr.aria-describedby]="rangeField.describedBy()"
@@ -218,10 +214,7 @@
                     }
                   </select>
                 </app-form-field>
-                <app-form-field
-                  controlId="activity-mode"
-                  label="Widok"
-                >
+                <app-form-field controlId="activity-mode" label="Widok">
                   <select
                     id="activity-mode"
                     [ngModel]="activityMode()"

@@ -82,7 +82,9 @@
 
       <section
         class="difficulty-section"
-        [attr.aria-labelledby]="item.difficultyReadonly ? 'task-difficulty-heading' : 'task-difficulty-label'"
+        [attr.aria-labelledby]="
+          item.difficultyReadonly ? 'task-difficulty-heading' : 'task-difficulty-label'
+        "
         [attr.aria-busy]="pending()"
       >
         <div class="difficulty-row">
@@ -96,23 +98,23 @@
               label="Trudność"
               [error]="difficultyError()"
             >
-            <select
-              id="task-difficulty"
-              class="difficulty-select"
-              [disabled]="pending()"
-              [attr.aria-invalid]="difficultyError() ? true : null"
-              [attr.aria-describedby]="difficultyField.describedBy()"
-              (change)="selectDifficulty($event)"
-            >
-              @if (item.difficulty === null) {
-                <option value="" disabled [selected]="true">Nie ustawiono</option>
-              }
-              @for (level of levels; track level.value) {
-                <option [value]="level.value" [selected]="item.difficulty === level.value">
-                  {{ level.label }}
-                </option>
-              }
-            </select>
+              <select
+                id="task-difficulty"
+                class="difficulty-select"
+                [disabled]="pending()"
+                [attr.aria-invalid]="difficultyError() ? true : null"
+                [attr.aria-describedby]="difficultyField.describedBy()"
+                (change)="selectDifficulty($event)"
+              >
+                @if (item.difficulty === null) {
+                  <option value="" disabled [selected]="true">Nie ustawiono</option>
+                }
+                @for (level of levels; track level.value) {
+                  <option [value]="level.value" [selected]="item.difficulty === level.value">
+                    {{ level.label }}
+                  </option>
+                }
+              </select>
             </app-form-field>
           }
         </div>

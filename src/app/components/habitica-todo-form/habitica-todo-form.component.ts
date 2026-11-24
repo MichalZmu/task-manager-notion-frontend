@@ -27,7 +27,13 @@ type ChecklistControl = FormGroup<{ text: FormControl<string>; completed: FormCo
 
 @Component({
   selector: 'app-habitica-todo-form',
-  imports: [ReactiveFormsModule, ButtonComponent, DialogModule, MultiSelectModule, FormFieldComponent],
+  imports: [
+    ReactiveFormsModule,
+    ButtonComponent,
+    DialogModule,
+    MultiSelectModule,
+    FormFieldComponent,
+  ],
   templateUrl: './habitica-todo-form.component.html',
   styleUrl: './habitica-todo-form.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

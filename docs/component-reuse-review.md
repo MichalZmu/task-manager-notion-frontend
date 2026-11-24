@@ -8,14 +8,14 @@ API powinny pozostać w komponentach funkcjonalnych lub serwisach.
 
 Znaleziono **9 pól wyboru w 6 komponentach**:
 
-| Komponent | Zastosowanie | Zachowanie wymagające zachowania |
-| --- | --- | --- |
-| `pages/my-tasks/card-fields` | Priorytet | Pusta wartość oznacza brak priorytetu; etykieta, tooltip i blokada przez `fieldset` |
-| `components/task-details` | Trudność | Wartość potwierdzona przez serwer pozostaje widoczna w trakcie zapisu i po błędzie |
-| `components/habitica-todo-form` | Trudność, atrybut | Reactive Forms; trudność jest liczbą, a nie tekstem |
-| `pages/habitica-tasks` | Tag, sortowanie | Dynamiczne tagi; pusta wartość usuwa filtr |
-| `pages/statistics-page` | Zakres, sposób agregacji | Powiązanie `ngModel` z sygnałami widoku |
-| `pages/my-tasks/task-archive` | Kolumna docelowa | Natywna walidacja `required`, odczyt wybranej kolumny przy wysłaniu formularza |
+| Komponent                       | Zastosowanie             | Zachowanie wymagające zachowania                                                    |
+| ------------------------------- | ------------------------ | ----------------------------------------------------------------------------------- |
+| `pages/my-tasks/card-fields`    | Priorytet                | Pusta wartość oznacza brak priorytetu; etykieta, tooltip i blokada przez `fieldset` |
+| `components/task-details`       | Trudność                 | Wartość potwierdzona przez serwer pozostaje widoczna w trakcie zapisu i po błędzie  |
+| `components/habitica-todo-form` | Trudność, atrybut        | Reactive Forms; trudność jest liczbą, a nie tekstem                                 |
+| `pages/habitica-tasks`          | Tag, sortowanie          | Dynamiczne tagi; pusta wartość usuwa filtr                                          |
+| `pages/statistics-page`         | Zakres, sposób agregacji | Powiązanie `ngModel` z sygnałami widoku                                             |
+| `pages/my-tasks/task-archive`   | Kolumna docelowa         | Natywna walidacja `required`, odczyt wybranej kolumny przy wysłaniu formularza      |
 
 Wzorce formularzy korzystają teraz ze współdzielonego `FormFieldComponent`.
 Komponent renderuje widoczną etykietę, opcjonalny `InfoTooltipComponent`, tekst
@@ -58,11 +58,11 @@ wartości liczbowe `[ngValue]` i natywne zdarzenia nadal należą do formularza.
 Poniższe elementy są propozycjami kolejnych zmian, a nie częścią bieżącej
 refaktoryzacji selectów.
 
-| Priorytet | Dowody w kodzie | Proponowany komponent | Granica odpowiedzialności |
-| --- | --- | --- | --- |
-| Średni | `pages/my-tasks/card-fields/card-fields.component.html`: formularze zmiany nazwy pola/tagu i dodawania pola/tagu | `NameFormComponent` z wartością, limitem długości, etykietą akcji i zdarzeniem zatwierdzenia | Konfiguracja tagów, potwierdzanie usunięcia i HTTP pozostają w `CardFieldsComponent`; warto rozważyć rozszerzenie istniejącego `TaskDraftFormComponent`, jeśli API pozostanie czytelne |
-| Średni | `pages/notion-tasks/notion-tasks.component.html`: dwa zbiory przycisków filtrujących status i priorytet | `FilterGroupComponent` z opcjami, wybraną wartością i zdarzeniem zmiany | Filtrowanie danych pozostaje w widoku; należy zachować dostępne nazwy i przekazywać wybór przez `aria-pressed` |
-| Niski | `components/task-list`, `components/focus-statistics`, `components/task-progress`, `pages/statistics-page`: komunikaty ładowania, błędu i ponowienia | Mały `FeedbackComponent` z projekcją akcji, jeśli zostaną ujednolicone style | Nie scalać pobierania danych; odróżniać `role=status` od `role=alert` i unikać wielokrotnych ogłoszeń |
+| Priorytet | Dowody w kodzie                                                                                                                                      | Proponowany komponent                                                                        | Granica odpowiedzialności                                                                                                                                                              |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Średni    | `pages/my-tasks/card-fields/card-fields.component.html`: formularze zmiany nazwy pola/tagu i dodawania pola/tagu                                     | `NameFormComponent` z wartością, limitem długości, etykietą akcji i zdarzeniem zatwierdzenia | Konfiguracja tagów, potwierdzanie usunięcia i HTTP pozostają w `CardFieldsComponent`; warto rozważyć rozszerzenie istniejącego `TaskDraftFormComponent`, jeśli API pozostanie czytelne |
+| Średni    | `pages/notion-tasks/notion-tasks.component.html`: dwa zbiory przycisków filtrujących status i priorytet                                              | `FilterGroupComponent` z opcjami, wybraną wartością i zdarzeniem zmiany                      | Filtrowanie danych pozostaje w widoku; należy zachować dostępne nazwy i przekazywać wybór przez `aria-pressed`                                                                         |
+| Niski     | `components/task-list`, `components/focus-statistics`, `components/task-progress`, `pages/statistics-page`: komunikaty ładowania, błędu i ponowienia | Mały `FeedbackComponent` z projekcją akcji, jeśli zostaną ujednolicone style                 | Nie scalać pobierania danych; odróżniać `role=status` od `role=alert` i unikać wielokrotnych ogłoszeń                                                                                  |
 
 ## Istniejące elementy do dalszego wykorzystania
 

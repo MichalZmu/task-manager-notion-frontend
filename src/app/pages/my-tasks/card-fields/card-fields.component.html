@@ -11,11 +11,7 @@
           (change)="date(dueDate.value)"
         />
       </app-form-field>
-      <app-form-field
-        class="field"
-        [controlId]="prefix + '-time'"
-        label="Godzina (opcjonalnie)"
-      >
+      <app-form-field class="field" [controlId]="prefix + '-time'" label="Godzina (opcjonalnie)">
         <input
           #dueTime
           [id]="prefix + '-time'"

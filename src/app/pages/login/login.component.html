@@ -19,7 +19,13 @@
           class="form-group"
           controlId="email"
           label="Email"
-          [error]="formatFieldError(!!(email?.invalid && (email?.dirty || email?.touched)), email?.errors, { required: 'Email jest wymagany', email: 'Wprowadź poprawny adres email' })"
+          [error]="
+            formatFieldError(
+              !!(email?.invalid && (email?.dirty || email?.touched)),
+              email?.errors,
+              { required: 'Email jest wymagany', email: 'Wprowadź poprawny adres email' }
+            )
+          "
         >
           <input
             type="email"
@@ -37,7 +43,13 @@
           class="form-group"
           controlId="password"
           label="Hasło"
-          [error]="formatFieldError(!!(password?.invalid && (password?.dirty || password?.touched)), password?.errors, { required: 'Hasło jest wymagane' })"
+          [error]="
+            formatFieldError(
+              !!(password?.invalid && (password?.dirty || password?.touched)),
+              password?.errors,
+              { required: 'Hasło jest wymagane' }
+            )
+          "
         >
           <input
             type="password"

@@ -16,7 +16,12 @@
       class="form-group"
       controlId="email"
       label="Email"
-      [error]="formatFieldError(!!(email?.invalid && (email?.dirty || email?.touched)), email?.errors, { required: 'Email jest wymagany', email: 'Wprowadź poprawny adres email' })"
+      [error]="
+        formatFieldError(!!(email?.invalid && (email?.dirty || email?.touched)), email?.errors, {
+          required: 'Email jest wymagany',
+          email: 'Wprowadź poprawny adres email',
+        })
+      "
     >
       <input
         type="email"
@@ -34,7 +39,17 @@
       class="form-group"
       controlId="password"
       label="Hasło"
-      [error]="formatFieldError(!!(password?.invalid && (password?.dirty || password?.touched)), password?.errors, { required: 'Hasło jest wymagane', minlength: 'Hasło musi mieć co najmniej 6 znaków', maxlength: 'Hasło może mieć maksymalnie 72 znaki' })"
+      [error]="
+        formatFieldError(
+          !!(password?.invalid && (password?.dirty || password?.touched)),
+          password?.errors,
+          {
+            required: 'Hasło jest wymagane',
+            minlength: 'Hasło musi mieć co najmniej 6 znaków',
+            maxlength: 'Hasło może mieć maksymalnie 72 znaki',
+          }
+        )
+      "
     >
       <input
         type="password"
@@ -54,7 +69,21 @@
       class="form-group"
       controlId="confirmPassword"
       label="Powtórz hasło"
-      [error]="formatFieldError(!!((confirmPassword?.invalid || registerForm.hasError('matching')) && (confirmPassword?.dirty || confirmPassword?.touched)), confirmPassword?.errors, { required: 'Potwierdzenie hasła jest wymagane', minlength: 'Potwierdzenie musi mieć co najmniej 6 znaków', maxlength: 'Potwierdzenie może mieć maksymalnie 72 znaki' }, registerForm.hasError('matching') ? ['Hasła muszą być identyczne'] : [])"
+      [error]="
+        formatFieldError(
+          !!(
+            (confirmPassword?.invalid || registerForm.hasError('matching')) &&
+            (confirmPassword?.dirty || confirmPassword?.touched)
+          ),
+          confirmPassword?.errors,
+          {
+            required: 'Potwierdzenie hasła jest wymagane',
+            minlength: 'Potwierdzenie musi mieć co najmniej 6 znaków',
+            maxlength: 'Potwierdzenie może mieć maksymalnie 72 znaki',
+          },
+          registerForm.hasError('matching') ? ['Hasła muszą być identyczne'] : []
+        )
+      "
     >
       <input
         type="password"

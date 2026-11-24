@@ -90,7 +90,11 @@
 
       <form (submit)="saveGoals(); $event.preventDefault()">
         <div class="form-grid">
-          <app-form-field class="form-group" controlId="daily-target" label="Daily ukończone dziennie">
+          <app-form-field
+            class="form-group"
+            controlId="daily-target"
+            label="Daily ukończone dziennie"
+          >
             <input
               id="daily-target"
               type="number"
@@ -122,7 +126,11 @@
             />
           </app-form-field>
 
-          <app-form-field class="form-group" controlId="focus-target" label="Minuty skupienia dziennie">
+          <app-form-field
+            class="form-group"
+            controlId="focus-target"
+            label="Minuty skupienia dziennie"
+          >
             <input
               id="focus-target"
               type="number"

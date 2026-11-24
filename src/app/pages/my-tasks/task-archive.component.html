@@ -42,21 +42,18 @@
                 $event.preventDefault(); restore.emit({ id: card.id, columnId: destination.value })
               "
             >
-              <app-form-field
-                [controlId]="'archive-column-' + card.id"
-                label="Kolumna docelowa"
-              >
-              <select
-                #destination
-                [id]="'archive-column-' + card.id"
-                [disabled]="busy()"
-                required
-              >
-                <option value="">Wybierz kolumnę</option>
-                @for (column of columns(); track column.id) {
-                  <option [value]="column.id">{{ column.name }}</option>
-                }
-              </select>
+              <app-form-field [controlId]="'archive-column-' + card.id" label="Kolumna docelowa">
+                <select
+                  #destination
+                  [id]="'archive-column-' + card.id"
+                  [disabled]="busy()"
+                  required
+                >
+                  <option value="">Wybierz kolumnę</option>
+                  @for (column of columns(); track column.id) {
+                    <option [value]="column.id">{{ column.name }}</option>
+                  }
+                </select>
               </app-form-field>
               <button type="submit" appButton="outlined" [disabled]="busy()">Przywróć</button>
             </form>
