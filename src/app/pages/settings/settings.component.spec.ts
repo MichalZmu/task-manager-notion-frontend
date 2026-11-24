@@ -56,6 +56,18 @@ describe('Productivity goal settings', () => {
     component.focusMinutesTarget.set(1.5);
     expect(component.areGoalsValid()).toBeFalse();
   });
+  it('keeps numeric goal inputs labelled and connected to the shared field wrapper', () => {
+    const fixture = TestBed.createComponent(SettingsComponent);
+    fixture.detectChanges();
+    const input = fixture.nativeElement.querySelector('#daily-target') as HTMLInputElement;
+    expect(input.type).toBe('number');
+    expect(input.labels?.[0]?.textContent?.trim()).toBe('Daily ukończone dziennie');
+    input.value = '8';
+    input.dispatchEvent(new Event('input'));
+    expect(fixture.componentInstance.dailyTarget()).toBe(8);
+    const userId = fixture.nativeElement.querySelector('#habitica-user-id') as HTMLInputElement;
+    expect(userId.labels?.[0]?.textContent?.trim()).toBe('Habitica User ID');
+  });
   it('exposes read failure and prevents overwriting goals with unloaded defaults until retry succeeds', () => {
     user.getProductivityGoals.and.returnValue(throwError(() => new Error('offline')));
     const fixture = TestBed.createComponent(SettingsComponent);

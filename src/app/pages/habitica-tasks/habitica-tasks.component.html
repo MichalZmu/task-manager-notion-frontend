@@ -335,9 +335,9 @@
                 [value]="sort()"
                 (change)="setSort($any($event.target).value)"
               >
-                @for (option of sortOptions; track option.value) {
-                  <option [value]="option.value">{{ option.label }}</option>
-                }
+                <option value="original">Kolejność oryginalna</option>
+                <option value="date">Termin rosnąco</option>
+                <option value="difficulty">Trudność malejąco</option>
               </select>
             </app-form-field>
           }

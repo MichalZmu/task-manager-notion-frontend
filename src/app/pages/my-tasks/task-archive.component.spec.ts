@@ -17,8 +17,12 @@ describe('Archive restoration choices', () => {
     const host: HTMLElement = fixture.nativeElement;
     host.querySelector<HTMLButtonElement>('.archive-card button')!.click();
     const select = host.querySelector<HTMLSelectElement>('select')!;
+    expect(select.labels?.[0]?.textContent?.trim()).toBe('Kolumna docelowa');
+    expect(select.checkValidity()).toBeFalse();
+    host.querySelector<HTMLFormElement>('form')!.requestSubmit();
+    expect(restored).toEqual([{ id: 'previous' }]);
     select.value = 'todo';
-    host.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
+    host.querySelector<HTMLFormElement>('form')!.requestSubmit();
     expect(restored).toEqual([{ id: 'previous' }, { id: 'missing', columnId: 'todo' }]);
     fixture.componentRef.setInput('columns', []);
     fixture.detectChanges();

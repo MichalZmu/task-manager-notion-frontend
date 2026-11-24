@@ -60,6 +60,27 @@ describe('Registration password confirmation and session choice', () => {
     expect(sessionStorage.getItem('auth_token')).toContain('new-session');
     http.verify();
   });
+  it('associates detailed password errors with the native confirmation input', () => {
+    const fixture = TestBed.createComponent(RegistrationComponent);
+    spyOn(TestBed.inject(AuthService), 'isAuthenticated').and.returnValue(false);
+    fixture.componentInstance.registerForm.patchValue({
+      email: 'test@example.test',
+      password: 'abcdef',
+      confirmPassword: '',
+      acceptTerms: true,
+    });
+    fixture.componentInstance.onSubmit();
+    fixture.detectChanges();
+    const input = fixture.nativeElement.querySelector('#confirmPassword') as HTMLInputElement;
+    expect(input.labels?.[0]?.textContent?.trim()).toBe('Powtórz hasło');
+    expect(input.getAttribute('aria-describedby')).toBe('confirmPassword-error');
+    expect(fixture.nativeElement.querySelector('#confirmPassword-error').textContent).toContain(
+      'Potwierdzenie hasła jest wymagane',
+    );
+    expect(fixture.nativeElement.querySelector('#confirmPassword-error').textContent).toContain(
+      'Hasła muszą być identyczne',
+    );
+  });
   it('redirects an authenticated user and explains an existing email conflict', () => {
     const auth = TestBed.inject(AuthService);
     spyOn(auth, 'isAuthenticated').and.returnValue(true);

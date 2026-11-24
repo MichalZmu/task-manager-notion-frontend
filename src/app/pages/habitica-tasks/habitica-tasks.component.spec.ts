@@ -176,6 +176,26 @@ describe('Habitica task list', () => {
     fixture.detectChanges();
   });
 
+  it('renders the saved sort selection when the To Do filter field is recreated', () => {
+    const component = fixture.componentInstance;
+    component.setSort('difficulty');
+    fixture.detectChanges();
+    component.selectType('dailys');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('#task-sort-filter')).toBeNull();
+    component.selectType('todos');
+    fixture.detectChanges();
+    const select = fixture.nativeElement.querySelector('#task-sort-filter') as HTMLSelectElement;
+    expect(component.sort()).toBe('difficulty');
+    expect(select.value).toBe('difficulty');
+    expect(select.labels?.[0]?.textContent?.trim()).toBe('Sortowanie To Do');
+    select.value = 'date';
+    select.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(component.sort()).toBe('date');
+    expect(productivity.preferences().todos.sort).toBe('date');
+  });
+
   it('keeps the draft after cancel or failed creation and preserves the list filters on success', () => {
     service.getTodoOptions.and.returnValue(
       of({

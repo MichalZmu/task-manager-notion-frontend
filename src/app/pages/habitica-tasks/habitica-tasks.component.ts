@@ -93,11 +93,6 @@ export class HabiticaTasksComponent {
   todayMode = signal(false);
   tagId = signal<string | null>(null);
   sort = signal<'original' | 'date' | 'difficulty'>('original');
-  protected readonly sortOptions = [
-    { value: 'original', label: 'Kolejność oryginalna' },
-    { value: 'date', label: 'Termin rosnąco' },
-    { value: 'difficulty', label: 'Trudność malejąco' },
-  ];
   private viewVersion = 0;
   private filters: Record<
     HabiticaTaskQueryType,

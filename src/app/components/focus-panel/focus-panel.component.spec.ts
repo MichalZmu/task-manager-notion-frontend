@@ -259,5 +259,27 @@ describe('Pomodoro phase controls', () => {
     expect(productivity.patchPreferences).toHaveBeenCalledOnceWith({
       pomodoro: { workMinutes: 50, breakMinutes: 10 },
     });
+    const breakInput = fixture.nativeElement.querySelector(
+      '#focus-break-minutes',
+    ) as HTMLInputElement;
+    expect(breakInput.labels?.[0]?.textContent?.trim()).toBe('Przerwa (1–60 min)');
+    expect(breakInput.min).toBe('1');
+    expect(breakInput.max).toBe('60');
+    expect(breakInput.name).toBe('breakMinutes');
+  });
+
+  it('updates the Pomodoro length through the projected native ngModel input', async () => {
+    const fixture = TestBed.createComponent(FocusPanelComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const breakInput = fixture.nativeElement.querySelector(
+      '#focus-break-minutes',
+    ) as HTMLInputElement;
+    expect(breakInput.value).toBe('5');
+    breakInput.value = '12';
+    breakInput.dispatchEvent(new Event('input', { bubbles: true }));
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.breakMinutes).toBe(12);
   });
 });
