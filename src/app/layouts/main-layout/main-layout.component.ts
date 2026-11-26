@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
@@ -6,6 +6,7 @@ import { SideNavigationComponent } from '../../components/navigation/side-naviga
 import { ToolbarComponent } from '../../components/toolbar/toolbar.component';
 import { Drawer } from 'primeng/drawer';
 import { FocusPanelComponent } from '../../components/focus-panel/focus-panel.component';
+import { NAVIGATION_ITEMS } from '../../components/navigation/navigation-items';
 
 @Component({
   selector: 'app-main-layout',
@@ -22,6 +23,8 @@ import { FocusPanelComponent } from '../../components/focus-panel/focus-panel.co
   styleUrl: './main-layout.component.scss',
 })
 export class MainLayoutComponent {
+  readonly navigationItems = input(NAVIGATION_ITEMS);
+  readonly logoutLabel = input('Wyloguj');
   private document = inject(DOCUMENT);
   isSidenavOpened = false;
 

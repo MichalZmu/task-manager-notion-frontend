@@ -1,7 +1,7 @@
 <div class="navigation-panel">
   <header class="navigation-head">
     <div>
-      <p>Task manager</p>
+      <p>Task Manager</p>
       <h2>Nawigacja</h2>
     </div>
     <button type="button" aria-label="Zamknij nawigację" (click)="closeRequested.emit()">
@@ -9,13 +9,13 @@
     </button>
   </header>
   <nav aria-label="Nawigacja główna">
-    @for (item of items; track item.link) {
+    @for (item of items(); track item.link) {
       <a
         [routerLink]="item.link"
         routerLinkActive="active"
         ariaCurrentWhenActive="page"
         [routerLinkActiveOptions]="{
-          paths: item.link === '/habitica-tasks' ? 'subset' : 'exact',
+          paths: item.link.endsWith('/habitica-tasks') ? 'subset' : 'exact',
           queryParams: 'ignored',
           fragment: 'ignored',
           matrixParams: 'ignored',

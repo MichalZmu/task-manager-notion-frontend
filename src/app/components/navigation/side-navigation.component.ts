@@ -1,4 +1,4 @@
-import { Component, output } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { NAVIGATION_ITEMS } from './navigation-items';
 
@@ -11,5 +11,5 @@ import { NAVIGATION_ITEMS } from './navigation-items';
 export class SideNavigationComponent {
   readonly itemSelected = output<void>();
   readonly closeRequested = output<void>();
-  readonly items = NAVIGATION_ITEMS;
+  readonly items = input(NAVIGATION_ITEMS);
 }

@@ -12,7 +12,8 @@ import { NAVIGATION_ITEMS } from '../navigation/navigation-items';
 export class ToolbarComponent {
   onSideMenuToggle = output();
   menuExpanded = input(false);
-  readonly items = NAVIGATION_ITEMS;
+  readonly items = input(NAVIGATION_ITEMS);
+  readonly logoutLabel = input('Wyloguj');
 
   private authService = inject(AuthService);
   private router = inject(Router);

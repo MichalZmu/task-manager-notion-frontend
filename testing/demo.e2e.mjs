@@ -1,0 +1,226 @@
+import assert from 'node:assert/strict';
+import { once } from 'node:events';
+import { createHash, randomUUID } from 'node:crypto';
+import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { createFrontendServer } from './e2e/static-server.mjs';
+import { browserEnvironment } from './e2e/browser-environment.mjs';
+import { run } from './e2e/support.mjs';
+
+// This browser test serves only the frontend artifact. No backend or database is started.
+const artifacts = resolve('test-results/demo');
+await mkdir(artifacts, { recursive: true });
+const server = createFrontendServer(resolve('dist/task-manager-notion-frontend/browser'), 1);
+server.listen(0, '127.0.0.1');
+await once(server, 'listening');
+const url = `http://127.0.0.1:${server.address().port}`;
+const session = `standalone-demo-${randomUUID()}`;
+const visitorSession = `${session}-visitor`;
+const env = Object.fromEntries(
+  Object.entries(process.env).filter(([key]) =>
+    /^(PATH|HOME|TMPDIR|TEMP|TMP|SystemRoot|CHROME_BIN|AGENT_BROWSER_EXECUTABLE_PATH)$/.test(key),
+  ),
+);
+const browser = (...args) =>
+  run(resolve('node_modules/.bin/agent-browser'), ['--session', session, ...args], {
+    env: browserEnvironment(env, process.env),
+    timeout: 30000,
+  });
+const visitor = (...args) =>
+  run(resolve('node_modules/.bin/agent-browser'), ['--session', visitorSession, ...args], {
+    env: browserEnvironment(env, process.env),
+    timeout: 30000,
+  });
+const fingerprint = createHash('sha256');
+const builtDirectory = resolve('dist/task-manager-notion-frontend/browser');
+for (const file of (await readdir(builtDirectory)).filter(name => /\.(js|css)$/.test(name)).sort()) {
+  fingerprint.update(file);
+  fingerprint.update(await readFile(resolve(builtDirectory, file)));
+}
+const version = { baseCommit: await run('git', ['rev-parse', 'HEAD']), artifactSha256: fingerprint.digest('hex') };
+const click = async (name) => {
+  await browser('wait', '--fn', `Array.from(document.querySelectorAll('button')).some(e => !e.disabled && (e.textContent.replace(/\\s+/g, ' ').trim().endsWith(${JSON.stringify(name)}) || e.getAttribute('aria-label') === ${JSON.stringify(name)}))`);
+  return browser('find', 'role', 'button', 'click', '--name', name, '--exact');
+};
+const menu = async (name) => {
+  await browser('wait', '[role=menuitem]');
+  await browser('find', 'role', 'menuitem', 'click', '--name', name, '--exact');
+};
+const read = async (expression) => {
+  const value = JSON.parse(await browser('eval', `JSON.stringify(${expression})`));
+  return typeof value === 'string' ? JSON.parse(value) : value;
+};
+const navigate = async (path) => {
+  const drawerTarget = `app-side-navigation nav[aria-label="Nawigacja główna"] a[href="/demo/${path}"]`;
+  const isMobile = await read('getComputedStyle(document.querySelector("app-toolbar nav")).display === "none"');
+  if (isMobile) {
+    await browser('click', 'button[aria-controls="main-navigation"]');
+    await browser('wait', drawerTarget);
+    await browser('click', drawerTarget);
+    await browser(
+      'wait',
+      '--fn',
+      'document.querySelector("button[aria-controls=main-navigation]")?.getAttribute("aria-expanded") === "false"',
+    );
+    return;
+  }
+  const target = `app-toolbar nav[aria-label="Nawigacja główna"] a[href="/demo/${path}"]`;
+  await browser('scrollintoview', target);
+  await browser('click', target);
+};
+const assertIsolated = async () => {
+  const result = await read(`({
+    alerts: [...document.querySelectorAll('[role=alert]')].map(e=>e.textContent.trim()).filter(Boolean),
+    api: performance.getEntriesByType('resource').filter(e=>e.name.includes('/api/')).map(e=>e.name),
+    token: JSON.parse(localStorage.getItem('auth_token')).token,
+    pathname: location.pathname
+  })`);
+  assert.deepEqual(result.alerts, [], 'Demo must not show service errors');
+  assert.deepEqual(result.api, [], 'Demo must not send real API requests');
+  assert.equal(result.token, 'existing-account-fixture', 'Demo must preserve an existing account');
+  assert.ok(result.pathname.startsWith('/demo/'), 'Demo navigation must stay in its route tree');
+};
+const closeCard = async () => {
+  await browser(
+    'wait',
+    '--fn',
+    `(() => {
+    const panel = document.querySelector('#my-tasks-task-panel');
+    return panel && panel.getBoundingClientRect().right <= innerWidth &&
+      panel.getAnimations({subtree:true}).every(a=>a.playState==='finished');
+  })()`,
+  );
+  await click('Zamknij panel zadania');
+  await browser('wait', '--fn', "!document.querySelector('.p-drawer-mask')");
+};
+try {
+  await browser('open', 'about:blank');
+  // Block API requests even if a future regression escapes the in-memory transport.
+  await browser('network', 'route', '**/api/**', '--abort');
+  await browser('set', 'viewport', '1280', '900');
+  await browser('open', `${url}/demo`);
+  await browser('wait', '--text', 'Przygotować plan tygodnia');
+  await browser(
+    'eval',
+    `localStorage.setItem('auth_token', JSON.stringify({token:'existing-account-fixture',expirationTime:'2099-01-01T00:00:00Z'}))`,
+  );
+  await click('Dodaj kolumnę');
+  await browser('wait', '#my-tasks-column-name');
+  await browser('fill', '#my-tasks-column-name', 'Demo E2E');
+  await browser('press', 'Enter');
+  await browser('wait', '--text', 'Demo E2E');
+  await browser('click', '.lane:last-child .add-card');
+  await browser('wait', '#my-tasks-new-task-title');
+  await browser('fill', '#my-tasks-new-task-title', 'Zadanie demo E2E');
+  await browser('press', 'Enter');
+  await browser('wait', '#own-task-title');
+  await browser('fill', '#own-task-title', 'Zadanie demo po edycji');
+  await closeCard();
+  await browser('wait', '--text', 'Zadanie demo po edycji');
+  await click('Opcje zadania: Zadanie demo po edycji');
+  await menu('Przenieś do: W trakcie');
+  await browser('wait', '--fn', "document.querySelector('.lane:nth-child(2)')?.textContent.includes('Zadanie demo po edycji') === true");
+  await assertIsolated();
+
+  // A second browser has its own seed, even while the first one keeps edits.
+  await visitor('open');
+  await visitor('network', 'route', '**/api/**', '--abort');
+  await visitor('open', `${url}/demo`);
+  await visitor('wait', '--text', 'Przygotować plan tygodnia');
+  assert.equal((await visitor('get', 'text', 'body')).includes('Zadanie demo po edycji'), false);
+  assert.equal(await visitor('eval', "localStorage.getItem('auth_token')"), 'null');
+  assert.equal(await visitor('eval', "performance.getEntriesByType('resource').some(r=>r.name.includes('/api/'))"), 'false');
+  await visitor('close');
+
+  await navigate('habitica-tasks');
+  await browser('wait', '[role=tab]');
+  await click('Dodaj To Do');
+  await browser('wait', '[role=dialog] input[formcontrolname=text]');
+  await browser('fill', '[role=dialog] input[formcontrolname=text]', 'To Do demo E2E');
+  await click('Zapisz To Do');
+  await browser('wait', '--text', 'To Do demo E2E');
+  await assertIsolated();
+
+  await navigate('my-tasks');
+  await browser('wait', '--text', 'Zadanie demo po edycji');
+  await click('Opcje zadania: Zadanie demo po edycji');
+  await menu('Skup się');
+  await browser('wait', '.timer');
+  await browser('wait', '--fn', "document.querySelector('.timer')?.textContent.trim() !== '25:00'");
+  await click('Pauza');
+  await browser('wait', '--text', 'Wznów');
+  await click('Wznów');
+  await click('Zakończ wcześniej');
+  await browser('wait', '--text', 'Czas pracy zapisany. Wybierz kolejny krok.');
+  await assertIsolated();
+
+  await navigate('statistics');
+  await browser(
+    'wait',
+    '--fn',
+    "document.querySelector('.focus-statistics tbody')?.textContent.includes('Zadanie demo po edycji') === true",
+  );
+  await assertIsolated();
+  await click('Dostosuj');
+  await browser('wait', '.tile-tools');
+  const hiddenTile = await read("document.querySelector('[data-tile]')?.getAttribute('data-tile')");
+  assert.ok(hiddenTile);
+  await browser('click', `[data-tile="${hiddenTile}"] .tile-tools button:last-child`);
+  await click('Zapisz');
+  await browser('wait', '--text', 'Dostosuj');
+  await assertIsolated();
+  assert.equal(await read(`document.querySelector('[data-tile="${hiddenTile}"]') !== null`), false);
+  await browser('screenshot', resolve(artifacts, 'statistics.png'));
+  await navigate('my-tasks');
+  await browser('wait', '.task-title');
+  await navigate('statistics');
+  await browser('wait', '--text', 'Dostosuj');
+  assert.equal(await read(`document.querySelector('[data-tile="${hiddenTile}"]') !== null`), false);
+
+  await navigate('my-tasks');
+  await browser('wait', '--text', 'Zadanie demo po edycji');
+  await browser('set', 'viewport', '390', '844');
+  const overflow = await read('document.documentElement.scrollWidth > innerWidth');
+  assert.equal(
+    overflow,
+    false,
+    'Mobile page must not overflow; columns may scroll inside the board',
+  );
+  await browser('screenshot', resolve(artifacts, 'board-mobile.png'));
+  await browser('reload');
+  await browser('wait', '--text', 'Przygotować plan tygodnia');
+  assert.equal(await read("document.body.textContent.includes('Zadanie demo po edycji')"), false);
+  assert.equal(await read("document.querySelector('.timer') !== null"), false);
+  await assertIsolated();
+  await navigate('statistics');
+  await browser('wait', `[data-tile="${hiddenTile}"]`);
+  await assertIsolated();
+
+  await browser('eval', "localStorage.removeItem('auth_token')");
+  for (const mode of ['', '?mode=register']) {
+    await browser('open', `${url}/auth/login${mode}`);
+    await browser('wait', '.demo-entry a');
+    await browser('click', '.demo-entry a');
+    await browser('wait', '--url', '**/demo/my-tasks');
+  }
+  await writeFile(
+    resolve(artifacts, 'result.json'),
+    JSON.stringify({ passed: true, apiStarted: false, databaseStarted: false, version }, null, 2),
+  );
+  console.log(
+    'Standalone demo: PASS (board, Habitica, Pomodoro → statistics, reset, session isolation, mobile, both entry links).',
+  );
+} catch (error) {
+  await browser('screenshot', resolve(artifacts, 'failure.png')).catch(() => {});
+  await writeFile(
+    resolve(artifacts, 'result.json'),
+    JSON.stringify({ passed: false, error: error.stack, version }, null, 2),
+  );
+  console.error(error);
+  process.exitCode = 1;
+} finally {
+  await browser('close').catch(() => {});
+  await visitor('close').catch(() => {});
+  server.closeAllConnections();
+  await new Promise((resolve) => server.close(resolve));
+}

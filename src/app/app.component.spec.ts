@@ -64,8 +64,12 @@ describe('Application entry routing', () => {
     fixture.detectChanges();
     await router.navigateByUrl('/');
     fixture.detectChanges();
-    expect(router.url).toBe('/' + DEFAULT_APP_ROUTE);
-    expect(fixture.nativeElement.querySelector('app-main-layout app-habitica-tasks')).toBeTruthy();
+    expect(router.url).toBe('/my-tasks');
+    expect(fixture.nativeElement.querySelector('app-main-layout app-my-tasks')).toBeTruthy();
+    expect(DEFAULT_APP_ROUTE).toBe('my-tasks');
+    await router.navigateByUrl('/unknown-page');
+    fixture.detectChanges();
+    expect(router.url).toBe('/my-tasks');
   });
 
   it('closes the navigation after choosing a page, including the current page', async () => {

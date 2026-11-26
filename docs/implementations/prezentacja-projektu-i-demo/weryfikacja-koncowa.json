@@ -1,0 +1,77 @@
+{
+  "status": "PASS — local completion",
+  "browserTests": 346,
+  "nodeTests": 2,
+  "coverage": {
+    "lines": {
+      "total": 3939,
+      "covered": 3939,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 4504,
+      "covered": 4504,
+      "skipped": 0,
+      "pct": 100
+    },
+    "functions": {
+      "total": 1162,
+      "covered": 1162,
+      "skipped": 0,
+      "pct": 100
+    },
+    "branches": {
+      "total": 2331,
+      "covered": 2331,
+      "skipped": 0,
+      "pct": 100
+    },
+    "branchesTrue": {
+      "total": 0,
+      "covered": 0,
+      "skipped": 0,
+      "pct": "Unknown"
+    }
+  },
+  "demo": {
+    "passed": true,
+    "apiStarted": false,
+    "databaseStarted": false,
+    "version": {
+      "baseCommit": "a8afc4f98a7a29be93d1690e12909f398b872f11",
+      "artifactSha256": "4f87110c9505a4e5a8e630b32b8380fc5074b09ee7fff2391c0a1034cacc112d"
+    }
+  },
+  "fullApi": {
+    "passed": true
+  },
+  "versions": {
+    "backend": {
+      "directory": "/Users/michalzmuda/Documents/projekty programowanie/task-manager-notion",
+      "sha": "1f85d89a291551538c9ec8de77a8b395f1a03e49",
+      "dirty": true
+    },
+    "frontend": {
+      "directory": "/Users/michalzmuda/Documents/projekty programowanie/task-manager-notion-frontend/task-manager-notion-frontend",
+      "sha": "a8afc4f98a7a29be93d1690e12909f398b872f11",
+      "dirty": true
+    }
+  },
+  "performanceSourceSha256": "46fc0e667ba9f13a04f238976993b23fc6fc692b6f30160dd8a6d2c371b5c542",
+  "checks": {
+    "check": "PASS",
+    "lint": "PASS",
+    "test:coverage": "PASS",
+    "buildWithPostbuild": "PASS; zero style warnings",
+    "test:demo": "PASS",
+    "test:e2e -- --memory": "PASS",
+    "test:infra": "15/15 PASS"
+  },
+  "limits": [
+    "Build/coverage and local servers run outside sandbox (W1).",
+    "Full API uses isolated MongoDB7.0.16 replica set; Docker/Testcontainers variant not run locally.",
+    "Production publication and live social preview are D1, not performed.",
+    "Backend mirrored harness must pin compatible frontend commit at release; no floating/fictitious SHA."
+  ]
+}

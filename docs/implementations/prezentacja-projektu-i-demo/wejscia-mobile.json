@@ -1,0 +1,16 @@
+[
+  {
+    "mode": "login",
+    "overflow": false,
+    "cta": 271,
+    "viewport": 844,
+    "lang": "pl"
+  },
+  {
+    "mode": "registration",
+    "overflow": false,
+    "cta": 227,
+    "viewport": 844,
+    "lang": "pl"
+  }
+]

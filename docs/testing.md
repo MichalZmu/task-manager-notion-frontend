@@ -36,6 +36,26 @@ CHROME_BIN='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' npm ru
 
 ## Pokrycie
 
+### Przerwanie Node przez allocator w sandboxie na macOS
+
+Na macOS z Node 22.13.1 arm64 odtworzono przerwanie buildu i przygotowania
+testów komunikatem `malloc: pointer being freed was not allocated` (SIGABRT).
+Te same polecenia, z tym samym kodem i zależnościami, przechodzą poza sandboxem
+wykonania agenta. Sam komunikat nie wskazuje jeszcze konkretnego wadliwego
+modułu; importy Tailwinda i jego natywnych zależności oraz minimalna kompilacja
+PostCSS nie odtwarzały awarii.
+
+Jeżeli występuje ten konkretny objaw, porównaj wykonanie polecenia w zwykłym
+terminalu. W sesji agenta użyj dostępnego mechanizmu uruchomienia wyłącznie
+danego `npm run build` lub `npm run test:coverage` poza sandboxem. Nie wymaga to
+zmiany konfiguracji aplikacji, globalnego wyłączenia izolacji ani obniżenia
+progów. Błąd przerwanego procesu nie jest pozytywnym wynikiem testów.
+
+Wyniki porównania i ograniczenia diagnozy:
+[T0 — środowisko kontroli](implementations/prezentacja-projektu-i-demo/etap-1-t0.md).
+
+### Wymagany zakres pomiaru
+
 Próg wynosi **100% linii, instrukcji, funkcji i gałęzi** dla całego istniejącego kodu.
 Brak pokrycia choćby jednej instrukcji, funkcji lub gałęzi powoduje błąd CI.
 
@@ -94,6 +114,42 @@ i zakończenie Pomodoro oraz izolację dwóch kont. Nie wymaga modelu AI ani jeg
 
 Wyniki w `test-results/e2e/`: log API, testowane SHA, URL środowiska, wynik i zrzuty
 ekranu. Katalog jest ignorowany przez Git i przesyłany jako artefakt CI na 14 dni.
+
+## Samodzielne demo bez backendu
+
+```sh
+npm ci
+npm start
+# http://localhost:4200/demo
+```
+
+Demo jest lokalnym stanem w pamięci, wspólnym dla jego ekranów i resetowanym
+przez pełne odświeżenie. Nie wymaga prywatnego API, bazy, konta ani kluczy integracji.
+
+Osobny test przeglądarkowy produkcyjnego artefaktu:
+
+```sh
+npm run test:demo
+```
+
+Uruchamia tylko statyczny frontend, blokuje połączenia do API i sprawdza tablicę,
+Habitikę, Pomodoro, statystyki, personalizację, reset, dwie niezależne przeglądarki,
+zachowanie znacznika sesji oraz wejścia z logowania/rejestracji. Wyniki i screenshoty:
+`test-results/demo/`. Pełne E2E opisane wyżej dodatkowo sprawdza wejście do demo
+i powrót do rzeczywiście zalogowanego konta, bez zmiany jego danych i sesji.
+Test demo nie zastępuje pełnego E2E ani testów jednostkowych.
+
+Powtarzalny lokalny pomiar produkcyjnego ładowania (po `npm run build`):
+
+```sh
+node testing/measure-loading.mjs before
+# po optymalizacji i kolejnym buildzie:
+node testing/measure-loading.mjs after
+```
+
+Każdy wariant wykonuje trzy próby dla logowania i demo, na desktopie i w mobilnym
+viewport. Osobne sesje i `Cache-Control: no-store` ograniczają wpływ cache.
+Surowe wyniki zapisuje w `docs/implementations/prezentacja-projektu-i-demo/performance/`.
 
 ## Powiązanie dwóch repozytoriów
 

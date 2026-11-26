@@ -146,56 +146,14 @@
         </div>
       </article>
 
-      <article class="card panel">
-        <div class="panel-head">
-          <div>
-            <p class="panel-kicker">Cele</p>
-            <h3>Plan i wynik</h3>
-          </div>
-
-          <div class="goal-summary-chip">
-            {{ trackedGoalsSummary().completed }}/{{ trackedGoalsSummary().total }} osiągniętych
-            celów
-          </div>
-        </div>
-
-        @if (goalsState().loading) {
-          <p role="status">Odczytywanie celów…</p>
-        } @else if (goalsState().error) {
-          <p role="alert">
-            {{ goalsState().error }}
-            <button type="button" (click)="retryGoals()">Ponów odczyt celów</button>
-          </p>
-        } @else {
-          <div class="goals-grid">
-            @for (goal of goalsOverview(); track goal.id) {
-              <article class="goal-card" [class]="'goal-card status-' + goal.status">
-                <div class="goal-topline">
-                  <span>{{ goal.label }}</span>
-                  @if (goal.current === null) {
-                    <strong>Wynik niedostępny</strong>
-                  } @else if (goal.target) {
-                    <strong>{{ goal.current }}/{{ goal.target }} {{ goal.unit }}</strong>
-                  } @else {
-                    <strong>{{ goal.current }} {{ goal.unit }} · Brak celu</strong>
-                  }
-                </div>
-
-                <div class="goal-progress" aria-hidden="true">
-                  <span [style.width.%]="goal.progress"></span>
-                </div>
-
-                <p class="goal-delta">{{ goal.deltaText }}</p>
-                @if (!goal.target) {
-                  <a class="goal-action" routerLink="/settings" appButton="outlined" size="small">
-                    Ustaw cel
-                  </a>
-                }
-              </article>
-            }
-          </div>
-        }
-      </article>
+      <app-dashboard-goals
+        [loading]="goalsState().loading"
+        [error]="goalsState().error"
+        [goals]="goalsOverview()"
+        [completed]="trackedGoalsSummary().completed"
+        [total]="trackedGoalsSummary().total"
+        (retry)="retryGoals()"
+      />
 
       <article class="card panel">
         <div class="panel-head">
@@ -237,50 +195,11 @@
         }
       </article>
 
-      <article class="card panel history-panel">
-        <div class="panel-head">
-          <div>
-            <p class="panel-kicker">Historia</p>
-            <h3>Ostatnia aktywność</h3>
-          </div>
-        </div>
-        <details class="history-info">
-          <summary aria-label="Informacje o historii aktywności">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="12" cy="12" r="9" />
-              <path d="M12 11v5m0-8h.01" />
-            </svg>
-          </summary>
-          <div class="history-info-body">
-            <p>
-              Historia obejmuje dostępne zapisy operacji z tej aplikacji. Akcje bezpośrednio w
-              Habitica nie są zbierane.
-              @if (formatDateTime(historyCoverage()?.firstRecordedAt); as first) {
-                Najstarszy zapis: {{ first }}.
-              }
-            </p>
-            <button type="button" (click)="refreshHistory()">Odśwież historię</button>
-          </div>
-        </details>
-
-        @if (recentActivity().length) {
-          <div class="list">
-            @for (entry of recentActivity(); track entry.id) {
-              <div class="list-item">
-                <div>
-                  <strong>{{ entry.label }}</strong>
-                  <p>{{ entry.meta }}</p>
-                </div>
-                <span class="direction" [class.positive]="entry.direction === 'up'">
-                  {{ entry.direction === 'up' ? 'up' : 'down' }}
-                </span>
-              </div>
-            }
-          </div>
-        } @else {
-          <p class="empty-copy">Historia aktywności pojawi się po pierwszych akcjach.</p>
-        }
-      </article>
+      <app-dashboard-history
+        [firstRecordedAt]="historyCoverage()?.firstRecordedAt ?? null"
+        [recentActivity]="recentActivity()"
+        (refreshHistory)="refreshHistory()"
+      />
     </div>
   </section>
 </section>

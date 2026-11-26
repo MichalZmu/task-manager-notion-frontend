@@ -118,7 +118,7 @@ describe('Google sign in and explicit consent', () => {
     google.verify.and.returnValue(of(session));
     receive('credential');
     expect(TestBed.inject(AuthService).getToken()).toBe('google-session');
-    expect(TestBed.inject(Router).navigate).toHaveBeenCalled();
+    expect(TestBed.inject(Router).navigate).toHaveBeenCalledOnceWith(['my-tasks']);
   });
   it('creates no session until explicit document acceptance; remembers the selected storage', async () => {
     const fixture = await ready();
@@ -133,7 +133,7 @@ describe('Google sign in and explicit consent', () => {
     fixture.componentInstance.complete();
     expect(google.complete).toHaveBeenCalledWith(jasmine.anything(), false, '', true);
     expect(localStorage.getItem('auth_token')).toContain('google-session');
-    expect(TestBed.inject(Router).navigate).toHaveBeenCalled();
+    expect(TestBed.inject(Router).navigate).toHaveBeenCalledOnceWith(['my-tasks']);
   });
   it('requires account confirmation without document acceptance in portfolio mode', async () => {
     environment.publicDocumentsEnabled = false;

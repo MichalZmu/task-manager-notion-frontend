@@ -1,0 +1,47 @@
+<article class="card panel">
+  <div class="panel-head">
+    <div>
+      <p class="panel-kicker">Cele</p>
+      <h3>Plan i wynik</h3>
+    </div>
+
+    <div class="goal-summary-chip">{{ completed() }}/{{ total() }} osiągniętych celów</div>
+  </div>
+
+  @if (loading()) {
+    <p role="status">Odczytywanie celów…</p>
+  } @else if (error()) {
+    <p role="alert">
+      {{ error() }}
+      <button type="button" (click)="retry.emit()">Ponów odczyt celów</button>
+    </p>
+  } @else {
+    <div class="goals-grid">
+      @for (goal of goals(); track goal.id) {
+        <article class="goal-card" [class]="'goal-card status-' + goal.status">
+          <div class="goal-topline">
+            <span>{{ goal.label }}</span>
+            @if (goal.current === null) {
+              <strong>Wynik niedostępny</strong>
+            } @else if (goal.target) {
+              <strong>{{ goal.current }}/{{ goal.target }} {{ goal.unit }}</strong>
+            } @else {
+              <strong>{{ goal.current }} {{ goal.unit }} · Brak celu</strong>
+            }
+          </div>
+
+          <div class="goal-progress" aria-hidden="true">
+            <span [style.width.%]="goal.progress"></span>
+          </div>
+
+          <p class="goal-delta">{{ goal.deltaText }}</p>
+          @if (!goal.target) {
+            <a class="goal-action" routerLink="/settings" appButton="outlined" size="small">
+              Ustaw cel
+            </a>
+          }
+        </article>
+      }
+    </div>
+  }
+</article>

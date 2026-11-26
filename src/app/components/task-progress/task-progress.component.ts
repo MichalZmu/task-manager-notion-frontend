@@ -26,6 +26,7 @@ import { TaskProgressService } from '../../services/task-progress.service';
 import { ButtonComponent } from '../button/button.component';
 import { ProgressTimelineComponent } from '../progress-timeline/progress-timeline.component';
 import { ProgressEntryFormComponent } from '../progress-entry-form/progress-entry-form.component';
+import { APP_ROUTE_PREFIX } from '../../config/app-route-prefix';
 
 @Component({
   selector: 'app-task-progress',
@@ -46,6 +47,7 @@ export class TaskProgressComponent {
   taskId = input.required<string>();
   full = input(false);
   readonly store = inject(TaskProgressService);
+  readonly routePrefix = inject(APP_ROUTE_PREFIX);
   readonly groups = computed(() => groupProgress(this.store.entries()));
   readonly editing = signal<ProgressEntry | null | undefined>(undefined);
   readonly dateLabel = progressDateLabel;

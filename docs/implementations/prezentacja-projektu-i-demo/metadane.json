@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "withoutJavaScript": true,
+  "title": "Task Manager — zadania i czas skupienia",
+  "lang": "pl",
+  "image": {
+    "status": 200,
+    "type": "image/png",
+    "bytes": 305795,
+    "width": 2880,
+    "height": 2000
+  },
+  "liveVerification": "Wymaga publikacji D1; nie wykonano wdrożenia."
+}

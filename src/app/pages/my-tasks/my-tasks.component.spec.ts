@@ -4,7 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
 import { providePrimeNG } from 'primeng/config';
-import { EMPTY, Subject, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, Subject, of } from 'rxjs';
 import MyPreset from '../../../assets/scss/myPreset';
 import { AuthService } from '../../services/auth.service';
 import { DayPlanService } from '../../services/day-plan.service';
@@ -29,8 +29,12 @@ describe('My Tasks sidebar', () => {
   let moveCard: jasmine.Spy;
   let getDetails: jasmine.Spy;
   let saveDetails: jasmine.Spy;
+  let sessionToken: string | null;
+  let authChanges: BehaviorSubject<unknown>;
 
   beforeEach(() => {
+    sessionToken = 'test';
+    authChanges = new BehaviorSubject<unknown>(null);
     addCard = jasmine.createSpy('addCard');
     moveCard = jasmine.createSpy('moveCard');
     saveDetails = jasmine.createSpy('saveDetails');
@@ -42,7 +46,7 @@ describe('My Tasks sidebar', () => {
         provideRouter([]),
         provideNoopAnimations(),
         providePrimeNG({ theme: { preset: MyPreset } }),
-        { provide: AuthService, useValue: { getToken: () => 'test', authChanges$: of(null) } },
+        { provide: AuthService, useValue: { getToken: () => sessionToken, authChanges$: authChanges } },
         { provide: DayPlanService, useValue: { load() {}, error: () => '' } },
         { provide: ProductivityService, useValue: {} },
         {
@@ -150,6 +154,93 @@ describe('My Tasks sidebar', () => {
     expect(host.querySelector('#my-tasks-task-panel')).toBeNull();
     expect(mask.isConnected).toBeFalse();
     expect(document.activeElement?.id).toBe('my-tasks-open-new');
+  });
+
+  it('shows the completed column name and card count without an extra status label', () => {
+    const component = fixture.componentInstance;
+    component.board.set({
+      columns: [{ id: 'todo', name: 'Gotowe' }],
+      cards: [first, second],
+      completedColumnId: 'todo',
+    });
+    fixture.detectChanges();
+
+    const label = host.querySelector('.lane-label');
+    expect(label?.querySelector('h2')?.textContent).toBe('Gotowe');
+    expect(label?.querySelector('.count')?.textContent?.trim()).toBe('2');
+    expect(label?.textContent).not.toContain('Ukończone');
+    expect(component.board()?.completedColumnId).toBe('todo');
+  });
+
+  it('shows the relevant active-board empty state only when the session has a settled healthy board', () => {
+    const component = fixture.componentInstance;
+    component.board.set({ columns: [], cards: [], completedColumnId: null });
+    fixture.detectChanges();
+    expect(host.querySelector('.empty-state h2')?.textContent).toContain('Dodaj pierwszą kolumnę');
+    expect(host.querySelector('#my-tasks-first-task-hint')).toBeNull();
+
+    component.loading.set(true);
+    fixture.detectChanges();
+    expect(host.querySelector('.empty-state')).toBeNull();
+    expect(host.querySelector('.board-viewport')).toBeNull();
+    expect(host.querySelector('#my-tasks-drag-hint')).toBeNull();
+    component.loading.set(false);
+    component.error.set('Nie udało się wczytać tablicy.');
+    fixture.detectChanges();
+    expect(host.querySelector('.empty-state')).toBeNull();
+    expect(host.querySelector('.board-viewport')).toBeNull();
+    expect(host.querySelector('#my-tasks-drag-hint')).toBeNull();
+    expect(host.querySelector('#my-tasks-first-task-hint')).toBeNull();
+    component.error.set('');
+
+    component.board.set({
+      columns: [{ id: 'todo', name: 'Do zrobienia' }],
+      cards: [],
+      completedColumnId: null,
+    });
+    fixture.detectChanges();
+    expect(host.querySelector('.empty-state')).toBeNull();
+    expect(host.querySelector('#my-tasks-first-task-hint')?.textContent).toContain(
+      'Dodaj pierwsze zadanie',
+    );
+    expect(host.querySelector('#my-tasks-add-todo')?.textContent).toContain('Dodaj zadanie');
+    component.loading.set(true);
+    fixture.detectChanges();
+    expect(host.querySelector('#my-tasks-first-task-hint')).toBeNull();
+    component.loading.set(false);
+    component.error.set('Nie udało się wczytać tablicy.');
+    fixture.detectChanges();
+    expect(host.querySelector('#my-tasks-first-task-hint')).toBeNull();
+    component.error.set('');
+
+    component.board.set({
+      columns: [{ id: 'todo', name: 'Do zrobienia' }],
+      cards: [{ id: 'one', columnId: 'todo', title: 'Pierwsza karta' }],
+      completedColumnId: null,
+    });
+    fixture.detectChanges();
+    expect(host.querySelector('#my-tasks-first-task-hint')).toBeNull();
+    component.board.set({
+      columns: [{ id: 'todo', name: 'Do zrobienia' }],
+      cards: [],
+      completedColumnId: null,
+    });
+    fixture.detectChanges();
+    expect(host.querySelector('#my-tasks-first-task-hint')).toBeTruthy();
+
+    component.archiveView.set(true);
+    component.archivedCards.set([]);
+    fixture.detectChanges();
+    expect(host.textContent).toContain('Archiwum jest puste.');
+    expect(host.querySelector('#my-tasks-first-task-hint')).toBeNull();
+
+    component.archiveView.set(false);
+    sessionToken = null;
+    authChanges.next({});
+    fixture.detectChanges();
+    expect(host.querySelector('.empty-state')).toBeNull();
+    expect(host.querySelector('#my-tasks-first-task-hint')).toBeNull();
+    expect(host.textContent).toContain('Zaloguj się ponownie');
   });
 
   it('keeps the drawer open until the current edit is saved', async () => {

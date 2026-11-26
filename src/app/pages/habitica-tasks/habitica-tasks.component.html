@@ -10,7 +10,7 @@
         @if (dayPlan.habiticaConfigured()) {
           <a appButton="outlined" routerLink="/habitica-tasks">Zadania Habitica</a>
         }
-      } @else if (!preview()) {
+      } @else if (!preview() && !routePrefix) {
         <a appButton="outlined" routerLink="/today">Dzisiaj</a>
       }
       @if (!todayMode() && activeType() === 'todos') {
@@ -223,7 +223,7 @@
       @if (dayPlan.habiticaConfigured() === false) {
         <p class="daily-info">
           Zadania z Habitiki pojawią się po połączeniu konta w
-          <a routerLink="/settings">ustawieniach</a>.
+          <a [routerLink]="routePrefix + '/settings'">ustawieniach</a>.
         </p>
       } @else if (dayPlan.habiticaConfigured()) {
         <p class="daily-info">

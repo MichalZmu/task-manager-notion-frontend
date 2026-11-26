@@ -23,19 +23,19 @@
     <nav class="board-views" aria-label="Widoki moich zadań">
       <a
         [appButton]="archiveView() ? 'outlined' : 'primary'"
-        routerLink="/my-tasks"
+        [routerLink]="routePrefix + '/my-tasks'"
         [attr.aria-current]="!archiveView() ? 'page' : null"
         >Tablica</a
       >
       <a
         id="my-tasks-archive-link"
         [appButton]="archiveView() ? 'primary' : 'outlined'"
-        routerLink="/my-tasks"
+        [routerLink]="routePrefix + '/my-tasks'"
         [queryParams]="{ widok: 'archiwum' }"
         [attr.aria-current]="archiveView() ? 'page' : null"
         >Archiwum</a
       >
-      <a appButton="outlined" routerLink="/today">Dzisiaj</a>
+      @if (!routePrefix) { <a appButton="outlined" routerLink="/today">Dzisiaj</a> }
       <button
         type="button"
         appButton="outlined"
@@ -63,7 +63,7 @@
   </p>
   @if (!hasSession()) {
     <p class="notice" role="alert">
-      <a routerLink="/auth/login">Zaloguj się ponownie</a>, aby otworzyć tablicę.
+      <a [routerLink]="routePrefix ? routePrefix + '/my-tasks' : '/auth/login'">Zaloguj się ponownie</a>, aby otworzyć tablicę.
     </p>
   } @else if (loading()) {
     <p class="notice" role="status">Wczytywanie tablicy…</p>
@@ -126,7 +126,7 @@
         />
       }
     } @else if (!current.columns.length) {
-      @if (!columnFormOpen()) {
+      @if (!loading() && !error() && !columnFormOpen()) {
         <div class="empty-state card">
           <h2>Dodaj pierwszą kolumnę</h2>
           <p>Nadaj jej nazwę, a potem dodaj pierwsze zadanie.</p>
@@ -142,6 +142,11 @@
         </div>
       }
     } @else {
+      @if (!loading() && !error() && !current.cards.length) {
+        <p class="board-hint" id="my-tasks-first-task-hint">
+          Dodaj pierwsze zadanie przyciskiem „Dodaj zadanie” w wybranej kolumnie.
+        </p>
+      }
       <p class="board-hint" id="my-tasks-drag-hint">
         Przeciągnij kafelek, aby przenieść zadanie. Użyj uchwytu, aby zmienić kolejność kolumn. Te
         akcje są też w menu.
@@ -189,9 +194,6 @@
                       lane.cards.length
                     }}</span>
                   </div>
-                  @if (current.completedColumnId === column.id) {
-                    <span class="done-label">Ukończone</span>
-                  }
                 </div>
                 <button
                   class="menu-trigger"

@@ -4,12 +4,18 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
 import { ButtonComponent } from '../../components/button/button.component';
 import { TaskProgressComponent } from '../../components/task-progress/task-progress.component';
+import { APP_ROUTE_PREFIX } from '../../config/app-route-prefix';
 
 @Component({
   selector: 'app-task-progress-page',
   imports: [RouterLink, TaskProgressComponent, ButtonComponent],
   template: `<main class="journal-page">
-    <a class="back" routerLink="/habitica-tasks" appButton="outlined" size="small">
+    <a
+      class="back"
+      [routerLink]="routePrefix + '/habitica-tasks'"
+      appButton="outlined"
+      size="small"
+    >
       <span aria-hidden="true">←</span> Wróć do zadań
     </a>
     <div class="journal-surface"><app-task-progress [taskId]="taskId()" [full]="true" /></div>
@@ -46,6 +52,7 @@ import { TaskProgressComponent } from '../../components/task-progress/task-progr
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TaskProgressPageComponent {
+  readonly routePrefix = inject(APP_ROUTE_PREFIX);
   readonly taskId = toSignal(
     inject(ActivatedRoute).paramMap.pipe(map((params) => params.get('taskId') ?? '')),
     { initialValue: '' },

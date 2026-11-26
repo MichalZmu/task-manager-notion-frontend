@@ -189,3 +189,19 @@
   height: 1px;
   background: var(--border-color);
 }
+
+.demo-entry {
+  margin-block: var(--space-4) var(--space-6);
+  text-align: center;
+
+  a {
+    inline-size: 100%;
+    justify-content: center;
+  }
+}
+
+.demo-entry p {
+  margin-block-start: var(--space-2);
+  font: var(--type-small);
+  color: var(--text-secondary);
+}

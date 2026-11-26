@@ -89,7 +89,7 @@
   }
 
   @if (!full() && !store.unavailable()) {
-    <a class="history-link" [routerLink]="['/habitica-tasks', taskId(), 'progress']"
+    <a class="history-link" [routerLink]="[routePrefix + '/habitica-tasks', taskId(), 'progress']"
       >Zobacz całą historię <span aria-hidden="true">→</span></a
     >
   }

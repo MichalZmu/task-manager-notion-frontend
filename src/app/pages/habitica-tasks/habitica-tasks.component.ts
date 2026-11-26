@@ -40,6 +40,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { DayPlanService } from '../../services/day-plan.service';
 import { AuthService } from '../../services/auth.service';
 import { MyTasksBoard, MyTasksService } from '../../services/my-tasks.service';
+import { APP_ROUTE_PREFIX } from '../../config/app-route-prefix';
 
 interface ViewState {
   data: HabiticaTask[];
@@ -73,6 +74,7 @@ export class HabiticaTasksComponent {
   readonly preview = input(false);
   private readonly ownTasks = inject(MyTasksService);
   private readonly auth = inject(AuthService);
+  readonly routePrefix = inject(APP_ROUTE_PREFIX);
   private readonly refreshOwn = new Subject<void>();
   readonly ownCompleting = signal<string | null>(null);
   readonly ownCompletionError = signal('');
@@ -604,7 +606,7 @@ export class HabiticaTasksComponent {
   showFocusTime(id: string) {
     const task = this.findTask(id);
     if (task && (task.type === 'todo' || task.type === 'daily')) {
-      void this.router.navigate(['/statistics'], {
+      void this.router.navigate([`${this.routePrefix}/statistics`], {
         queryParams: { taskId: task.id, taskType: task.type },
       });
     }

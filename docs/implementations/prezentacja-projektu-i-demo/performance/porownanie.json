@@ -1,0 +1,43 @@
+{
+  "initial": {
+    "before": {
+      "bytes": 1607077,
+      "gzipBytes": 441155
+    },
+    "after": {
+      "bytes": 619300,
+      "gzipBytes": 174670
+    },
+    "reductionPercent": 61.46419866627424
+  },
+  "routeJs": {
+    "/auth/login": {
+      "before": {
+        "bytes": 1601437,
+        "gzipBytes": 439292,
+        "files": 20,
+        "resources": 28
+      },
+      "after": {
+        "bytes": 757199,
+        "gzipBytes": 210455,
+        "files": 17,
+        "resources": 25
+      }
+    },
+    "/demo": {
+      "before": {
+        "bytes": 1728052,
+        "gzipBytes": 474711,
+        "files": 22,
+        "resources": 29
+      },
+      "after": {
+        "bytes": 995696,
+        "gzipBytes": 279866,
+        "files": 30,
+        "resources": 37
+      }
+    }
+  }
+}

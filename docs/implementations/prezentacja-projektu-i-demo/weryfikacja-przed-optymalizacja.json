@@ -1,0 +1,70 @@
+{
+  "demo": {
+    "passed": true,
+    "apiStarted": false,
+    "databaseStarted": false,
+    "version": {
+      "baseCommit": "a8afc4f98a7a29be93d1690e12909f398b872f11",
+      "artifactSha256": "f3d1c51fb1638ff2a84dc12fdb6641f11209a9bd878047573e24f8cf31afd511"
+    }
+  },
+  "fullApi": {
+    "passed": true
+  },
+  "versions": {
+    "backend": {
+      "directory": "/Users/michalzmuda/Documents/projekty programowanie/task-manager-notion",
+      "sha": "1f85d89a291551538c9ec8de77a8b395f1a03e49",
+      "dirty": true
+    },
+    "frontend": {
+      "directory": "/Users/michalzmuda/Documents/projekty programowanie/task-manager-notion-frontend/task-manager-notion-frontend",
+      "sha": "a8afc4f98a7a29be93d1690e12909f398b872f11",
+      "dirty": true
+    }
+  },
+  "coverage": {
+    "lines": {
+      "total": 3906,
+      "covered": 3906,
+      "skipped": 0,
+      "pct": 100
+    },
+    "statements": {
+      "total": 4470,
+      "covered": 4470,
+      "skipped": 0,
+      "pct": 100
+    },
+    "functions": {
+      "total": 1138,
+      "covered": 1138,
+      "skipped": 0,
+      "pct": 100
+    },
+    "branches": {
+      "total": 2331,
+      "covered": 2331,
+      "skipped": 0,
+      "pct": 100
+    },
+    "branchesTrue": {
+      "total": 0,
+      "covered": 0,
+      "skipped": 0,
+      "pct": "Unknown"
+    }
+  },
+  "commands": [
+    "npm run check",
+    "npm run lint",
+    "npm run test:coverage",
+    "npm run build",
+    "node testing/demo.e2e.mjs",
+    "npm run test:e2e -- --memory",
+    "npm run test:infra"
+  ],
+  "browserTests": 340,
+  "nodeTests": 2,
+  "mongo": "7.0.16 replica set via explicit --memory; no production data"
+}

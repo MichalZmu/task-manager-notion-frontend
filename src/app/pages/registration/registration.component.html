@@ -4,6 +4,11 @@
     <p>Stwórz nowe konto</p>
   </div>
 
+  <div class="demo-entry">
+    <a appButton="outlined" routerLink="/demo">Zobacz demo</a>
+    <p>Bez konta i kluczy API.</p>
+  </div>
+
   <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
     @if (errorMessage) {
       <div class="error-message" role="alert">

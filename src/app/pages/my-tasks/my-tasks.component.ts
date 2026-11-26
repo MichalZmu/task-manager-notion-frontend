@@ -23,6 +23,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { APP_ROUTE_PREFIX } from '../../config/app-route-prefix';
 import { MenuItem } from 'primeng/api';
 import { Menu } from 'primeng/menu';
 import { Observable, Subject, filter, fromEvent, merge, takeUntil } from 'rxjs';
@@ -66,6 +67,7 @@ type TaskPanel = { kind: 'create'; columnId: string } | { kind: 'edit'; id: stri
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MyTasksComponent {
+  readonly routePrefix = inject(APP_ROUTE_PREFIX);
   private readonly api = inject(MyTasksService);
   private readonly productivity = inject(ProductivityService);
   private refreshAfterCompletion = false;

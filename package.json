@@ -25,7 +25,8 @@
     "test:e2e": "node testing/e2e/run.mjs",
     "test:env": "node testing/e2e/run.mjs --serve",
     "test:infra": "node --test testing/*.test.mjs",
-    "test:unit:node": "c8 --include=\"src/**/*.ts\" --exclude=\"src/**/*.spec.ts\" --reporter=json --reports-dir=coverage/node node --experimental-test-module-mocks --import tsx --test testing/server.unit.mjs"
+    "test:unit:node": "c8 --include=\"src/**/*.ts\" --exclude=\"src/**/*.spec.ts\" --reporter=json --reports-dir=coverage/node node --experimental-test-module-mocks --import tsx --test testing/server.unit.mjs",
+    "test:demo": "npm run build && node testing/demo.e2e.mjs"
   },
   "private": true,
   "dependencies": {

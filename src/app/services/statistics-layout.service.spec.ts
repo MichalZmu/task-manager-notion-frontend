@@ -182,6 +182,14 @@ describe('Statistics layout account preferences', () => {
         .every((tile) => tile.visible),
     ).toBeTrue();
   });
+  it('uses a neutral confirmation for a locally saved demo layout', () => {
+    loaded();
+    (state as unknown as { routePrefix: string }).routePrefix = '/demo';
+    state.edit();
+    state.save();
+    http.expectOne(layoutUrl).flush({ layout: state.draft() });
+    expect(state.announcement()).toBe('Zapisano układ.');
+  });
   it('uses defaults for read failures but prevents edits and accidental overwrite until retry succeeds', () => {
     http.expectOne(layoutUrl).flush({}, { status: 500, statusText: 'Offline' });
     state.edit();

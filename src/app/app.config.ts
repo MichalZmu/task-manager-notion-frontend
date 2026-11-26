@@ -7,7 +7,6 @@ import MyPreset from '../assets/scss/myPreset';
 import { routes } from './app.routes';
 import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
 import { provideHttpClient } from '@angular/common/http';
-import { provideCharts, withDefaultRegisterables } from 'ng2-charts';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -64,6 +63,5 @@ export const appConfig: ApplicationConfig = {
         options: { darkModeSelector: false },
       },
     }),
-    provideCharts(withDefaultRegisterables()),
   ],
 };

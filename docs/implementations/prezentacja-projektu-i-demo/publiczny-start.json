@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "directory": "/var/folders/dt/kdz_l_ls51b13h9mb974b_3h0000gn/T/task-manager-public-o90lrt9n",
+  "backendFiles": false,
+  "secretFiles": false,
+  "install": "npm ci --offline --no-audit --no-fund",
+  "start": "npm start -- --host 127.0.0.1 --port 0",
+  "result": {
+    "path": "/demo/statistics",
+    "alerts": [],
+    "api": [],
+    "focus": "Przygotować prezentację projektuTo Do25 minPrzygotować plan tygodniaMoje zadania22 minZaplanować dzieńDaily18 min",
+    "layoutEnabled": true
+  }
+}

@@ -17,11 +17,7 @@ export const APP_MODULES: Record<AppModuleKey, AppModuleConfig> = {
 } as const;
 
 export function defaultAppRoute(): string {
-  return (
-    (APP_MODULES.habitica.enabled && APP_MODULES.habitica.defaultRoute) ||
-    (APP_MODULES.notion.enabled && APP_MODULES.notion.defaultRoute) ||
-    'settings'
-  );
+  return 'my-tasks';
 }
 export const DEFAULT_APP_ROUTE = defaultAppRoute();
 

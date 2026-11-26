@@ -1,0 +1,42 @@
+<article class="card panel history-panel">
+  <div class="panel-head">
+    <div>
+      <p class="panel-kicker">Historia</p>
+      <h3>Ostatnia aktywność</h3>
+    </div>
+  </div>
+  <details class="history-info">
+    <summary aria-label="Informacje o historii aktywności">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 11v5m0-8h.01" />
+      </svg>
+    </summary>
+    <div class="history-info-body">
+      <p>
+        Historia obejmuje dostępne zapisy operacji z tej aplikacji. Akcje bezpośrednio w Habitica
+        nie są zbierane.
+        @if (formatDateTime(firstRecordedAt()); as first) { Najstarszy zapis: {{ first }}. }
+      </p>
+      <button type="button" (click)="refreshHistory.emit()">Odśwież historię</button>
+    </div>
+  </details>
+
+  @if (recentActivity().length) {
+    <div class="list">
+      @for (entry of recentActivity(); track entry.id) {
+        <div class="list-item">
+          <div>
+            <strong>{{ entry.label }}</strong>
+            <p>{{ entry.meta }}</p>
+          </div>
+          <span class="direction" [class.positive]="entry.direction === 'up'">
+            {{ entry.direction === 'up' ? 'up' : 'down' }}
+          </span>
+        </div>
+      }
+    </div>
+  } @else {
+    <p class="empty-copy">Historia aktywności pojawi się po pierwszych akcjach.</p>
+  }
+</article>

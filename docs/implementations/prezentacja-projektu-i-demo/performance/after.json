@@ -1,0 +1,4559 @@
+{
+  "label": "after",
+  "date": "2026-11-25T22:09:06.709Z",
+  "node": "v22.13.1",
+  "agentBrowser": "agent-browser 0.43.0",
+  "baseCommit": "a8afc4f98a7a29be93d1690e12909f398b872f11",
+  "sourceSha256": "46fc0e667ba9f13a04f238976993b23fc6fc692b6f30160dd8a6d2c371b5c542",
+  "conditions": "Production static frontend; localhost; no API or MongoDB; new browser session per sample; no-store HTTP; default CPU/network; mobile viewport without throttling; INP null when no interactions.",
+  "initial": {
+    "bytes": 619300,
+    "gzipBytes": 174670
+  },
+  "files": [
+    {
+      "name": "chunk-4CLCTAJ7.js",
+      "bytes": 830,
+      "gzipBytes": 437,
+      "initial": true
+    },
+    {
+      "name": "chunk-4M6GTWIJ.js",
+      "bytes": 2891,
+      "gzipBytes": 1198,
+      "initial": false
+    },
+    {
+      "name": "chunk-5PIYDRBZ.js",
+      "bytes": 94087,
+      "gzipBytes": 23673,
+      "initial": false
+    },
+    {
+      "name": "chunk-5ZCQON4E.js",
+      "bytes": 155267,
+      "gzipBytes": 39001,
+      "initial": false
+    },
+    {
+      "name": "chunk-A6ALYCIB.js",
+      "bytes": 1873,
+      "gzipBytes": 939,
+      "initial": false
+    },
+    {
+      "name": "chunk-BZS4HCB7.js",
+      "bytes": 2510,
+      "gzipBytes": 1086,
+      "initial": false
+    },
+    {
+      "name": "chunk-CDQHVNSF.js",
+      "bytes": 541,
+      "gzipBytes": 326,
+      "initial": false
+    },
+    {
+      "name": "chunk-DARATG22.js",
+      "bytes": 49894,
+      "gzipBytes": 16366,
+      "initial": true
+    },
+    {
+      "name": "chunk-DIQO2NUP.js",
+      "bytes": 281938,
+      "gzipBytes": 63679,
+      "initial": false
+    },
+    {
+      "name": "chunk-E4KKKKWS.js",
+      "bytes": 67783,
+      "gzipBytes": 19831,
+      "initial": false
+    },
+    {
+      "name": "chunk-EGDFNAOG.js",
+      "bytes": 2138,
+      "gzipBytes": 979,
+      "initial": false
+    },
+    {
+      "name": "chunk-EGSYSWRM.js",
+      "bytes": 112702,
+      "gzipBytes": 25094,
+      "initial": false
+    },
+    {
+      "name": "chunk-EO3CJS2Z.js",
+      "bytes": 123,
+      "gzipBytes": 138,
+      "initial": false
+    },
+    {
+      "name": "chunk-GJKJH26W.js",
+      "bytes": 577891,
+      "gzipBytes": 157127,
+      "initial": false
+    },
+    {
+      "name": "chunk-H765OQVB.js",
+      "bytes": 94587,
+      "gzipBytes": 25635,
+      "initial": false
+    },
+    {
+      "name": "chunk-HEVEHTBW.js",
+      "bytes": 43579,
+      "gzipBytes": 12344,
+      "initial": false
+    },
+    {
+      "name": "chunk-HNHNSQ4X.js",
+      "bytes": 32750,
+      "gzipBytes": 10027,
+      "initial": false
+    },
+    {
+      "name": "chunk-HZV2O7GR.js",
+      "bytes": 1264,
+      "gzipBytes": 510,
+      "initial": false
+    },
+    {
+      "name": "chunk-I5P5KNSS.js",
+      "bytes": 18039,
+      "gzipBytes": 4806,
+      "initial": false
+    },
+    {
+      "name": "chunk-IBA2SIYX.js",
+      "bytes": 28225,
+      "gzipBytes": 8203,
+      "initial": false
+    },
+    {
+      "name": "chunk-ICIY3A5F.js",
+      "bytes": 17891,
+      "gzipBytes": 5237,
+      "initial": false
+    },
+    {
+      "name": "chunk-IL4RZMJY.js",
+      "bytes": 2843,
+      "gzipBytes": 863,
+      "initial": false
+    },
+    {
+      "name": "chunk-KMUMVZCT.js",
+      "bytes": 29811,
+      "gzipBytes": 9844,
+      "initial": false
+    },
+    {
+      "name": "chunk-LILIVMPF.js",
+      "bytes": 10480,
+      "gzipBytes": 3447,
+      "initial": false
+    },
+    {
+      "name": "chunk-LJGSS64O.js",
+      "bytes": 13547,
+      "gzipBytes": 4356,
+      "initial": false
+    },
+    {
+      "name": "chunk-MSCKE5Q6.js",
+      "bytes": 12336,
+      "gzipBytes": 4508,
+      "initial": false
+    },
+    {
+      "name": "chunk-MWLRMHFM.js",
+      "bytes": 198,
+      "gzipBytes": 150,
+      "initial": true
+    },
+    {
+      "name": "chunk-OQ4UMQ4K.js",
+      "bytes": 46123,
+      "gzipBytes": 14867,
+      "initial": true
+    },
+    {
+      "name": "chunk-PGEQ24KK.js",
+      "bytes": 98302,
+      "gzipBytes": 27674,
+      "initial": true
+    },
+    {
+      "name": "chunk-PRLGOFQR.js",
+      "bytes": 8171,
+      "gzipBytes": 2874,
+      "initial": false
+    },
+    {
+      "name": "chunk-PV3ASXJH.js",
+      "bytes": 409,
+      "gzipBytes": 303,
+      "initial": false
+    },
+    {
+      "name": "chunk-QZ7YZXWI.js",
+      "bytes": 213905,
+      "gzipBytes": 71162,
+      "initial": true
+    },
+    {
+      "name": "chunk-R24II4KE.js",
+      "bytes": 2040,
+      "gzipBytes": 1031,
+      "initial": false
+    },
+    {
+      "name": "chunk-R3ZJ5MIZ.js",
+      "bytes": 83892,
+      "gzipBytes": 20106,
+      "initial": false
+    },
+    {
+      "name": "chunk-RC2BBQ2D.js",
+      "bytes": 65840,
+      "gzipBytes": 17761,
+      "initial": false
+    },
+    {
+      "name": "chunk-RNJSM4CZ.js",
+      "bytes": 17293,
+      "gzipBytes": 4953,
+      "initial": false
+    },
+    {
+      "name": "chunk-SAMRT5XI.js",
+      "bytes": 20721,
+      "gzipBytes": 4715,
+      "initial": false
+    },
+    {
+      "name": "chunk-SFUW3EDV.js",
+      "bytes": 1220,
+      "gzipBytes": 678,
+      "initial": false
+    },
+    {
+      "name": "chunk-T5VBI6KM.js",
+      "bytes": 48928,
+      "gzipBytes": 10729,
+      "initial": true
+    },
+    {
+      "name": "chunk-UOV3JOBF.js",
+      "bytes": 6027,
+      "gzipBytes": 2342,
+      "initial": false
+    },
+    {
+      "name": "chunk-UWHQCTS7.js",
+      "bytes": 49020,
+      "gzipBytes": 13054,
+      "initial": false
+    },
+    {
+      "name": "chunk-V4O3PPHB.js",
+      "bytes": 5403,
+      "gzipBytes": 1846,
+      "initial": false
+    },
+    {
+      "name": "chunk-WIYAX5JW.js",
+      "bytes": 7833,
+      "gzipBytes": 2596,
+      "initial": false
+    },
+    {
+      "name": "chunk-WSZUBXBX.js",
+      "bytes": 56045,
+      "gzipBytes": 15443,
+      "initial": false
+    },
+    {
+      "name": "chunk-WYFGEHXU.js",
+      "bytes": 22003,
+      "gzipBytes": 6006,
+      "initial": false
+    },
+    {
+      "name": "chunk-YCAZWMAL.js",
+      "bytes": 4057,
+      "gzipBytes": 1378,
+      "initial": false
+    },
+    {
+      "name": "chunk-YGHO6ARP.js",
+      "bytes": 198,
+      "gzipBytes": 190,
+      "initial": true
+    },
+    {
+      "name": "chunk-YHGLYJSY.js",
+      "bytes": 244714,
+      "gzipBytes": 66124,
+      "initial": false
+    },
+    {
+      "name": "main-BJRL36KO.js",
+      "bytes": 120757,
+      "gzipBytes": 18758,
+      "initial": true
+    },
+    {
+      "name": "polyfills-OQVFUOR5.js",
+      "bytes": 34525,
+      "gzipBytes": 12474,
+      "initial": true
+    },
+    {
+      "name": "styles-GJXQWL3V.css",
+      "bytes": 5640,
+      "gzipBytes": 1863,
+      "initial": true
+    }
+  ],
+  "medians": [
+    {
+      "profile": "desktop",
+      "path": "/auth/login",
+      "readyMs": 46.3000000002794,
+      "fcpMs": 64,
+      "lcpMs": 64,
+      "cls": 0,
+      "ttfbMs": 0.8,
+      "inpMs": null
+    },
+    {
+      "profile": "desktop",
+      "path": "/demo",
+      "readyMs": 56.10000000009313,
+      "fcpMs": 68,
+      "lcpMs": 68,
+      "cls": 0,
+      "ttfbMs": 0.9,
+      "inpMs": null
+    },
+    {
+      "profile": "mobile",
+      "path": "/auth/login",
+      "readyMs": 43.1999999997206,
+      "fcpMs": 60,
+      "lcpMs": 96,
+      "cls": 0,
+      "ttfbMs": 0.9,
+      "inpMs": null
+    },
+    {
+      "profile": "mobile",
+      "path": "/demo",
+      "readyMs": 56.299999999813735,
+      "fcpMs": 68,
+      "lcpMs": 68,
+      "cls": 0,
+      "ttfbMs": 0.8,
+      "inpMs": null
+    }
+  ],
+  "samples": [
+    {
+      "profile": "desktop",
+      "width": 1280,
+      "height": 900,
+      "path": "/auth/login",
+      "attempt": 1,
+      "vitals": {
+        "cls": {
+          "entries": [
+            {
+              "startTime": 105.4,
+              "value": 0.0004
+            }
+          ],
+          "score": 0
+        },
+        "fcp": 76,
+        "hydratedComponents": [],
+        "hydration": null,
+        "inp": null,
+        "lcp": {
+          "element": "img",
+          "size": 13225,
+          "startTime": 76,
+          "url": "http://127.0.0.1:51887/assets/logo-login.png"
+        },
+        "lifecycle": {
+          "effectiveLaunch": {
+            "browserLaunched": true,
+            "engine": "chrome",
+            "launchHash": 12213277050453123000
+          },
+          "launched": false,
+          "relaunchedBrowser": false,
+          "restartedBackground": false,
+          "restoreStatus": "not_configured",
+          "reused": true,
+          "saveStatus": "not_attempted"
+        },
+        "phases": [],
+        "ttfb": 0.8,
+        "url": "http://127.0.0.1:51887/auth/login"
+      },
+      "readyMs": 46.60000000009313,
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "navigation": {
+        "name": "http://127.0.0.1:51887/auth/login",
+        "entryType": "navigation",
+        "startTime": 0,
+        "duration": 35,
+        "navigationId": 8751,
+        "initiatorType": "navigation",
+        "deliveryType": "",
+        "nextHopProtocol": "http/1.1",
+        "renderBlockingStatus": "non-blocking",
+        "contentType": "text/html",
+        "contentEncoding": "",
+        "workerStart": 0,
+        "workerRouterEvaluationStart": 0,
+        "workerCacheLookupStart": 0,
+        "workerMatchedRouterSource": "",
+        "workerFinalRouterSource": "",
+        "workerMatchedSourceType": "",
+        "workerFinalSourceType": "",
+        "redirectStart": 0,
+        "redirectEnd": 0,
+        "fetchStart": 0.5,
+        "domainLookupStart": 0.5,
+        "domainLookupEnd": 0.5,
+        "connectStart": 0.5,
+        "secureConnectionStart": 0,
+        "connectEnd": 0.5,
+        "requestStart": 1.2999999998137355,
+        "responseStart": 2.1000000000931323,
+        "firstInterimResponseStart": 0,
+        "finalResponseHeadersStart": 2.1000000000931323,
+        "responseEnd": 2.2999999998137355,
+        "transferSize": 16611,
+        "encodedBodySize": 16311,
+        "decodedBodySize": 16311,
+        "responseStatus": 200,
+        "serverTiming": [],
+        "unloadEventStart": 6.100000000093132,
+        "unloadEventEnd": 6.100000000093132,
+        "domInteractive": 10.799999999813735,
+        "domContentLoadedEventStart": 34.60000000009313,
+        "domContentLoadedEventEnd": 34.60000000009313,
+        "domComplete": 35,
+        "loadEventStart": 35,
+        "loadEventEnd": 35,
+        "type": "reload",
+        "redirectCount": 0,
+        "activationStart": 0,
+        "criticalCHRestart": 0,
+        "notRestoredReasons": null,
+        "confidence": {
+          "randomizedTriggerRate": 0.4994798,
+          "value": "low"
+        }
+      },
+      "resources": [
+        {
+          "name": "/chunk-MWLRMHFM.js",
+          "type": "other",
+          "duration": 2.6999999997206032,
+          "transferSize": 498,
+          "encodedBodySize": 198,
+          "decodedBodySize": 198
+        },
+        {
+          "name": "/chunk-PGEQ24KK.js",
+          "type": "other",
+          "duration": 3.1999999997206032,
+          "transferSize": 98602,
+          "encodedBodySize": 98302,
+          "decodedBodySize": 98302
+        },
+        {
+          "name": "/chunk-DARATG22.js",
+          "type": "other",
+          "duration": 3.1000000000931323,
+          "transferSize": 50194,
+          "encodedBodySize": 49894,
+          "decodedBodySize": 49894
+        },
+        {
+          "name": "/chunk-T5VBI6KM.js",
+          "type": "other",
+          "duration": 3.6000000000931323,
+          "transferSize": 49228,
+          "encodedBodySize": 48928,
+          "decodedBodySize": 48928
+        },
+        {
+          "name": "/chunk-YGHO6ARP.js",
+          "type": "other",
+          "duration": 3.3000000002793968,
+          "transferSize": 498,
+          "encodedBodySize": 198,
+          "decodedBodySize": 198
+        },
+        {
+          "name": "/chunk-4CLCTAJ7.js",
+          "type": "other",
+          "duration": 4.800000000279397,
+          "transferSize": 1130,
+          "encodedBodySize": 830,
+          "decodedBodySize": 830
+        },
+        {
+          "name": "/chunk-OQ4UMQ4K.js",
+          "type": "other",
+          "duration": 3.8999999999068677,
+          "transferSize": 46423,
+          "encodedBodySize": 46123,
+          "decodedBodySize": 46123
+        },
+        {
+          "name": "/polyfills-OQVFUOR5.js",
+          "type": "script",
+          "duration": 4.800000000279397,
+          "transferSize": 34825,
+          "encodedBodySize": 34525,
+          "decodedBodySize": 34525
+        },
+        {
+          "name": "/chunk-QZ7YZXWI.js",
+          "type": "other",
+          "duration": 4.100000000093132,
+          "transferSize": 214205,
+          "encodedBodySize": 213905,
+          "decodedBodySize": 213905
+        },
+        {
+          "name": "/main-BJRL36KO.js",
+          "type": "script",
+          "duration": 5.100000000093132,
+          "transferSize": 121057,
+          "encodedBodySize": 120757,
+          "decodedBodySize": 120757
+        },
+        {
+          "name": "/styles-GJXQWL3V.css",
+          "type": "link",
+          "duration": 3.1000000000931323,
+          "transferSize": 5940,
+          "encodedBodySize": 5640,
+          "decodedBodySize": 5640
+        },
+        {
+          "name": "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMa3KUBGEe.woff2",
+          "type": "css",
+          "duration": 0,
+          "transferSize": 0,
+          "encodedBodySize": 29392,
+          "decodedBodySize": 29392
+        },
+        {
+          "name": "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMa3yUBA.woff2",
+          "type": "css",
+          "duration": 0,
+          "transferSize": 0,
+          "encodedBodySize": 43136,
+          "decodedBodySize": 43136
+        },
+        {
+          "name": "/chunk-PV3ASXJH.js",
+          "type": "script",
+          "duration": 1,
+          "transferSize": 709,
+          "encodedBodySize": 409,
+          "decodedBodySize": 409
+        },
+        {
+          "name": "/chunk-SAMRT5XI.js",
+          "type": "script",
+          "duration": 0.8999999999068677,
+          "transferSize": 21021,
+          "encodedBodySize": 20721,
+          "decodedBodySize": 20721
+        },
+        {
+          "name": "/chunk-EGDFNAOG.js",
+          "type": "script",
+          "duration": 1,
+          "transferSize": 2438,
+          "encodedBodySize": 2138,
+          "decodedBodySize": 2138
+        },
+        {
+          "name": "/chunk-MSCKE5Q6.js",
+          "type": "script",
+          "duration": 1.2999999998137355,
+          "transferSize": 12636,
+          "encodedBodySize": 12336,
+          "decodedBodySize": 12336
+        },
+        {
+          "name": "/chunk-R24II4KE.js",
+          "type": "script",
+          "duration": 1.5,
+          "transferSize": 2340,
+          "encodedBodySize": 2040,
+          "decodedBodySize": 2040
+        },
+        {
+          "name": "/chunk-WYFGEHXU.js",
+          "type": "script",
+          "duration": 1.6999999997206032,
+          "transferSize": 22303,
+          "encodedBodySize": 22003,
+          "decodedBodySize": 22003
+        },
+        {
+          "name": "/chunk-R3ZJ5MIZ.js",
+          "type": "script",
+          "duration": 1.599999999627471,
+          "transferSize": 84192,
+          "encodedBodySize": 83892,
+          "decodedBodySize": 83892
+        },
+        {
+          "name": "/assets/brand-mark.svg",
+          "type": "other",
+          "duration": 1.3999999999068677,
+          "transferSize": 1187,
+          "encodedBodySize": 887,
+          "decodedBodySize": 887
+        },
+        {
+          "name": "/assets/logo-login.png",
+          "type": "img",
+          "duration": 1.1000000000931323,
+          "transferSize": 1159153,
+          "encodedBodySize": 1158853,
+          "decodedBodySize": 1158853
+        },
+        {
+          "name": "https://accounts.google.com/gsi/client?hl=pl",
+          "type": "script",
+          "duration": 0,
+          "transferSize": 0,
+          "encodedBodySize": 0,
+          "decodedBodySize": 0
+        },
+        {
+          "name": "https://task-manager-api.130-61-234-212.sslip.io/api/google/attempt",
+          "type": "xmlhttprequest",
+          "duration": 39.1999999997206,
+          "transferSize": 0,
+          "encodedBodySize": 0,
+          "decodedBodySize": 0
+        },
+        {
+          "name": "https://accounts.google.com/gsi/style",
+          "type": "link",
+          "duration": 0,
+          "transferSize": 0,
+          "encodedBodySize": 0,
+          "decodedBodySize": 0
+        }
+      ],
+      "overflow": false
+    },
+    {
+      "profile": "desktop",
+      "width": 1280,
+      "height": 900,
+      "path": "/auth/login",
+      "attempt": 2,
+      "vitals": {
+        "cls": {
+          "entries": [
+            {
+              "startTime": 127.1,
+              "value": 0.0004
+            }
+          ],
+          "score": 0
+        },
+        "fcp": 64,
+        "hydratedComponents": [],
+        "hydration": null,
+        "inp": null,
+        "lcp": {
+          "element": "img",
+          "size": 13225,
+          "startTime": 64,
+          "url": "http://127.0.0.1:51887/assets/logo-login.png"
+        },
+        "lifecycle": {
+          "effectiveLaunch": {
+            "browserLaunched": true,
+            "engine": "chrome",
+            "launchHash": 12213277050453123000
+          },
+          "launched": false,
+          "relaunchedBrowser": false,
+          "restartedBackground": false,
+          "restoreStatus": "not_configured",
+          "reused": true,
+          "saveStatus": "not_attempted"
+        },
+        "phases": [],
+        "ttfb": 1.5,
+        "url": "http://127.0.0.1:51887/auth/login"
+      },
+      "readyMs": 43.3000000002794,
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "navigation": {
+        "name": "http://127.0.0.1:51887/auth/login",
+        "entryType": "navigation",
+        "startTime": 0,
+        "duration": 32.60000000009313,
+        "navigationId": 3716,
+        "initiatorType": "navigation",
+        "deliveryType": "",
+        "nextHopProtocol": "http/1.1",
+        "renderBlockingStatus": "non-blocking",
+        "contentType": "text/html",
+        "contentEncoding": "",
+        "workerStart": 0,
+        "workerRouterEvaluationStart": 0,
+        "workerCacheLookupStart": 0,
+        "workerMatchedRouterSource": "",
+        "workerFinalRouterSource": "",
+        "workerMatchedSourceType": "",
+        "workerFinalSourceType": "",
+        "redirectStart": 0,
+        "redirectEnd": 0,
+        "fetchStart": 0.5,
+        "domainLookupStart": 0.5,
+        "domainLookupEnd": 0.5,
+        "connectStart": 0.5,
+        "secureConnectionStart": 0,
+        "connectEnd": 0.5,
+        "requestStart": 1.3000000002793968,
+        "responseStart": 2.8000000002793968,
+        "firstInterimResponseStart": 0,
+        "finalResponseHeadersStart": 2.8000000002793968,
+        "responseEnd": 3,
+        "transferSize": 16611,
+        "encodedBodySize": 16311,
+        "decodedBodySize": 16311,
+        "responseStatus": 200,
+        "serverTiming": [],
+        "unloadEventStart": 5,
+        "unloadEventEnd": 5,
+        "domInteractive": 8.400000000372529,
+        "domContentLoadedEventStart": 32,
+        "domContentLoadedEventEnd": 32.10000000009313,
+        "domComplete": 32.60000000009313,
+        "loadEventStart": 32.60000000009313,
+        "loadEventEnd": 32.60000000009313,
+        "type": "reload",
+        "redirectCount": 0,
+        "activationStart": 0,
+        "criticalCHRestart": 0,
+        "notRestoredReasons": null,
+        "confidence": {
+          "randomizedTriggerRate": 0.4994798,
+          "value": "high"
+        }
+      },
+      "resources": [
+        {
+          "name": "/chunk-MWLRMHFM.js",
+          "type": "other",
+          "duration": 1.8000000002793968,
+          "transferSize": 498,
+          "encodedBodySize": 198,
+          "decodedBodySize": 198
+        },
+        {
+          "name": "/chunk-PGEQ24KK.js",
+          "type": "other",
+          "duration": 2.3000000002793968,
+          "transferSize": 98602,
+          "encodedBodySize": 98302,
+          "decodedBodySize": 98302
+        },
+        {
+          "name": "/chunk-DARATG22.js",
+          "type": "other",
+          "duration": 2.3999999999068677,
+          "transferSize": 50194,
+          "encodedBodySize": 49894,
+          "decodedBodySize": 49894
+        },
+        {
+          "name": "/chunk-YGHO6ARP.js",
+          "type": "other",
+          "duration": 2.6999999997206032,
+          "transferSize": 498,
+          "encodedBodySize": 198,
+          "decodedBodySize": 198
+        },
+        {
+          "name": "/chunk-T5VBI6KM.js",
+          "type": "other",
+          "duration": 1.8999999999068677,
+          "transferSize": 49228,
+          "encodedBodySize": 48928,
+          "decodedBodySize": 48928
+        },
+        {
+          "name": "/chunk-4CLCTAJ7.js",
+          "type": "other",
+          "duration": 3.7999999998137355,
+          "transferSize": 1130,
+          "encodedBodySize": 830,
+          "decodedBodySize": 830
+        },
+        {
+          "name": "/chunk-OQ4UMQ4K.js",
+          "type": "other",
+          "duration": 3.1000000000931323,
+          "transferSize": 46423,
+          "encodedBodySize": 46123,
+          "decodedBodySize": 46123
+        },
+        {
+          "name": "/polyfills-OQVFUOR5.js",
+          "type": "script",
+          "duration": 4,
+          "transferSize": 34825,
+          "encodedBodySize": 34525,
+          "decodedBodySize": 34525
+        },
+        {
+          "name": "/main-BJRL36KO.js",
+          "type": "script",
+          "duration": 4.2999999998137355,
+          "transferSize": 121057,
+          "encodedBodySize": 120757,
+          "decodedBodySize": 120757
+        },
+        {
+          "name": "/chunk-QZ7YZXWI.js",
+          "type": "other",
+          "duration": 3.3999999999068677,
+          "transferSize": 214205,
+          "encodedBodySize": 213905,
+          "decodedBodySize": 213905
+        },
+        {
+          "name": "/styles-GJXQWL3V.css",
+          "type": "link",
+          "duration": 3.3999999999068677,
+          "transferSize": 5940,
+          "encodedBodySize": 5640,
+          "decodedBodySize": 5640
+        },
+        {
+          "name": "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMa3KUBGEe.woff2",
+          "type": "css",
+          "duration": 0,
+          "transferSize": 0,
+          "encodedBodySize": 29392,
+          "decodedBodySize": 29392
+        },
+        {
+          "name": "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMa3yUBA.woff2",
+          "type": "css",
+          "duration": 0,
+          "transferSize": 0,
+          "encodedBodySize": 43136,
+          "decodedBodySize": 43136
+        },
+        {
+          "name": "/chunk-PV3ASXJH.js",
+          "type": "script",
+          "duration": 0.8999999999068677,
+          "transferSize": 709,
+          "encodedBodySize": 409,
+          "decodedBodySize": 409
+        },
+        {
+          "name": "/chunk-SAMRT5XI.js",
+          "type": "script",
+          "duration": 0.900000000372529,
+          "transferSize": 21021,
+          "encodedBodySize": 20721,
+          "decodedBodySize": 20721
+        },
+        {
+          "name": "/chunk-EGDFNAOG.js",
+          "type": "script",
+          "duration": 0.900000000372529,
+          "transferSize": 2438,
+          "encodedBodySize": 2138,
+          "decodedBodySize": 2138
+        },
+        {
+          "name": "/chunk-R24II4KE.js",
+          "type": "script",
+          "duration": 1,
+          "transferSize": 2340,
+          "encodedBodySize": 2040,
+          "decodedBodySize": 2040
+        },
+        {
+          "name": "/chunk-MSCKE5Q6.js",
+          "type": "script",
+          "duration": 0.8000000002793968,
+          "transferSize": 12636,
+          "encodedBodySize": 12336,
+          "decodedBodySize": 12336
+        },
+        {
+          "name": "/chunk-WYFGEHXU.js",
+          "type": "script",
+          "duration": 1.1000000000931323,
+          "transferSize": 22303,
+          "encodedBodySize": 22003,
+          "decodedBodySize": 22003
+        },
+        {
+          "name": "/chunk-R3ZJ5MIZ.js",
+          "type": "script",
+          "duration": 1.3000000002793968,
+          "transferSize": 84192,
+          "encodedBodySize": 83892,
+          "decodedBodySize": 83892
+        },
+        {
+          "name": "/assets/brand-mark.svg",
+          "type": "other",
+          "duration": 1.1000000000931323,
+          "transferSize": 1187,
+          "encodedBodySize": 887,
+          "decodedBodySize": 887
+        },
+        {
+          "name": "/assets/logo-login.png",
+          "type": "img",
+          "duration": 0.8999999999068677,
+          "transferSize": 1159153,
+          "encodedBodySize": 1158853,
+          "decodedBodySize": 1158853
+        },
+        {
+          "name": "https://accounts.google.com/gsi/client?hl=pl",
+          "type": "script",
+          "duration": 0,
+          "transferSize": 0,
+          "encodedBodySize": 0,
+          "decodedBodySize": 0
+        },
+        {
+          "name": "https://task-manager-api.130-61-234-212.sslip.io/api/google/attempt",
+          "type": "xmlhttprequest",
+          "duration": 75.60000000009313,
+          "transferSize": 0,
+          "encodedBodySize": 0,
+          "decodedBodySize": 0
+        },
+        {
+          "name": "https://accounts.google.com/gsi/style",
+          "type": "link",
+          "duration": 0,
+          "transferSize": 0,
+          "encodedBodySize": 0,
+          "decodedBodySize": 0
+        }
+      ],
+      "overflow": false
+    },
+    {
+      "profile": "desktop",
+      "width": 1280,
+      "height": 900,
+      "path": "/auth/login",
+      "attempt": 3,
+      "vitals": {
+        "cls": {
+          "entries": [
+            {
+              "startTime": 89,
+              "value": 0.0004
+            }
+          ],
+          "score": 0
+        },
+        "fcp": 60,
+        "hydratedComponents": [],
+        "hydration": null,
+        "inp": null,
+        "lcp": {
+          "element": "img",
+          "size": 13225,
+          "startTime": 60,
+          "url": "http://127.0.0.1:51887/assets/logo-login.png"
+        },
+        "lifecycle": {
+          "effectiveLaunch": {
+            "browserLaunched": true,
+            "engine": "chrome",
+            "launchHash": 12213277050453123000
+          },
+          "launched": false,
+          "relaunchedBrowser": false,
+          "restartedBackground": false,
+          "restoreStatus": "not_configured",
+          "reused": true,
+          "saveStatus": "not_attempted"
+        },
+        "phases": [],
+        "ttfb": 0.8,
+        "url": "http://127.0.0.1:51887/auth/login"
+      },
+      "readyMs": 46.3000000002794,
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "navigation": {
+        "name": "http://127.0.0.1:51887/auth/login",
+        "entryType": "navigation",
+        "startTime": 0,
+        "duration": 34.8000000002794,
+        "navigationId": 9558,
+        "initiatorType": "navigation",
+        "deliveryType": "",
+        "nextHopProtocol": "http/1.1",
+        "renderBlockingStatus": "non-blocking",
+        "contentType": "text/html",
+        "contentEncoding": "",
+        "workerStart": 0,
+        "workerRouterEvaluationStart": 0,
+        "workerCacheLookupStart": 0,
+        "workerMatchedRouterSource": "",
+        "workerFinalRouterSource": "",
+        "workerMatchedSourceType": "",
+        "workerFinalSourceType": "",
+        "redirectStart": 0,
+        "redirectEnd": 0,
+        "fetchStart": 0.6000000000931323,
+        "domainLookupStart": 0.6000000000931323,
+        "domainLookupEnd": 0.6000000000931323,
+        "connectStart": 0.6000000000931323,
+        "secureConnectionStart": 0,
+        "connectEnd": 0.6000000000931323,
+        "requestStart": 1.3000000002793968,
+        "responseStart": 2.1000000000931323,
+        "firstInterimResponseStart": 0,
+        "finalResponseHeadersStart": 2.1000000000931323,
+        "responseEnd": 2.3000000002793968,
+        "transferSize": 16611,
+        "encodedBodySize": 16311,
+        "decodedBodySize": 16311,
+        "responseStatus": 200,
+        "serverTiming": [],
+        "unloadEventStart": 6.600000000093132,
+        "unloadEventEnd": 6.600000000093132,
+        "domInteractive": 10.600000000093132,
+        "domContentLoadedEventStart": 34.40000000037253,
+        "domContentLoadedEventEnd": 34.40000000037253,
+        "domComplete": 34.8000000002794,
+        "loadEventStart": 34.8000000002794,
+        "loadEventEnd": 34.8000000002794,
+        "type": "reload",
+        "redirectCount": 0,
+        "activationStart": 0,
+        "criticalCHRestart": 0,
+        "notRestoredReasons": null,
+        "confidence": {
+          "randomizedTriggerRate": 0.4994798,
+          "value": "high"
+        }
+      },
+      "resources": [
+        {
+          "name": "/chunk-MWLRMHFM.js",
+          "type": "other",
+          "duration": 2.2999999998137355,
+          "transferSize": 498,
+          "encodedBodySize": 198,
+          "decodedBodySize": 198
+        },
+        {
+          "name": "/chunk-DARATG22.js",
+          "type": "other",
+          "duration": 3.1999999997206032,
+          "transferSize": 50194,
+          "encodedBodySize": 49894,
+          "decodedBodySize": 49894
+        },
+        {
+          "name": "/chunk-PGEQ24KK.js",
+          "type": "other",
+          "duration": 2.599999999627471,
+          "transferSize": 98602,
+          "encodedBodySize": 98302,
+          "decodedBodySize": 98302
+        },
+        {
+          "name": "/chunk-YGHO6ARP.js",
+          "type": "other",
+          "duration": 3.5,
+          "transferSize": 498,
+          "encodedBodySize": 198,
+          "decodedBodySize": 198
+        },
+        {
+          "name": "/chunk-T5VBI6KM.js",
+          "type": "other",
+          "duration": 3.1000000000931323,
+          "transferSize": 49228,
+          "encodedBodySize": 48928,
+          "decodedBodySize": 48928
+        },
+        {
+          "name": "/chunk-OQ4UMQ4K.js",
+          "type": "other",
+          "duration": 3.6000000000931323,
+          "transferSize": 46423,
+          "encodedBodySize": 46123,
+          "decodedBodySize": 46123
+        },
+        {
+          "name": "/chunk-4CLCTAJ7.js",
+          "type": "other",
+          "duration": 4.399999999906868,
+          "transferSize": 1130,
+          "encodedBodySize": 830,
+          "decodedBodySize": 830
+        },
+        {
+          "name": "/polyfills-OQVFUOR5.js",
+          "type": "script",
+          "duration": 4.800000000279397,
+          "transferSize": 34825,
+          "encodedBodySize": 34525,
+          "decodedBodySize": 34525
+        },
+        {
+          "name": "/main-BJRL36KO.js",
+          "type": "script",
+          "duration": 5.100000000093132,
+          "transferSize": 121057,
+          "encodedBodySize": 120757,
+          "decodedBodySize": 120757
+        },
+        {
+          "name": "/chunk-QZ7YZXWI.js",
+          "type": "other",
+          "duration": 4.100000000093132,
+          "transferSize": 214205,
+          "encodedBodySize": 213905,
+          "decodedBodySize": 213905
+        },
+        {
+          "name": "/styles-GJXQWL3V.css",
+          "type": "link",
+          "duration": 3.6000000000931323,
+          "transferSize": 5940,
+          "encodedBodySize": 5640,
+          "decodedBodySize": 5640
+        },
+        {
+          "name": "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMa3KUBGEe.woff2",
+          "type": "css",
+          "duration": 0,
+          "transferSize": 0,
+          "encodedBodySize": 29392,
+          "decodedBodySize": 29392
+        },
+        {
+          "name": "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMa3yUBA.woff2",
+          "type": "css",
+          "duration": 0,
+          "transferSize": 0,
+          "encodedBodySize": 43136,
+          "decodedBodySize": 43136
+        },
+        {
+          "name": "/chunk-PV3ASXJH.js",
+          "type": "script",
+          "duration": 1,
+          "transferSize": 709,
+          "encodedBodySize": 409,
+          "decodedBodySize": 409
+        },
+        {
+          "name": "/chunk-SAMRT5XI.js",
+          "type": "script",
+          "duration": 1.1999999997206032,
+          "transferSize": 21021,
+          "encodedBodySize": 20721,
+          "decodedBodySize": 20721
+        },
+        {
+          "name": "/chunk-EGDFNAOG.js",
+          "type": "script",
+          "duration": 1.099999999627471,
+          "transferSize": 2438,
+          "encodedBodySize": 2138,
+          "decodedBodySize": 2138
+        },
+        {
+          "name": "/chunk-MSCKE5Q6.js",
+          "type": "script",
+          "duration": 1.099999999627471,
+          "transferSize": 12636,
+          "encodedBodySize": 12336,
+          "decodedBodySize": 12336
+        },
+        {
+          "name": "/chunk-R24II4KE.js",
+          "type": "script",
+          "duration": 1.3000000002793968,
+          "transferSize": 2340,
+          "encodedBodySize": 2040,
+          "decodedBodySize": 2040
+        },
+        {
+          "name": "/chunk-WYFGEHXU.js",
+          "type": "script",
+          "duration": 1.400000000372529,
+          "transferSize": 22303,
+          "encodedBodySize": 22003,
+          "decodedBodySize": 22003
+        },
+        {
+          "name": "/chunk-R3ZJ5MIZ.js",
+          "type": "script",
+          "duration": 1.6000000000931323,
+          "transferSize": 84192,
+          "encodedBodySize": 83892,
+          "decodedBodySize": 83892
+        },
+        {
+          "name": "/assets/brand-mark.svg",
+          "type": "other",
+          "duration": 1.3000000002793968,
+          "transferSize": 1187,
+          "encodedBodySize": 887,
+          "decodedBodySize": 887
+        },
+        {
+          "name": "/assets/logo-login.png",
+          "type": "img",
+          "duration": 1.1999999997206032,
+          "transferSize": 1159153,
+          "encodedBodySize": 1158853,
+          "decodedBodySize": 1158853
+        },
+        {
+          "name": "https://accounts.google.com/gsi/client?hl=pl",
+          "type": "script",
+          "duration": 0,
+          "transferSize": 0,
+          "encodedBodySize": 0,
+          "decodedBodySize": 0
+        },
+        {
+          "name": "https://task-manager-api.130-61-234-212.sslip.io/api/google/attempt",
+          "type": "xmlhttprequest",
+          "duration": 35.799999999813735,
+          "transferSize": 0,
+          "encodedBodySize": 0,
+          "decodedBodySize": 0
+        },
+        {
+          "name": "https://accounts.google.com/gsi/style",
+          "type": "link",
+          "duration": 0,
+          "transferSize": 0,
+          "encodedBodySize": 0,
+          "decodedBodySize": 0
+        }
+      ],
+      "overflow": false
+    },
+    {
+      "profile": "desktop",
+      "width": 1280,
+      "height": 900,
+      "path": "/demo",
+      "attempt": 1,
+      "vitals": {
+        "cls": {
+          "entries": [],
+          "score": 0
+        },
+        "fcp": 68,
+        "hydratedComponents": [],
+        "hydration": null,
+        "inp": null,
+        "lcp": {
+          "element": "span",
+          "size": 29240,
+          "startTime": 68,
+          "url": null
+        },
+        "lifecycle": {
+          "effectiveLaunch": {
+            "browserLaunched": true,
+            "engine": "chrome",
+            "launchHash": 12213277050453123000
+          },
+          "launched": false,
+          "relaunchedBrowser": false,
+          "restartedBackground": false,
+          "restoreStatus": "not_configured",
+          "reused": true,
+          "saveStatus": "not_attempted"
+        },
+        "phases": [],
+        "ttfb": 0.9,
+        "url": "http://127.0.0.1:51887/demo/my-tasks"
+      },
+      "readyMs": 55.5,
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "navigation": {
+        "name": "http://127.0.0.1:51887/demo/my-tasks",
+        "entryType": "navigation",
+        "startTime": 0,
+        "duration": 31,
+        "navigationId": 1821,
+        "initiatorType": "navigation",
+        "deliveryType": "",
+        "nextHopProtocol": "http/1.1",
+        "renderBlockingStatus": "non-blocking",
+        "contentType": "text/html",
+        "contentEncoding": "",
+        "workerStart": 0,
+        "workerRouterEvaluationStart": 0,
+        "workerCacheLookupStart": 0,
+        "workerMatchedRouterSource": "",
+        "workerFinalRouterSource": "",
+        "workerMatchedSourceType": "",
+        "workerFinalSourceType": "",
+        "redirectStart": 0,
+        "redirectEnd": 0,
+        "fetchStart": 0.5,
+        "domainLookupStart": 0.5,
+        "domainLookupEnd": 0.5,
+        "connectStart": 0.5,
+        "secureConnectionStart": 0,
+        "connectEnd": 0.5,
+        "requestStart": 1.3000000002793968,
+        "responseStart": 2.2000000001862645,
+        "firstInterimResponseStart": 0,
+        "finalResponseHeadersStart": 2.2000000001862645,
+        "responseEnd": 2.3999999999068677,
+        "transferSize": 16611,
+        "encodedBodySize": 16311,
+        "decodedBodySize": 16311,
+        "responseStatus": 200,
+        "serverTiming": [],
+        "unloadEventStart": 4.800000000279397,
+        "unloadEventEnd": 4.800000000279397,
+        "domInteractive": 8.600000000093132,
+        "domContentLoadedEventStart": 30.800000000279397,
+        "domContentLoadedEventEnd": 30.800000000279397,
+        "domComplete": 31,
+        "loadEventStart": 31,
+        "loadEventEnd": 31,
+        "type": "reload",
+        "redirectCount": 0,
+        "activationStart": 0,
+        "criticalCHRestart": 0,
+        "notRestoredReasons": null,
+        "confidence": {
+          "randomizedTriggerRate": 0.4994798,
+          "value": "high"
+        }
+      },
+      "resources": [
+        {
+          "name": "/chunk-MWLRMHFM.js",
+          "type": "other",
+          "duration": 1.8999999999068677,
+          "transferSize": 498,
+          "encodedBodySize": 198,
+          "decodedBodySize": 198
+        },
+        {
+          "name": "/chunk-DARATG22.js",
+          "type": "other",
+          "duration": 2.3999999999068677,
+          "transferSize": 50194,
+          "encodedBodySize": 49894,
+          "decodedBodySize": 49894
+        },
+        {
+          "name": "/chunk-PGEQ24KK.js",
+          "type": "other",
+          "duration": 3.2000000001862645,
+          "transferSize": 98602,
+          "encodedBodySize": 98302,
+          "decodedBodySize": 98302
+        },
+        {
+          "name": "/chunk-YGHO6ARP.js",
+          "type": "other",
+          "duration": 2.7999999998137355,
+          "transferSize": 498,
+          "encodedBodySize": 198,
+          "decodedBodySize": 198
+        },
+        {
+          "name": "/chunk-T5VBI6KM.js",
+          "type": "other",
+          "duration": 2.2999999998137355,
+          "transferSize": 49228,
+          "encodedBodySize": 48928,
+          "decodedBodySize": 48928
+        },
+        {
+          "name": "/chunk-OQ4UMQ4K.js",
+          "type": "other",
+          "duration": 2.7999999998137355,
+          "transferSize": 46423,
+          "encodedBodySize": 46123,
+          "decodedBodySize": 46123
+        },
+        {
+          "name": "/chunk-4CLCTAJ7.js",
+          "type": "other",
+          "duration": 4.199999999720603,
+          "transferSize": 1130,
+          "encodedBodySize": 830,
+          "decodedBodySize": 830
+        },
+        {
+          "name": "/polyfills-OQVFUOR5.js",
+          "type": "script",
+          "duration": 4.199999999720603,
+          "transferSize": 34825,
+          "encodedBodySize": 34525,
+          "decodedBodySize": 34525
+        },
+        {
+          "name": "/chunk-QZ7YZXWI.js",
+          "type": "other",
+          "duration": 3.8999999999068677,
+          "transferSize": 214205,
+          "encodedBodySize": 213905,
+          "decodedBodySize": 213905
+        },
+        {
+          "name": "/main-BJRL36KO.js",
+          "type": "script",
+          "duration": 4.5,
+          "transferSize": 121057,
+          "encodedBodySize": 120757,
+          "decodedBodySize": 120757
+        },
+        {
+          "name": "/styles-GJXQWL3V.css",
+          "type": "link",
+          "duration": 3,
+          "transferSize": 5940,
+          "encodedBodySize": 5640,
+          "decodedBodySize": 5640
+        },
+        {
+          "name": "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMawCUBGEe.woff2",
+          "type": "css",
+          "duration": 0,
+          "transferSize": 0,
+          "encodedBodySize": 41348,
+          "decodedBodySize": 41348
+        },
+        {
+          "name": "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMaxKUBGEe.woff2",
+          "type": "css",
+          "duration": 0,
+          "transferSize": 0,
+          "encodedBodySize": 20556,
+          "decodedBodySize": 20556
+        },
+        {
+          "name": "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMa3KUBGEe.woff2",
+          "type": "css",
+          "duration": 0,
+          "transferSize": 0,
+          "encodedBodySize": 29392,
+          "decodedBodySize": 29392
+        },
+        {
+          "name": "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMa3yUBA.woff2",
+          "type": "css",
+          "duration": 0,
+          "transferSize": 0,
+          "encodedBodySize": 43136,
+          "decodedBodySize": 43136
+        },
+        {
+          "name": "/chunk-HNHNSQ4X.js",
+          "type": "script",
+          "duration": 1.3999999999068677,
+          "transferSize": 33050,
+          "encodedBodySize": 32750,
+          "decodedBodySize": 32750
+        },
+        {
+          "name": "/assets/brand-mark.svg",
+          "type": "other",
+          "duration": 0.6999999997206032,
+          "transferSize": 1187,
+          "encodedBodySize": 887,
+          "decodedBodySize": 887
+        },
+        {
+          "name": "/chunk-LJGSS64O.js",
+          "type": "script",
+          "duration": 1.5,
+          "transferSize": 13847,
+          "encodedBodySize": 13547,
+          "decodedBodySize": 13547
+        },
+        {
+          "name": "/chunk-BZS4HCB7.js",
+          "type": "script",
+          "duration": 1.2000000001862645,
+          "transferSize": 2810,
+          "encodedBodySize": 2510,
+          "decodedBodySize": 2510
+        },
+        {
+          "name": "/chunk-UOV3JOBF.js",
+          "type": "script",
+          "duration": 1.2000000001862645,
+          "transferSize": 6327,
+          "encodedBodySize": 6027,
+          "decodedBodySize": 6027
+        },
+        {
+          "name": "/chunk-SFUW3EDV.js",
+          "type": "script",
+          "duration": 1.3999999999068677,
+          "transferSize": 1520,
+          "encodedBodySize": 1220,
+          "decodedBodySize": 1220
+        },
+        {
+          "name": "/chunk-4M6GTWIJ.js",
+          "type": "script",
+          "duration": 1.7999999998137355,
+          "transferSize": 3191,
+          "encodedBodySize": 2891,
+          "decodedBodySize": 2891
+        },
+        {
+          "name": "/chunk-IL4RZMJY.js",
+          "type": "script",
+          "duration": 2.1000000000931323,
+          "transferSize": 3143,
+          "encodedBodySize": 2843,
+          "decodedBodySize": 2843
+        },
+        {
+          "name": "/chunk-YCAZWMAL.js",
+          "type": "script",
+          "duration": 2.5,
+          "transferSize": 4357,
+          "encodedBodySize": 4057,
+          "decodedBodySize": 4057
+        },
+        {
+          "name": "/chunk-EGDFNAOG.js",
+          "type": "script",
+          "duration": 2.6000000000931323,
+          "transferSize": 2438,
+          "encodedBodySize": 2138,
+          "decodedBodySize": 2138
+        },
+        {
+          "name": "/chunk-EO3CJS2Z.js",
+          "type": "script",
+          "duration": 2.6999999997206032,
+          "transferSize": 423,
+          "encodedBodySize": 123,
+          "decodedBodySize": 123
+        },
+        {
+          "name": "/chunk-WIYAX5JW.js",
+          "type": "script",
+          "duration": 2.6000000000931323,
+          "transferSize": 8133,
+          "encodedBodySize": 7833,
+          "decodedBodySize": 7833
+        },
+        {
+          "name": "/chunk-HZV2O7GR.js",
+          "type": "script",
+          "duration": 3.1000000000931323,
+          "transferSize": 1564,
+          "encodedBodySize": 1264,
+          "decodedBodySize": 1264
+        },
+        {
+          "name": "/chunk-CDQHVNSF.js",
+          "type": "script",
+          "duration": 3.2999999998137355,
+          "transferSize": 841,
+          "encodedBodySize": 541,
+          "decodedBodySize": 541
+        },
+        {
+          "name": "/chunk-R24II4KE.js",
+          "type": "script",
+          "duration": 3.6000000000931323,
+          "transferSize": 2340,
+          "encodedBodySize": 2040,
+          "decodedBodySize": 2040
+        },
+        {
+          "name": "/chunk-WYFGEHXU.js",
+          "type": "script",
+          "duration": 3.3999999999068677,
+          "transferSize": 22303,
+          "encodedBodySize": 22003,
+          "decodedBodySize": 22003
+        },
+        {
+          "name": "/chunk-R3ZJ5MIZ.js",
+          "type": "script",
+          "duration": 3.7999999998137355,
+          "transferSize": 84192,
+          "encodedBodySize": 83892,
+          "decodedBodySize": 83892
+        },
+        {
+          "name": "/chunk-H765OQVB.js",
+          "type": "script",
+          "duration": 1.2999999998137355,
+          "transferSize": 94887,
+          "encodedBodySize": 94587,
+          "decodedBodySize": 94587
+        },
+        {
+          "name": "/chunk-I5P5KNSS.js",
+          "type": "script",
+          "duration": 0.5,
+          "transferSize": 18339,
+          "encodedBodySize": 18039,
+          "decodedBodySize": 18039
+        },
+        {
+          "name": "/chunk-ICIY3A5F.js",
+          "type": "script",
+          "duration": 0.8999999999068677,
+          "transferSize": 18191,
+          "encodedBodySize": 17891,
+          "decodedBodySize": 17891
+        },
+        {
+          "name": "/chunk-RC2BBQ2D.js",
+          "type": "script",
+          "duration": 0.7000000001862645,
+          "transferSize": 66140,
+          "encodedBodySize": 65840,
+          "decodedBodySize": 65840
+        },
+        {
+          "name": "/assets/brand-mark.svg",
+          "type": "img",
+          "duration": 0.7000000001862645,
+          "transferSize": 1187,
+          "encodedBodySize": 887,
+          "decodedBodySize": 887
+        }
+      ],
+      "overflow": false
+    },
+    {
+      "profile": "desktop",
+      "width": 1280,
+      "height": 900,
+      "path": "/demo",
+      "attempt": 2,
+      "vitals": {
+        "cls": {
+          "entries": [],
+          "score": 0
+        },
+        "fcp": 68,
+        "hydratedComponents": [],
+        "hydration": null,
+        "inp": null,
+        "lcp": {
+          "element": "span",
+          "size": 29240,
+          "startTime": 68,
+          "url": null
+        },
+        "lifecycle": {
+          "effectiveLaunch": {
+            "browserLaunched": true,
+            "engine": "chrome",
+            "launchHash": 12213277050453123000
+          },
+          "launched": false,
+          "relaunchedBrowser": false,
+          "restartedBackground": false,
+          "restoreStatus": "not_configured",
+          "reused": true,
+          "saveStatus": "not_attempted"
+        },
+        "phases": [],
+        "ttfb": 0.8,
+        "url": "http://127.0.0.1:51887/demo/my-tasks"
+      },
+      "readyMs": 56.10000000009313,
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "navigation": {
+        "name": "http://127.0.0.1:51887/demo/my-tasks",
+        "entryType": "navigation",
+        "startTime": 0,
+        "duration": 30.799999999813735,
+        "navigationId": 5259,
+        "initiatorType": "navigation",
+        "deliveryType": "",
+        "nextHopProtocol": "http/1.1",
+        "renderBlockingStatus": "non-blocking",
+        "contentType": "text/html",
+        "contentEncoding": "",
+        "workerStart": 0,
+        "workerRouterEvaluationStart": 0,
+        "workerCacheLookupStart": 0,
+        "workerMatchedRouterSource": "",
+        "workerFinalRouterSource": "",
+        "workerMatchedSourceType": "",
+        "workerFinalSourceType": "",
+        "redirectStart": 0,
+        "redirectEnd": 0,
+        "fetchStart": 0.6000000000931323,
+        "domainLookupStart": 0.6000000000931323,
+        "domainLookupEnd": 0.6000000000931323,
+        "connectStart": 0.6000000000931323,
+        "secureConnectionStart": 0,
+        "connectEnd": 0.6000000000931323,
+        "requestStart": 1.3999999999068677,
+        "responseStart": 2.1999999997206032,
+        "firstInterimResponseStart": 0,
+        "finalResponseHeadersStart": 2.1999999997206032,
+        "responseEnd": 2.3999999999068677,
+        "transferSize": 16611,
+        "encodedBodySize": 16311,
+        "decodedBodySize": 16311,
+        "responseStatus": 200,
+        "serverTiming": [],
+        "unloadEventStart": 5,
+        "unloadEventEnd": 5,
+        "domInteractive": 8.100000000093132,
+        "domContentLoadedEventStart": 30.399999999906868,
+        "domContentLoadedEventEnd": 30.399999999906868,
+        "domComplete": 30.799999999813735,
+        "loadEventStart": 30.799999999813735,
+        "loadEventEnd": 30.799999999813735,
+        "type": "reload",
+        "redirectCount": 0,
+        "activationStart": 0,
+        "criticalCHRestart": 0,
+        "notRestoredReasons": null,
+        "confidence": {
+          "randomizedTriggerRate": 0.4994798,
+          "value": "high"
+        }
+      },
+      "resources": [
+        {
+          "name": "/chunk-MWLRMHFM.js",
+          "type": "other",
+          "duration": 1.7000000001862645,
+          "transferSize": 498,
+          "encodedBodySize": 198,
+          "decodedBodySize": 198
+        },
+        {
+          "name": "/chunk-PGEQ24KK.js",
+          "type": "other",
+          "duration": 1.8999999999068677,
+          "transferSize": 98602,
+          "encodedBodySize": 98302,
+          "decodedBodySize": 98302
+        },
+        {
+          "name": "/chunk-YGHO6ARP.js",
+          "type": "other",
+          "duration": 2.7000000001862645,
+          "transferSize": 498,
+          "encodedBodySize": 198,
+          "decodedBodySize": 198
+        },
+        {
+          "name": "/chunk-T5VBI6KM.js",
+          "type": "other",
+          "duration": 2.2999999998137355,
+          "transferSize": 49228,
+          "encodedBodySize": 48928,
+          "decodedBodySize": 48928
+        },
+        {
+          "name": "/chunk-4CLCTAJ7.js",
+          "type": "other",
+          "duration": 3.3999999999068677,
+          "transferSize": 1130,
+          "encodedBodySize": 830,
+          "decodedBodySize": 830
+        },
+        {
+          "name": "/chunk-DARATG22.js",
+          "type": "other",
+          "duration": 2.2999999998137355,
+          "transferSize": 50194,
+          "encodedBodySize": 49894,
+          "decodedBodySize": 49894
+        },
+        {
+          "name": "/chunk-OQ4UMQ4K.js",
+          "type": "other",
+          "duration": 2.8999999999068677,
+          "transferSize": 46423,
+          "encodedBodySize": 46123,
+          "decodedBodySize": 46123
+        },
+        {
+          "name": "/polyfills-OQVFUOR5.js",
+          "type": "script",
+          "duration": 3.7000000001862645,
+          "transferSize": 34825,
+          "encodedBodySize": 34525,
+          "decodedBodySize": 34525
+        },
+        {
+          "name": "/chunk-QZ7YZXWI.js",
+          "type": "other",
+          "duration": 4.2000000001862645,
+          "transferSize": 214205,
+          "encodedBodySize": 213905,
+          "decodedBodySize": 213905
+        },
+        {
+          "name": "/main-BJRL36KO.js",
+          "type": "script",
+          "duration": 4.199999999720603,
+          "transferSize": 121057,
+          "encodedBodySize": 120757,
+          "decodedBodySize": 120757
+        },
+        {
+          "name": "/styles-GJXQWL3V.css",
+          "type": "link",
+          "duration": 3.3000000002793968,
+          "transferSize": 5940,
+          "encodedBodySize": 5640,
+          "decodedBodySize": 5640
+        },
+        {
+          "name": "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMawCUBGEe.woff2",
+          "type": "css",
+          "duration": 0,
+          "transferSize": 0,
+          "encodedBodySize": 41348,
+          "decodedBodySize": 41348
+        },
+        {
+          "name": "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMaxKUBGEe.woff2",
+          "type": "css",
+          "duration": 0,
+          "transferSize": 0,
+          "encodedBodySize": 20556,
+          "decodedBodySize": 20556
+        },
+        {
+          "name": "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMa3KUBGEe.woff2",
+          "type": "css",
+          "duration": 0,
+          "transferSize": 0,
+          "encodedBodySize": 29392,
+          "decodedBodySize": 29392
+        },
+        {
+          "name": "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMa3yUBA.woff2",
+          "type": "css",
+          "duration": 0,
+          "transferSize": 0,
+          "encodedBodySize": 43136,
+          "decodedBodySize": 43136
+        },
+        {
+          "name": "/chunk-HNHNSQ4X.js",
+          "type": "script",
+          "duration": 1.6000000000931323,
+          "transferSize": 33050,
+          "encodedBodySize": 32750,
+          "decodedBodySize": 32750
+        },
+        {
+          "name": "/assets/brand-mark.svg",
+          "type": "other",
+          "duration": 0.6000000000931323,
+          "transferSize": 1187,
+          "encodedBodySize": 887,
+          "decodedBodySize": 887
+        },
+        {
+          "name": "/chunk-LJGSS64O.js",
+          "type": "script",
+          "duration": 1.1000000000931323,
+          "transferSize": 13847,
+          "encodedBodySize": 13547,
+          "decodedBodySize": 13547
+        },
+        {
+          "name": "/chunk-UOV3JOBF.js",
+          "type": "script",
+          "duration": 1.1000000000931323,
+          "transferSize": 6327,
+          "encodedBodySize": 6027,
+          "decodedBodySize": 6027
+        },
+        {
+          "name": "/chunk-BZS4HCB7.js",
+          "type": "script",
+          "duration": 1.3000000002793968,
+          "transferSize": 2810,
+          "encodedBodySize": 2510,
+          "decodedBodySize": 2510
+        },
+        {
+          "name": "/chunk-SFUW3EDV.js",
+          "type": "script",
+          "duration": 1.7000000001862645,
+          "transferSize": 1520,
+          "encodedBodySize": 1220,
+          "decodedBodySize": 1220
+        },
+        {
+          "name": "/chunk-IL4RZMJY.js",
+          "type": "script",
+          "duration": 1.8999999999068677,
+          "transferSize": 3143,
+          "encodedBodySize": 2843,
+          "decodedBodySize": 2843
+        },
+        {
+          "name": "/chunk-4M6GTWIJ.js",
+          "type": "script",
+          "duration": 2,
+          "transferSize": 3191,
+          "encodedBodySize": 2891,
+          "decodedBodySize": 2891
+        },
+        {
+          "name": "/chunk-YCAZWMAL.js",
+          "type": "script",
+          "duration": 2.3999999999068677,
+          "transferSize": 4357,
+          "encodedBodySize": 4057,
+          "decodedBodySize": 4057
+        },
+        {
+          "name": "/chunk-EGDFNAOG.js",
+          "type": "script",
+          "duration": 2.8999999999068677,
+          "transferSize": 2438,
+          "encodedBodySize": 2138,
+          "decodedBodySize": 2138
+        },
+        {
+          "name": "/chunk-EO3CJS2Z.js",
+          "type": "script",
+          "duration": 3,
+          "transferSize": 423,
+          "encodedBodySize": 123,
+          "decodedBodySize": 123
+        },
+        {
+          "name": "/chunk-HZV2O7GR.js",
+          "type": "script",
+          "duration": 3,
+          "transferSize": 1564,
+          "encodedBodySize": 1264,
+          "decodedBodySize": 1264
+        },
+        {
+          "name": "/chunk-WIYAX5JW.js",
+          "type": "script",
+          "duration": 3.1000000000931323,
+          "transferSize": 8133,
+          "encodedBodySize": 7833,
+          "decodedBodySize": 7833
+        },
+        {
+          "name": "/chunk-CDQHVNSF.js",
+          "type": "script",
+          "duration": 3.3999999999068677,
+          "transferSize": 841,
+          "encodedBodySize": 541,
+          "decodedBodySize": 541
+        },
+        {
+          "name": "/chunk-R24II4KE.js",
+          "type": "script",
+          "duration": 3.6000000000931323,
+          "transferSize": 2340,
+          "encodedBodySize": 2040,
+          "decodedBodySize": 2040
+        },
+        {
+          "name": "/chunk-WYFGEHXU.js",
+          "type": "script",
+          "duration": 3.8999999999068677,
+          "transferSize": 22303,
+          "encodedBodySize": 22003,
+          "decodedBodySize": 22003
+        },
+        {
+          "name": "/chunk-R3ZJ5MIZ.js",
+          "type": "script",
+          "duration": 4.100000000093132,
+          "transferSize": 84192,
+          "encodedBodySize": 83892,
+          "decodedBodySize": 83892
+        },
+        {
+          "name": "/chunk-H765OQVB.js",
+          "type": "script",
+          "duration": 1.3999999999068677,
+          "transferSize": 94887,
+          "encodedBodySize": 94587,
+          "decodedBodySize": 94587
+        },
+        {
+          "name": "/chunk-I5P5KNSS.js",
+          "type": "script",
+          "duration": 0.5,
+          "transferSize": 18339,
+          "encodedBodySize": 18039,
+          "decodedBodySize": 18039
+        },
+        {
+          "name": "/chunk-ICIY3A5F.js",
+          "type": "script",
+          "duration": 0.6000000000931323,
+          "transferSize": 18191,
+          "encodedBodySize": 17891,
+          "decodedBodySize": 17891
+        },
+        {
+          "name": "/chunk-RC2BBQ2D.js",
+          "type": "script",
+          "duration": 0.5,
+          "transferSize": 66140,
+          "encodedBodySize": 65840,
+          "decodedBodySize": 65840
+        },
+        {
+          "name": "/assets/brand-mark.svg",
+          "type": "img",
+          "duration": 0.7999999998137355,
+          "transferSize": 1187,
+          "encodedBodySize": 887,
+          "decodedBodySize": 887
+        }
+      ],
+      "overflow": false
+    },
+    {
+      "profile": "desktop",
+      "width": 1280,
+      "height": 900,
+      "path": "/demo",
+      "attempt": 3,
+      "vitals": {
+        "cls": {
+          "entries": [],
+          "score": 0
+        },
+        "fcp": 68,
+        "hydratedComponents": [],
+        "hydration": null,
+        "inp": null,
+        "lcp": {
+          "element": "span",
+          "size": 29240,
+          "startTime": 68,
+          "url": null
+        },
+        "lifecycle": {
+          "effectiveLaunch": {
+            "browserLaunched": true,
+            "engine": "chrome",
+            "launchHash": 12213277050453123000
+          },
+          "launched": false,
+          "relaunchedBrowser": false,
+          "restartedBackground": false,
+          "restoreStatus": "not_configured",
+          "reused": true,
+          "saveStatus": "not_attempted"
+        },
+        "phases": [],
+        "ttfb": 0.9,
+        "url": "http://127.0.0.1:51887/demo/my-tasks"
+      },
+      "readyMs": 56.700000000186265,
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "navigation": {
+        "name": "http://127.0.0.1:51887/demo/my-tasks",
+        "entryType": "navigation",
+        "startTime": 0,
+        "duration": 32.3000000002794,
+        "navigationId": 3441,
+        "initiatorType": "navigation",
+        "deliveryType": "",
+        "nextHopProtocol": "http/1.1",
+        "renderBlockingStatus": "non-blocking",
+        "contentType": "text/html",
+        "contentEncoding": "",
+        "workerStart": 0,
+        "workerRouterEvaluationStart": 0,
+        "workerCacheLookupStart": 0,
+        "workerMatchedRouterSource": "",
+        "workerFinalRouterSource": "",
+        "workerMatchedSourceType": "",
+        "workerFinalSourceType": "",
+        "redirectStart": 0,
+        "redirectEnd": 0,
+        "fetchStart": 0.7000000001862645,
+        "domainLookupStart": 0.7000000001862645,
+        "domainLookupEnd": 0.7000000001862645,
+        "connectStart": 0.7000000001862645,
+        "secureConnectionStart": 0,
+        "connectEnd": 0.7000000001862645,
+        "requestStart": 1.6000000000931323,
+        "responseStart": 2.5,
+        "firstInterimResponseStart": 0,
+        "finalResponseHeadersStart": 2.5,
+        "responseEnd": 2.6000000000931323,
+        "transferSize": 16611,
+        "encodedBodySize": 16311,
+        "decodedBodySize": 16311,
+        "responseStatus": 200,
+        "serverTiming": [],
+        "unloadEventStart": 4.5,
+        "unloadEventEnd": 4.5,
+        "domInteractive": 9,
+        "domContentLoadedEventStart": 31.700000000186265,
+        "domContentLoadedEventEnd": 31.700000000186265,
+        "domComplete": 32.3000000002794,
+        "loadEventStart": 32.3000000002794,
+        "loadEventEnd": 32.3000000002794,
+        "type": "reload",
+        "redirectCount": 0,
+        "activationStart": 0,
+        "criticalCHRestart": 0,
+        "notRestoredReasons": null,
+        "confidence": {
+          "randomizedTriggerRate": 0.4994798,
+          "value": "high"
+        }
+      },
+      "resources": [
+        {
+          "name": "/chunk-MWLRMHFM.js",
+          "type": "other",
+          "duration": 2.7000000001862645,
+          "transferSize": 498,
+          "encodedBodySize": 198,
+          "decodedBodySize": 198
+        },
+        {
+          "name": "/chunk-DARATG22.js",
+          "type": "other",
+          "duration": 3.1999999997206032,
+          "transferSize": 50194,
+          "encodedBodySize": 49894,
+          "decodedBodySize": 49894
+        },
+        {
+          "name": "/chunk-T5VBI6KM.js",
+          "type": "other",
+          "duration": 3.599999999627471,
+          "transferSize": 49228,
+          "encodedBodySize": 48928,
+          "decodedBodySize": 48928
+        },
+        {
+          "name": "/chunk-PGEQ24KK.js",
+          "type": "other",
+          "duration": 3.6999999997206032,
+          "transferSize": 98602,
+          "encodedBodySize": 98302,
+          "decodedBodySize": 98302
+        },
+        {
+          "name": "/chunk-YGHO6ARP.js",
+          "type": "other",
+          "duration": 2.8000000002793968,
+          "transferSize": 498,
+          "encodedBodySize": 198,
+          "decodedBodySize": 198
+        },
+        {
+          "name": "/chunk-4CLCTAJ7.js",
+          "type": "other",
+          "duration": 5.100000000093132,
+          "transferSize": 1130,
+          "encodedBodySize": 830,
+          "decodedBodySize": 830
+        },
+        {
+          "name": "/chunk-OQ4UMQ4K.js",
+          "type": "other",
+          "duration": 3.7000000001862645,
+          "transferSize": 46423,
+          "encodedBodySize": 46123,
+          "decodedBodySize": 46123
+        },
+        {
+          "name": "/chunk-QZ7YZXWI.js",
+          "type": "other",
+          "duration": 4.800000000279397,
+          "transferSize": 214205,
+          "encodedBodySize": 213905,
+          "decodedBodySize": 213905
+        },
+        {
+          "name": "/polyfills-OQVFUOR5.js",
+          "type": "script",
+          "duration": 5.2000000001862645,
+          "transferSize": 34825,
+          "encodedBodySize": 34525,
+          "decodedBodySize": 34525
+        },
+        {
+          "name": "/main-BJRL36KO.js",
+          "type": "script",
+          "duration": 5.7000000001862645,
+          "transferSize": 121057,
+          "encodedBodySize": 120757,
+          "decodedBodySize": 120757
+        },
+        {
+          "name": "/styles-GJXQWL3V.css",
+          "type": "link",
+          "duration": 3.6000000000931323,
+          "transferSize": 5940,
+          "encodedBodySize": 5640,
+          "decodedBodySize": 5640
+        },
+        {
+          "name": "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMawCUBGEe.woff2",
+          "type": "css",
+          "duration": 0,
+          "transferSize": 0,
+          "encodedBodySize": 41348,
+          "decodedBodySize": 41348
+        },
+        {
+          "name": "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMaxKUBGEe.woff2",
+          "type": "css",
+          "duration": 0,
+          "transferSize": 0,
+          "encodedBodySize": 20556,
+          "decodedBodySize": 20556
+        },
+        {
+          "name": "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMa3KUBGEe.woff2",
+          "type": "css",
+          "duration": 0,
+          "transferSize": 0,
+          "encodedBodySize": 29392,
+          "decodedBodySize": 29392
+        },
+        {
+          "name": "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMa3yUBA.woff2",
+          "type": "css",
+          "duration": 0,
+          "transferSize": 0,
+          "encodedBodySize": 43136,
+          "decodedBodySize": 43136
+        },
+        {
+          "name": "/chunk-HNHNSQ4X.js",
+          "type": "script",
+          "duration": 1.8999999999068677,
+          "transferSize": 33050,
+          "encodedBodySize": 32750,
+          "decodedBodySize": 32750
+        },
+        {
+          "name": "/assets/brand-mark.svg",
+          "type": "other",
+          "duration": 0.8000000002793968,
+          "transferSize": 1187,
+          "encodedBodySize": 887,
+          "decodedBodySize": 887
+        },
+        {
+          "name": "/chunk-LJGSS64O.js",
+          "type": "script",
+          "duration": 1.1999999997206032,
+          "transferSize": 13847,
+          "encodedBodySize": 13547,
+          "decodedBodySize": 13547
+        },
+        {
+          "name": "/chunk-UOV3JOBF.js",
+          "type": "script",
+          "duration": 1.3999999999068677,
+          "transferSize": 6327,
+          "encodedBodySize": 6027,
+          "decodedBodySize": 6027
+        },
+        {
+          "name": "/chunk-BZS4HCB7.js",
+          "type": "script",
+          "duration": 1.6999999997206032,
+          "transferSize": 2810,
+          "encodedBodySize": 2510,
+          "decodedBodySize": 2510
+        },
+        {
+          "name": "/chunk-SFUW3EDV.js",
+          "type": "script",
+          "duration": 2,
+          "transferSize": 1520,
+          "encodedBodySize": 1220,
+          "decodedBodySize": 1220
+        },
+        {
+          "name": "/chunk-4M6GTWIJ.js",
+          "type": "script",
+          "duration": 1.8000000002793968,
+          "transferSize": 3191,
+          "encodedBodySize": 2891,
+          "decodedBodySize": 2891
+        },
+        {
+          "name": "/chunk-IL4RZMJY.js",
+          "type": "script",
+          "duration": 2.1000000000931323,
+          "transferSize": 3143,
+          "encodedBodySize": 2843,
+          "decodedBodySize": 2843
+        },
+        {
+          "name": "/chunk-YCAZWMAL.js",
+          "type": "script",
+          "duration": 2.5,
+          "transferSize": 4357,
+          "encodedBodySize": 4057,
+          "decodedBodySize": 4057
+        },
+        {
+          "name": "/chunk-WIYAX5JW.js",
+          "type": "script",
+          "duration": 2.7000000001862645,
+          "transferSize": 8133,
+          "encodedBodySize": 7833,
+          "decodedBodySize": 7833
+        },
+        {
+          "name": "/chunk-EGDFNAOG.js",
+          "type": "script",
+          "duration": 2.8000000002793968,
+          "transferSize": 2438,
+          "encodedBodySize": 2138,
+          "decodedBodySize": 2138
+        },
+        {
+          "name": "/chunk-EO3CJS2Z.js",
+          "type": "script",
+          "duration": 2.900000000372529,
+          "transferSize": 423,
+          "encodedBodySize": 123,
+          "decodedBodySize": 123
+        },
+        {
+          "name": "/chunk-HZV2O7GR.js",
+          "type": "script",
+          "duration": 2.900000000372529,
+          "transferSize": 1564,
+          "encodedBodySize": 1264,
+          "decodedBodySize": 1264
+        },
+        {
+          "name": "/chunk-CDQHVNSF.js",
+          "type": "script",
+          "duration": 3,
+          "transferSize": 841,
+          "encodedBodySize": 541,
+          "decodedBodySize": 541
+        },
+        {
+          "name": "/chunk-R24II4KE.js",
+          "type": "script",
+          "duration": 3.400000000372529,
+          "transferSize": 2340,
+          "encodedBodySize": 2040,
+          "decodedBodySize": 2040
+        },
+        {
+          "name": "/chunk-WYFGEHXU.js",
+          "type": "script",
+          "duration": 3.5,
+          "transferSize": 22303,
+          "encodedBodySize": 22003,
+          "decodedBodySize": 22003
+        },
+        {
+          "name": "/chunk-R3ZJ5MIZ.js",
+          "type": "script",
+          "duration": 3.5,
+          "transferSize": 84192,
+          "encodedBodySize": 83892,
+          "decodedBodySize": 83892
+        },
+        {
+          "name": "/chunk-H765OQVB.js",
+          "type": "script",
+          "duration": 1.3999999999068677,
+          "transferSize": 94887,
+          "encodedBodySize": 94587,
+          "decodedBodySize": 94587
+        },
+        {
+          "name": "/chunk-I5P5KNSS.js",
+          "type": "script",
+          "duration": 0.7000000001862645,
+          "transferSize": 18339,
+          "encodedBodySize": 18039,
+          "decodedBodySize": 18039
+        },
+        {
+          "name": "/chunk-RC2BBQ2D.js",
+          "type": "script",
+          "duration": 0.7000000001862645,
+          "transferSize": 66140,
+          "encodedBodySize": 65840,
+          "decodedBodySize": 65840
+        },
+        {
+          "name": "/chunk-ICIY3A5F.js",
+          "type": "script",
+          "duration": 0.8000000002793968,
+          "transferSize": 18191,
+          "encodedBodySize": 17891,
+          "decodedBodySize": 17891
+        },
+        {
+          "name": "/assets/brand-mark.svg",
+          "type": "img",
+          "duration": 0.599999999627471,
+          "transferSize": 1187,
+          "encodedBodySize": 887,
+          "decodedBodySize": 887
+        }
+      ],
+      "overflow": false
+    },
+    {
+      "profile": "mobile",
+      "width": 390,
+      "height": 844,
+      "path": "/auth/login",
+      "attempt": 1,
+      "vitals": {
+        "cls": {
+          "entries": [
+            {
+              "startTime": 90.8,
+              "value": 0.0012
+            }
+          ],
+          "score": 0
+        },
+        "fcp": 60,
+        "hydratedComponents": [],
+        "hydration": null,
+        "inp": null,
+        "lcp": {
+          "element": "p",
+          "size": 10881,
+          "startTime": 96,
+          "url": null
+        },
+        "lifecycle": {
+          "effectiveLaunch": {
+            "browserLaunched": true,
+            "engine": "chrome",
+            "launchHash": 12213277050453123000
+          },
+          "launched": false,
+          "relaunchedBrowser": false,
+          "restartedBackground": false,
+          "restoreStatus": "not_configured",
+          "reused": true,
+          "saveStatus": "not_attempted"
+        },
+        "phases": [],
+        "ttfb": 0.9,
+        "url": "http://127.0.0.1:51887/auth/login"
+      },
+      "readyMs": 45.89999999990687,
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "navigation": {
+        "name": "http://127.0.0.1:51887/auth/login",
+        "entryType": "navigation",
+        "startTime": 0,
+        "duration": 34.5,
+        "navigationId": 744,
+        "initiatorType": "navigation",
+        "deliveryType": "",
+        "nextHopProtocol": "http/1.1",
+        "renderBlockingStatus": "non-blocking",
+        "contentType": "text/html",
+        "contentEncoding": "",
+        "workerStart": 0,
+        "workerRouterEvaluationStart": 0,
+        "workerCacheLookupStart": 0,
+        "workerMatchedRouterSource": "",
+        "workerFinalRouterSource": "",
+        "workerMatchedSourceType": "",
+        "workerFinalSourceType": "",
+        "redirectStart": 0,
+        "redirectEnd": 0,
+        "fetchStart": 0.5,
+        "domainLookupStart": 0.5,
+        "domainLookupEnd": 0.5,
+        "connectStart": 0.5,
+        "secureConnectionStart": 0,
+        "connectEnd": 0.5,
+        "requestStart": 1.3000000002793968,
+        "responseStart": 2.2000000001862645,
+        "firstInterimResponseStart": 0,
+        "finalResponseHeadersStart": 2.2000000001862645,
+        "responseEnd": 2.3999999999068677,
+        "transferSize": 16611,
+        "encodedBodySize": 16311,
+        "decodedBodySize": 16311,
+        "responseStatus": 200,
+        "serverTiming": [],
+        "unloadEventStart": 5.399999999906868,
+        "unloadEventEnd": 5.399999999906868,
+        "domInteractive": 10.100000000093132,
+        "domContentLoadedEventStart": 34.10000000009313,
+        "domContentLoadedEventEnd": 34.10000000009313,
+        "domComplete": 34.5,
+        "loadEventStart": 34.5,
+        "loadEventEnd": 34.5,
+        "type": "reload",
+        "redirectCount": 0,
+        "activationStart": 0,
+        "criticalCHRestart": 0,
+        "notRestoredReasons": null,
+        "confidence": {
+          "randomizedTriggerRate": 0.4994798,
+          "value": "low"
+        }
+      },
+      "resources": [
+        {
+          "name": "/chunk-MWLRMHFM.js",
+          "type": "other",
+          "duration": 3.5,
+          "transferSize": 498,
+          "encodedBodySize": 198,
+          "decodedBodySize": 198
+        },
+        {
+          "name": "/chunk-T5VBI6KM.js",
+          "type": "other",
+          "duration": 3.6000000000931323,
+          "transferSize": 49228,
+          "encodedBodySize": 48928,
+          "decodedBodySize": 48928
+        },
+        {
+          "name": "/chunk-DARATG22.js",
+          "type": "other",
+          "duration": 3.7000000001862645,
+          "transferSize": 50194,
+          "encodedBodySize": 49894,
+          "decodedBodySize": 49894
+        },
+        {
+          "name": "/chunk-PGEQ24KK.js",
+          "type": "other",
+          "duration": 2.1000000000931323,
+          "transferSize": 98602,
+          "encodedBodySize": 98302,
+          "decodedBodySize": 98302
+        },
+        {
+          "name": "/chunk-YGHO6ARP.js",
+          "type": "other",
+          "duration": 3.2000000001862645,
+          "transferSize": 498,
+          "encodedBodySize": 198,
+          "decodedBodySize": 198
+        },
+        {
+          "name": "/chunk-OQ4UMQ4K.js",
+          "type": "other",
+          "duration": 3.6000000000931323,
+          "transferSize": 46423,
+          "encodedBodySize": 46123,
+          "decodedBodySize": 46123
+        },
+        {
+          "name": "/chunk-4CLCTAJ7.js",
+          "type": "other",
+          "duration": 5.399999999906868,
+          "transferSize": 1130,
+          "encodedBodySize": 830,
+          "decodedBodySize": 830
+        },
+        {
+          "name": "/polyfills-OQVFUOR5.js",
+          "type": "script",
+          "duration": 5.5,
+          "transferSize": 34825,
+          "encodedBodySize": 34525,
+          "decodedBodySize": 34525
+        },
+        {
+          "name": "/chunk-QZ7YZXWI.js",
+          "type": "other",
+          "duration": 5,
+          "transferSize": 214205,
+          "encodedBodySize": 213905,
+          "decodedBodySize": 213905
+        },
+        {
+          "name": "/main-BJRL36KO.js",
+          "type": "script",
+          "duration": 5.7999999998137355,
+          "transferSize": 121057,
+          "encodedBodySize": 120757,
+          "decodedBodySize": 120757
+        },
+        {
+          "name": "/styles-GJXQWL3V.css",
+          "type": "link",
+          "duration": 3.8000000002793968,
+          "transferSize": 5940,
+          "encodedBodySize": 5640,
+          "decodedBodySize": 5640
+        },
+        {
+          "name": "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMa3KUBGEe.woff2",
+          "type": "css",
+          "duration": 0,
+          "transferSize": 0,
+          "encodedBodySize": 29392,
+          "decodedBodySize": 29392
+        },
+        {
+          "name": "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMa3yUBA.woff2",
+          "type": "css",
+          "duration": 0,
+          "transferSize": 0,
+          "encodedBodySize": 43136,
+          "decodedBodySize": 43136
+        },
+        {
+          "name": "/chunk-PV3ASXJH.js",
+          "type": "script",
+          "duration": 1.1000000000931323,
+          "transferSize": 709,
+          "encodedBodySize": 409,
+          "decodedBodySize": 409
+        },
+        {
+          "name": "/chunk-SAMRT5XI.js",
+          "type": "script",
+          "duration": 1.1000000000931323,
+          "transferSize": 21021,
+          "encodedBodySize": 20721,
+          "decodedBodySize": 20721
+        },
+        {
+          "name": "/chunk-EGDFNAOG.js",
+          "type": "script",
+          "duration": 1.2000000001862645,
+          "transferSize": 2438,
+          "encodedBodySize": 2138,
+          "decodedBodySize": 2138
+        },
+        {
+          "name": "/chunk-R24II4KE.js",
+          "type": "script",
+          "duration": 1.3000000002793968,
+          "transferSize": 2340,
+          "encodedBodySize": 2040,
+          "decodedBodySize": 2040
+        },
+        {
+          "name": "/chunk-MSCKE5Q6.js",
+          "type": "script",
+          "duration": 1.3000000002793968,
+          "transferSize": 12636,
+          "encodedBodySize": 12336,
+          "decodedBodySize": 12336
+        },
+        {
+          "name": "/chunk-WYFGEHXU.js",
+          "type": "script",
+          "duration": 1.8999999999068677,
+          "transferSize": 22303,
+          "encodedBodySize": 22003,
+          "decodedBodySize": 22003
+        },
+        {
+          "name": "/chunk-R3ZJ5MIZ.js",
+          "type": "script",
+          "duration": 1.6000000000931323,
+          "transferSize": 84192,
+          "encodedBodySize": 83892,
+          "decodedBodySize": 83892
+        },
+        {
+          "name": "/assets/brand-mark.svg",
+          "type": "other",
+          "duration": 1.7000000001862645,
+          "transferSize": 1187,
+          "encodedBodySize": 887,
+          "decodedBodySize": 887
+        },
+        {
+          "name": "/assets/logo-login.png",
+          "type": "img",
+          "duration": 1.1000000000931323,
+          "transferSize": 1159153,
+          "encodedBodySize": 1158853,
+          "decodedBodySize": 1158853
+        },
+        {
+          "name": "https://accounts.google.com/gsi/client?hl=pl",
+          "type": "script",
+          "duration": 0,
+          "transferSize": 0,
+          "encodedBodySize": 0,
+          "decodedBodySize": 0
+        },
+        {
+          "name": "https://task-manager-api.130-61-234-212.sslip.io/api/google/attempt",
+          "type": "xmlhttprequest",
+          "duration": 37.89999999990687,
+          "transferSize": 0,
+          "encodedBodySize": 0,
+          "decodedBodySize": 0
+        },
+        {
+          "name": "https://accounts.google.com/gsi/style",
+          "type": "link",
+          "duration": 0,
+          "transferSize": 0,
+          "encodedBodySize": 0,
+          "decodedBodySize": 0
+        }
+      ],
+      "overflow": false
+    },
+    {
+      "profile": "mobile",
+      "width": 390,
+      "height": 844,
+      "path": "/auth/login",
+      "attempt": 2,
+      "vitals": {
+        "cls": {
+          "entries": [
+            {
+              "startTime": 92.5,
+              "value": 0.0012
+            }
+          ],
+          "score": 0
+        },
+        "fcp": 60,
+        "hydratedComponents": [],
+        "hydration": null,
+        "inp": null,
+        "lcp": {
+          "element": "p",
+          "size": 10881,
+          "startTime": 96,
+          "url": null
+        },
+        "lifecycle": {
+          "effectiveLaunch": {
+            "browserLaunched": true,
+            "engine": "chrome",
+            "launchHash": 12213277050453123000
+          },
+          "launched": false,
+          "relaunchedBrowser": false,
+          "restartedBackground": false,
+          "restoreStatus": "not_configured",
+          "reused": true,
+          "saveStatus": "not_attempted"
+        },
+        "phases": [],
+        "ttfb": 1,
+        "url": "http://127.0.0.1:51887/auth/login"
+      },
+      "readyMs": 41.200000000186265,
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "navigation": {
+        "name": "http://127.0.0.1:51887/auth/login",
+        "entryType": "navigation",
+        "startTime": 0,
+        "duration": 30.300000000279397,
+        "navigationId": 1664,
+        "initiatorType": "navigation",
+        "deliveryType": "",
+        "nextHopProtocol": "http/1.1",
+        "renderBlockingStatus": "non-blocking",
+        "contentType": "text/html",
+        "contentEncoding": "",
+        "workerStart": 0,
+        "workerRouterEvaluationStart": 0,
+        "workerCacheLookupStart": 0,
+        "workerMatchedRouterSource": "",
+        "workerFinalRouterSource": "",
+        "workerMatchedSourceType": "",
+        "workerFinalSourceType": "",
+        "redirectStart": 0,
+        "redirectEnd": 0,
+        "fetchStart": 0.6000000000931323,
+        "domainLookupStart": 0.6000000000931323,
+        "domainLookupEnd": 0.6000000000931323,
+        "connectStart": 0.6000000000931323,
+        "secureConnectionStart": 0,
+        "connectEnd": 0.6000000000931323,
+        "requestStart": 1.3000000002793968,
+        "responseStart": 2.3000000002793968,
+        "firstInterimResponseStart": 0,
+        "finalResponseHeadersStart": 2.3000000002793968,
+        "responseEnd": 2.5,
+        "transferSize": 16611,
+        "encodedBodySize": 16311,
+        "decodedBodySize": 16311,
+        "responseStatus": 200,
+        "serverTiming": [],
+        "unloadEventStart": 4.7000000001862645,
+        "unloadEventEnd": 4.7000000001862645,
+        "domInteractive": 7.800000000279397,
+        "domContentLoadedEventStart": 29.800000000279397,
+        "domContentLoadedEventEnd": 29.800000000279397,
+        "domComplete": 30.300000000279397,
+        "loadEventStart": 30.300000000279397,
+        "loadEventEnd": 30.300000000279397,
+        "type": "reload",
+        "redirectCount": 0,
+        "activationStart": 0,
+        "criticalCHRestart": 0,
+        "notRestoredReasons": null,
+        "confidence": {
+          "randomizedTriggerRate": 0.4994798,
+          "value": "high"
+        }
+      },
+      "resources": [
+        {
+          "name": "/chunk-MWLRMHFM.js",
+          "type": "other",
+          "duration": 1.6000000000931323,
+          "transferSize": 498,
+          "encodedBodySize": 198,
+          "decodedBodySize": 198
+        },
+        {
+          "name": "/chunk-DARATG22.js",
+          "type": "other",
+          "duration": 2.3000000002793968,
+          "transferSize": 50194,
+          "encodedBodySize": 49894,
+          "decodedBodySize": 49894
+        },
+        {
+          "name": "/chunk-PGEQ24KK.js",
+          "type": "other",
+          "duration": 1.8999999999068677,
+          "transferSize": 98602,
+          "encodedBodySize": 98302,
+          "decodedBodySize": 98302
+        },
+        {
+          "name": "/chunk-YGHO6ARP.js",
+          "type": "other",
+          "duration": 2.5,
+          "transferSize": 498,
+          "encodedBodySize": 198,
+          "decodedBodySize": 198
+        },
+        {
+          "name": "/chunk-T5VBI6KM.js",
+          "type": "other",
+          "duration": 2.2000000001862645,
+          "transferSize": 49228,
+          "encodedBodySize": 48928,
+          "decodedBodySize": 48928
+        },
+        {
+          "name": "/chunk-OQ4UMQ4K.js",
+          "type": "other",
+          "duration": 2.8999999999068677,
+          "transferSize": 46423,
+          "encodedBodySize": 46123,
+          "decodedBodySize": 46123
+        },
+        {
+          "name": "/chunk-QZ7YZXWI.js",
+          "type": "other",
+          "duration": 3.7999999998137355,
+          "transferSize": 214205,
+          "encodedBodySize": 213905,
+          "decodedBodySize": 213905
+        },
+        {
+          "name": "/chunk-4CLCTAJ7.js",
+          "type": "other",
+          "duration": 3.5,
+          "transferSize": 1130,
+          "encodedBodySize": 830,
+          "decodedBodySize": 830
+        },
+        {
+          "name": "/polyfills-OQVFUOR5.js",
+          "type": "script",
+          "duration": 3.6000000000931323,
+          "transferSize": 34825,
+          "encodedBodySize": 34525,
+          "decodedBodySize": 34525
+        },
+        {
+          "name": "/main-BJRL36KO.js",
+          "type": "script",
+          "duration": 4.100000000093132,
+          "transferSize": 121057,
+          "encodedBodySize": 120757,
+          "decodedBodySize": 120757
+        },
+        {
+          "name": "/styles-GJXQWL3V.css",
+          "type": "link",
+          "duration": 2.6000000000931323,
+          "transferSize": 5940,
+          "encodedBodySize": 5640,
+          "decodedBodySize": 5640
+        },
+        {
+          "name": "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMa3KUBGEe.woff2",
+          "type": "css",
+          "duration": 0,
+          "transferSize": 0,
+          "encodedBodySize": 29392,
+          "decodedBodySize": 29392
+        },
+        {
+          "name": "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMa3yUBA.woff2",
+          "type": "css",
+          "duration": 0,
+          "transferSize": 0,
+          "encodedBodySize": 43136,
+          "decodedBodySize": 43136
+        },
+        {
+          "name": "/chunk-PV3ASXJH.js",
+          "type": "script",
+          "duration": 1,
+          "transferSize": 709,
+          "encodedBodySize": 409,
+          "decodedBodySize": 409
+        },
+        {
+          "name": "/chunk-SAMRT5XI.js",
+          "type": "script",
+          "duration": 1.1000000000931323,
+          "transferSize": 21021,
+          "encodedBodySize": 20721,
+          "decodedBodySize": 20721
+        },
+        {
+          "name": "/chunk-MSCKE5Q6.js",
+          "type": "script",
+          "duration": 0.8999999999068677,
+          "transferSize": 12636,
+          "encodedBodySize": 12336,
+          "decodedBodySize": 12336
+        },
+        {
+          "name": "/chunk-R24II4KE.js",
+          "type": "script",
+          "duration": 1.099999999627471,
+          "transferSize": 2340,
+          "encodedBodySize": 2040,
+          "decodedBodySize": 2040
+        },
+        {
+          "name": "/chunk-EGDFNAOG.js",
+          "type": "script",
+          "duration": 1.099999999627471,
+          "transferSize": 2438,
+          "encodedBodySize": 2138,
+          "decodedBodySize": 2138
+        },
+        {
+          "name": "/chunk-WYFGEHXU.js",
+          "type": "script",
+          "duration": 0.8999999999068677,
+          "transferSize": 22303,
+          "encodedBodySize": 22003,
+          "decodedBodySize": 22003
+        },
+        {
+          "name": "/chunk-R3ZJ5MIZ.js",
+          "type": "script",
+          "duration": 1.3999999999068677,
+          "transferSize": 84192,
+          "encodedBodySize": 83892,
+          "decodedBodySize": 83892
+        },
+        {
+          "name": "/assets/brand-mark.svg",
+          "type": "other",
+          "duration": 1.5,
+          "transferSize": 1187,
+          "encodedBodySize": 887,
+          "decodedBodySize": 887
+        },
+        {
+          "name": "/assets/logo-login.png",
+          "type": "img",
+          "duration": 0.900000000372529,
+          "transferSize": 1159153,
+          "encodedBodySize": 1158853,
+          "decodedBodySize": 1158853
+        },
+        {
+          "name": "https://accounts.google.com/gsi/client?hl=pl",
+          "type": "script",
+          "duration": 0,
+          "transferSize": 0,
+          "encodedBodySize": 0,
+          "decodedBodySize": 0
+        },
+        {
+          "name": "https://task-manager-api.130-61-234-212.sslip.io/api/google/attempt",
+          "type": "xmlhttprequest",
+          "duration": 33.299999999813735,
+          "transferSize": 0,
+          "encodedBodySize": 0,
+          "decodedBodySize": 0
+        },
+        {
+          "name": "https://accounts.google.com/gsi/style",
+          "type": "link",
+          "duration": 0,
+          "transferSize": 0,
+          "encodedBodySize": 0,
+          "decodedBodySize": 0
+        }
+      ],
+      "overflow": false
+    },
+    {
+      "profile": "mobile",
+      "width": 390,
+      "height": 844,
+      "path": "/auth/login",
+      "attempt": 3,
+      "vitals": {
+        "cls": {
+          "entries": [
+            {
+              "startTime": 120,
+              "value": 0.0012
+            }
+          ],
+          "score": 0
+        },
+        "fcp": 56,
+        "hydratedComponents": [],
+        "hydration": null,
+        "inp": null,
+        "lcp": {
+          "element": "p",
+          "size": 10881,
+          "startTime": 124,
+          "url": null
+        },
+        "lifecycle": {
+          "effectiveLaunch": {
+            "browserLaunched": true,
+            "engine": "chrome",
+            "launchHash": 12213277050453123000
+          },
+          "launched": false,
+          "relaunchedBrowser": false,
+          "restartedBackground": false,
+          "restoreStatus": "not_configured",
+          "reused": true,
+          "saveStatus": "not_attempted"
+        },
+        "phases": [],
+        "ttfb": 0.9,
+        "url": "http://127.0.0.1:51887/auth/login"
+      },
+      "readyMs": 43.1999999997206,
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "navigation": {
+        "name": "http://127.0.0.1:51887/auth/login",
+        "entryType": "navigation",
+        "startTime": 0,
+        "duration": 32.09999999962747,
+        "navigationId": 9242,
+        "initiatorType": "navigation",
+        "deliveryType": "",
+        "nextHopProtocol": "http/1.1",
+        "renderBlockingStatus": "non-blocking",
+        "contentType": "text/html",
+        "contentEncoding": "",
+        "workerStart": 0,
+        "workerRouterEvaluationStart": 0,
+        "workerCacheLookupStart": 0,
+        "workerMatchedRouterSource": "",
+        "workerFinalRouterSource": "",
+        "workerMatchedSourceType": "",
+        "workerFinalSourceType": "",
+        "redirectStart": 0,
+        "redirectEnd": 0,
+        "fetchStart": 0.5,
+        "domainLookupStart": 0.5,
+        "domainLookupEnd": 0.5,
+        "connectStart": 0.5,
+        "secureConnectionStart": 0,
+        "connectEnd": 0.5,
+        "requestStart": 1.5,
+        "responseStart": 2.3999999999068677,
+        "firstInterimResponseStart": 0,
+        "finalResponseHeadersStart": 2.3999999999068677,
+        "responseEnd": 2.5,
+        "transferSize": 16611,
+        "encodedBodySize": 16311,
+        "decodedBodySize": 16311,
+        "responseStatus": 200,
+        "serverTiming": [],
+        "unloadEventStart": 3.8999999999068677,
+        "unloadEventEnd": 3.8999999999068677,
+        "domInteractive": 7.899999999906868,
+        "domContentLoadedEventStart": 31.59999999962747,
+        "domContentLoadedEventEnd": 31.699999999720603,
+        "domComplete": 32.09999999962747,
+        "loadEventStart": 32.09999999962747,
+        "loadEventEnd": 32.09999999962747,
+        "type": "reload",
+        "redirectCount": 0,
+        "activationStart": 0,
+        "criticalCHRestart": 0,
+        "notRestoredReasons": null,
+        "confidence": {
+          "randomizedTriggerRate": 0.4994798,
+          "value": "high"
+        }
+      },
+      "resources": [
+        {
+          "name": "/chunk-MWLRMHFM.js",
+          "type": "other",
+          "duration": 2.400000000372529,
+          "transferSize": 498,
+          "encodedBodySize": 198,
+          "decodedBodySize": 198
+        },
+        {
+          "name": "/chunk-PGEQ24KK.js",
+          "type": "other",
+          "duration": 2.7000000001862645,
+          "transferSize": 98602,
+          "encodedBodySize": 98302,
+          "decodedBodySize": 98302
+        },
+        {
+          "name": "/chunk-YGHO6ARP.js",
+          "type": "other",
+          "duration": 3.1000000000931323,
+          "transferSize": 498,
+          "encodedBodySize": 198,
+          "decodedBodySize": 198
+        },
+        {
+          "name": "/chunk-T5VBI6KM.js",
+          "type": "other",
+          "duration": 3.3000000002793968,
+          "transferSize": 49228,
+          "encodedBodySize": 48928,
+          "decodedBodySize": 48928
+        },
+        {
+          "name": "/chunk-DARATG22.js",
+          "type": "other",
+          "duration": 3.3000000002793968,
+          "transferSize": 50194,
+          "encodedBodySize": 49894,
+          "decodedBodySize": 49894
+        },
+        {
+          "name": "/chunk-OQ4UMQ4K.js",
+          "type": "other",
+          "duration": 3.8000000002793968,
+          "transferSize": 46423,
+          "encodedBodySize": 46123,
+          "decodedBodySize": 46123
+        },
+        {
+          "name": "/chunk-QZ7YZXWI.js",
+          "type": "other",
+          "duration": 4.100000000093132,
+          "transferSize": 214205,
+          "encodedBodySize": 213905,
+          "decodedBodySize": 213905
+        },
+        {
+          "name": "/chunk-4CLCTAJ7.js",
+          "type": "other",
+          "duration": 4.399999999906868,
+          "transferSize": 1130,
+          "encodedBodySize": 830,
+          "decodedBodySize": 830
+        },
+        {
+          "name": "/polyfills-OQVFUOR5.js",
+          "type": "script",
+          "duration": 4.600000000093132,
+          "transferSize": 34825,
+          "encodedBodySize": 34525,
+          "decodedBodySize": 34525
+        },
+        {
+          "name": "/main-BJRL36KO.js",
+          "type": "script",
+          "duration": 4.699999999720603,
+          "transferSize": 121057,
+          "encodedBodySize": 120757,
+          "decodedBodySize": 120757
+        },
+        {
+          "name": "/styles-GJXQWL3V.css",
+          "type": "link",
+          "duration": 3.5,
+          "transferSize": 5940,
+          "encodedBodySize": 5640,
+          "decodedBodySize": 5640
+        },
+        {
+          "name": "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMa3KUBGEe.woff2",
+          "type": "css",
+          "duration": 0,
+          "transferSize": 0,
+          "encodedBodySize": 29392,
+          "decodedBodySize": 29392
+        },
+        {
+          "name": "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMa3yUBA.woff2",
+          "type": "css",
+          "duration": 0,
+          "transferSize": 0,
+          "encodedBodySize": 43136,
+          "decodedBodySize": 43136
+        },
+        {
+          "name": "/chunk-PV3ASXJH.js",
+          "type": "script",
+          "duration": 1.2999999998137355,
+          "transferSize": 709,
+          "encodedBodySize": 409,
+          "decodedBodySize": 409
+        },
+        {
+          "name": "/chunk-SAMRT5XI.js",
+          "type": "script",
+          "duration": 1.2999999998137355,
+          "transferSize": 21021,
+          "encodedBodySize": 20721,
+          "decodedBodySize": 20721
+        },
+        {
+          "name": "/chunk-EGDFNAOG.js",
+          "type": "script",
+          "duration": 0.8999999999068677,
+          "transferSize": 2438,
+          "encodedBodySize": 2138,
+          "decodedBodySize": 2138
+        },
+        {
+          "name": "/chunk-R24II4KE.js",
+          "type": "script",
+          "duration": 1.1000000000931323,
+          "transferSize": 2340,
+          "encodedBodySize": 2040,
+          "decodedBodySize": 2040
+        },
+        {
+          "name": "/chunk-MSCKE5Q6.js",
+          "type": "script",
+          "duration": 1,
+          "transferSize": 12636,
+          "encodedBodySize": 12336,
+          "decodedBodySize": 12336
+        },
+        {
+          "name": "/chunk-WYFGEHXU.js",
+          "type": "script",
+          "duration": 1.2000000001862645,
+          "transferSize": 22303,
+          "encodedBodySize": 22003,
+          "decodedBodySize": 22003
+        },
+        {
+          "name": "/chunk-R3ZJ5MIZ.js",
+          "type": "script",
+          "duration": 1.3999999999068677,
+          "transferSize": 84192,
+          "encodedBodySize": 83892,
+          "decodedBodySize": 83892
+        },
+        {
+          "name": "/assets/brand-mark.svg",
+          "type": "other",
+          "duration": 1.2999999998137355,
+          "transferSize": 1187,
+          "encodedBodySize": 887,
+          "decodedBodySize": 887
+        },
+        {
+          "name": "/assets/logo-login.png",
+          "type": "img",
+          "duration": 0.8999999999068677,
+          "transferSize": 1159153,
+          "encodedBodySize": 1158853,
+          "decodedBodySize": 1158853
+        },
+        {
+          "name": "https://accounts.google.com/gsi/client?hl=pl",
+          "type": "script",
+          "duration": 0,
+          "transferSize": 0,
+          "encodedBodySize": 0,
+          "decodedBodySize": 0
+        },
+        {
+          "name": "https://task-manager-api.130-61-234-212.sslip.io/api/google/attempt",
+          "type": "xmlhttprequest",
+          "duration": 69,
+          "transferSize": 0,
+          "encodedBodySize": 0,
+          "decodedBodySize": 0
+        },
+        {
+          "name": "https://accounts.google.com/gsi/style",
+          "type": "link",
+          "duration": 0,
+          "transferSize": 0,
+          "encodedBodySize": 0,
+          "decodedBodySize": 0
+        }
+      ],
+      "overflow": false
+    },
+    {
+      "profile": "mobile",
+      "width": 390,
+      "height": 844,
+      "path": "/demo",
+      "attempt": 1,
+      "vitals": {
+        "cls": {
+          "entries": [],
+          "score": 0
+        },
+        "fcp": 68,
+        "hydratedComponents": [],
+        "hydration": null,
+        "inp": null,
+        "lcp": {
+          "element": "span",
+          "size": 19028,
+          "startTime": 68,
+          "url": null
+        },
+        "lifecycle": {
+          "effectiveLaunch": {
+            "browserLaunched": true,
+            "engine": "chrome",
+            "launchHash": 12213277050453123000
+          },
+          "launched": false,
+          "relaunchedBrowser": false,
+          "restartedBackground": false,
+          "restoreStatus": "not_configured",
+          "reused": true,
+          "saveStatus": "not_attempted"
+        },
+        "phases": [],
+        "ttfb": 0.8,
+        "url": "http://127.0.0.1:51887/demo/my-tasks"
+      },
+      "readyMs": 58.8000000002794,
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "navigation": {
+        "name": "http://127.0.0.1:51887/demo/my-tasks",
+        "entryType": "navigation",
+        "startTime": 0,
+        "duration": 34.700000000186265,
+        "navigationId": 9717,
+        "initiatorType": "navigation",
+        "deliveryType": "",
+        "nextHopProtocol": "http/1.1",
+        "renderBlockingStatus": "non-blocking",
+        "contentType": "text/html",
+        "contentEncoding": "",
+        "workerStart": 0,
+        "workerRouterEvaluationStart": 0,
+        "workerCacheLookupStart": 0,
+        "workerMatchedRouterSource": "",
+        "workerFinalRouterSource": "",
+        "workerMatchedSourceType": "",
+        "workerFinalSourceType": "",
+        "redirectStart": 0,
+        "redirectEnd": 0,
+        "fetchStart": 0.7000000001862645,
+        "domainLookupStart": 0.7000000001862645,
+        "domainLookupEnd": 0.7000000001862645,
+        "connectStart": 0.7000000001862645,
+        "secureConnectionStart": 0,
+        "connectEnd": 0.7000000001862645,
+        "requestStart": 1.3999999999068677,
+        "responseStart": 2.2000000001862645,
+        "firstInterimResponseStart": 0,
+        "finalResponseHeadersStart": 2.2000000001862645,
+        "responseEnd": 2.3999999999068677,
+        "transferSize": 16611,
+        "encodedBodySize": 16311,
+        "decodedBodySize": 16311,
+        "responseStatus": 200,
+        "serverTiming": [],
+        "unloadEventStart": 7.2000000001862645,
+        "unloadEventEnd": 7.2000000001862645,
+        "domInteractive": 11.899999999906868,
+        "domContentLoadedEventStart": 34.3000000002794,
+        "domContentLoadedEventEnd": 34.3000000002794,
+        "domComplete": 34.700000000186265,
+        "loadEventStart": 34.700000000186265,
+        "loadEventEnd": 34.700000000186265,
+        "type": "reload",
+        "redirectCount": 0,
+        "activationStart": 0,
+        "criticalCHRestart": 0,
+        "notRestoredReasons": null,
+        "confidence": {
+          "randomizedTriggerRate": 0.4994798,
+          "value": "high"
+        }
+      },
+      "resources": [
+        {
+          "name": "/chunk-MWLRMHFM.js",
+          "type": "other",
+          "duration": 3.5,
+          "transferSize": 498,
+          "encodedBodySize": 198,
+          "decodedBodySize": 198
+        },
+        {
+          "name": "/chunk-YGHO6ARP.js",
+          "type": "other",
+          "duration": 3.8999999999068677,
+          "transferSize": 498,
+          "encodedBodySize": 198,
+          "decodedBodySize": 198
+        },
+        {
+          "name": "/chunk-T5VBI6KM.js",
+          "type": "other",
+          "duration": 3.5,
+          "transferSize": 49228,
+          "encodedBodySize": 48928,
+          "decodedBodySize": 48928
+        },
+        {
+          "name": "/chunk-DARATG22.js",
+          "type": "other",
+          "duration": 4,
+          "transferSize": 50194,
+          "encodedBodySize": 49894,
+          "decodedBodySize": 49894
+        },
+        {
+          "name": "/chunk-PGEQ24KK.js",
+          "type": "other",
+          "duration": 2.8999999999068677,
+          "transferSize": 98602,
+          "encodedBodySize": 98302,
+          "decodedBodySize": 98302
+        },
+        {
+          "name": "/chunk-4CLCTAJ7.js",
+          "type": "other",
+          "duration": 5.2999999998137355,
+          "transferSize": 1130,
+          "encodedBodySize": 830,
+          "decodedBodySize": 830
+        },
+        {
+          "name": "/chunk-OQ4UMQ4K.js",
+          "type": "other",
+          "duration": 4.5,
+          "transferSize": 46423,
+          "encodedBodySize": 46123,
+          "decodedBodySize": 46123
+        },
+        {
+          "name": "/polyfills-OQVFUOR5.js",
+          "type": "script",
+          "duration": 5.399999999906868,
+          "transferSize": 34825,
+          "encodedBodySize": 34525,
+          "decodedBodySize": 34525
+        },
+        {
+          "name": "/main-BJRL36KO.js",
+          "type": "script",
+          "duration": 5.699999999720603,
+          "transferSize": 121057,
+          "encodedBodySize": 120757,
+          "decodedBodySize": 120757
+        },
+        {
+          "name": "/chunk-QZ7YZXWI.js",
+          "type": "other",
+          "duration": 5.100000000093132,
+          "transferSize": 214205,
+          "encodedBodySize": 213905,
+          "decodedBodySize": 213905
+        },
+        {
+          "name": "/styles-GJXQWL3V.css",
+          "type": "link",
+          "duration": 3.5,
+          "transferSize": 5940,
+          "encodedBodySize": 5640,
+          "decodedBodySize": 5640
+        },
+        {
+          "name": "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMawCUBGEe.woff2",
+          "type": "css",
+          "duration": 0,
+          "transferSize": 0,
+          "encodedBodySize": 41348,
+          "decodedBodySize": 41348
+        },
+        {
+          "name": "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMaxKUBGEe.woff2",
+          "type": "css",
+          "duration": 0,
+          "transferSize": 0,
+          "encodedBodySize": 20556,
+          "decodedBodySize": 20556
+        },
+        {
+          "name": "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMa3KUBGEe.woff2",
+          "type": "css",
+          "duration": 0,
+          "transferSize": 0,
+          "encodedBodySize": 29392,
+          "decodedBodySize": 29392
+        },
+        {
+          "name": "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMa3yUBA.woff2",
+          "type": "css",
+          "duration": 0,
+          "transferSize": 0,
+          "encodedBodySize": 43136,
+          "decodedBodySize": 43136
+        },
+        {
+          "name": "/chunk-HNHNSQ4X.js",
+          "type": "script",
+          "duration": 1.5,
+          "transferSize": 33050,
+          "encodedBodySize": 32750,
+          "decodedBodySize": 32750
+        },
+        {
+          "name": "/assets/brand-mark.svg",
+          "type": "other",
+          "duration": 1.3999999999068677,
+          "transferSize": 1187,
+          "encodedBodySize": 887,
+          "decodedBodySize": 887
+        },
+        {
+          "name": "/chunk-UOV3JOBF.js",
+          "type": "script",
+          "duration": 1.6000000000931323,
+          "transferSize": 6327,
+          "encodedBodySize": 6027,
+          "decodedBodySize": 6027
+        },
+        {
+          "name": "/chunk-LJGSS64O.js",
+          "type": "script",
+          "duration": 1.400000000372529,
+          "transferSize": 13847,
+          "encodedBodySize": 13547,
+          "decodedBodySize": 13547
+        },
+        {
+          "name": "/chunk-BZS4HCB7.js",
+          "type": "script",
+          "duration": 1.5,
+          "transferSize": 2810,
+          "encodedBodySize": 2510,
+          "decodedBodySize": 2510
+        },
+        {
+          "name": "/chunk-SFUW3EDV.js",
+          "type": "script",
+          "duration": 1.6000000000931323,
+          "transferSize": 1520,
+          "encodedBodySize": 1220,
+          "decodedBodySize": 1220
+        },
+        {
+          "name": "/chunk-4M6GTWIJ.js",
+          "type": "script",
+          "duration": 2,
+          "transferSize": 3191,
+          "encodedBodySize": 2891,
+          "decodedBodySize": 2891
+        },
+        {
+          "name": "/chunk-IL4RZMJY.js",
+          "type": "script",
+          "duration": 2.3999999999068677,
+          "transferSize": 3143,
+          "encodedBodySize": 2843,
+          "decodedBodySize": 2843
+        },
+        {
+          "name": "/chunk-YCAZWMAL.js",
+          "type": "script",
+          "duration": 2.7000000001862645,
+          "transferSize": 4357,
+          "encodedBodySize": 4057,
+          "decodedBodySize": 4057
+        },
+        {
+          "name": "/chunk-EGDFNAOG.js",
+          "type": "script",
+          "duration": 2.6000000000931323,
+          "transferSize": 2438,
+          "encodedBodySize": 2138,
+          "decodedBodySize": 2138
+        },
+        {
+          "name": "/chunk-EO3CJS2Z.js",
+          "type": "script",
+          "duration": 2.7999999998137355,
+          "transferSize": 423,
+          "encodedBodySize": 123,
+          "decodedBodySize": 123
+        },
+        {
+          "name": "/chunk-WIYAX5JW.js",
+          "type": "script",
+          "duration": 2.7999999998137355,
+          "transferSize": 8133,
+          "encodedBodySize": 7833,
+          "decodedBodySize": 7833
+        },
+        {
+          "name": "/chunk-HZV2O7GR.js",
+          "type": "script",
+          "duration": 3,
+          "transferSize": 1564,
+          "encodedBodySize": 1264,
+          "decodedBodySize": 1264
+        },
+        {
+          "name": "/chunk-CDQHVNSF.js",
+          "type": "script",
+          "duration": 3.3999999999068677,
+          "transferSize": 841,
+          "encodedBodySize": 541,
+          "decodedBodySize": 541
+        },
+        {
+          "name": "/chunk-R24II4KE.js",
+          "type": "script",
+          "duration": 3.6000000000931323,
+          "transferSize": 2340,
+          "encodedBodySize": 2040,
+          "decodedBodySize": 2040
+        },
+        {
+          "name": "/chunk-WYFGEHXU.js",
+          "type": "script",
+          "duration": 3.7000000001862645,
+          "transferSize": 22303,
+          "encodedBodySize": 22003,
+          "decodedBodySize": 22003
+        },
+        {
+          "name": "/chunk-R3ZJ5MIZ.js",
+          "type": "script",
+          "duration": 3.7999999998137355,
+          "transferSize": 84192,
+          "encodedBodySize": 83892,
+          "decodedBodySize": 83892
+        },
+        {
+          "name": "/chunk-H765OQVB.js",
+          "type": "script",
+          "duration": 1.3999999999068677,
+          "transferSize": 94887,
+          "encodedBodySize": 94587,
+          "decodedBodySize": 94587
+        },
+        {
+          "name": "/chunk-I5P5KNSS.js",
+          "type": "script",
+          "duration": 0.6000000000931323,
+          "transferSize": 18339,
+          "encodedBodySize": 18039,
+          "decodedBodySize": 18039
+        },
+        {
+          "name": "/chunk-ICIY3A5F.js",
+          "type": "script",
+          "duration": 0.7000000001862645,
+          "transferSize": 18191,
+          "encodedBodySize": 17891,
+          "decodedBodySize": 17891
+        },
+        {
+          "name": "/chunk-RC2BBQ2D.js",
+          "type": "script",
+          "duration": 0.6000000000931323,
+          "transferSize": 66140,
+          "encodedBodySize": 65840,
+          "decodedBodySize": 65840
+        },
+        {
+          "name": "/assets/brand-mark.svg",
+          "type": "img",
+          "duration": 0.8000000002793968,
+          "transferSize": 1187,
+          "encodedBodySize": 887,
+          "decodedBodySize": 887
+        }
+      ],
+      "overflow": false
+    },
+    {
+      "profile": "mobile",
+      "width": 390,
+      "height": 844,
+      "path": "/demo",
+      "attempt": 2,
+      "vitals": {
+        "cls": {
+          "entries": [],
+          "score": 0
+        },
+        "fcp": 64,
+        "hydratedComponents": [],
+        "hydration": null,
+        "inp": null,
+        "lcp": {
+          "element": "span",
+          "size": 19028,
+          "startTime": 64,
+          "url": null
+        },
+        "lifecycle": {
+          "effectiveLaunch": {
+            "browserLaunched": true,
+            "engine": "chrome",
+            "launchHash": 12213277050453123000
+          },
+          "launched": false,
+          "relaunchedBrowser": false,
+          "restartedBackground": false,
+          "restoreStatus": "not_configured",
+          "reused": true,
+          "saveStatus": "not_attempted"
+        },
+        "phases": [],
+        "ttfb": 0.8,
+        "url": "http://127.0.0.1:51887/demo/my-tasks"
+      },
+      "readyMs": 54.5,
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "navigation": {
+        "name": "http://127.0.0.1:51887/demo/my-tasks",
+        "entryType": "navigation",
+        "startTime": 0,
+        "duration": 30.299999999813735,
+        "navigationId": 8908,
+        "initiatorType": "navigation",
+        "deliveryType": "",
+        "nextHopProtocol": "http/1.1",
+        "renderBlockingStatus": "non-blocking",
+        "contentType": "text/html",
+        "contentEncoding": "",
+        "workerStart": 0,
+        "workerRouterEvaluationStart": 0,
+        "workerCacheLookupStart": 0,
+        "workerMatchedRouterSource": "",
+        "workerFinalRouterSource": "",
+        "workerMatchedSourceType": "",
+        "workerFinalSourceType": "",
+        "redirectStart": 0,
+        "redirectEnd": 0,
+        "fetchStart": 0.6000000000931323,
+        "domainLookupStart": 0.6000000000931323,
+        "domainLookupEnd": 0.6000000000931323,
+        "connectStart": 0.6000000000931323,
+        "secureConnectionStart": 0,
+        "connectEnd": 0.6000000000931323,
+        "requestStart": 1.3999999999068677,
+        "responseStart": 2.2000000001862645,
+        "firstInterimResponseStart": 0,
+        "finalResponseHeadersStart": 2.2000000001862645,
+        "responseEnd": 2.2000000001862645,
+        "transferSize": 16611,
+        "encodedBodySize": 16311,
+        "decodedBodySize": 16311,
+        "responseStatus": 200,
+        "serverTiming": [],
+        "unloadEventStart": 4,
+        "unloadEventEnd": 4,
+        "domInteractive": 7.7000000001862645,
+        "domContentLoadedEventStart": 29.899999999906868,
+        "domContentLoadedEventEnd": 29.899999999906868,
+        "domComplete": 30.299999999813735,
+        "loadEventStart": 30.299999999813735,
+        "loadEventEnd": 30.299999999813735,
+        "type": "reload",
+        "redirectCount": 0,
+        "activationStart": 0,
+        "criticalCHRestart": 0,
+        "notRestoredReasons": null,
+        "confidence": {
+          "randomizedTriggerRate": 0.4994798,
+          "value": "high"
+        }
+      },
+      "resources": [
+        {
+          "name": "/chunk-MWLRMHFM.js",
+          "type": "other",
+          "duration": 1.6999999997206032,
+          "transferSize": 498,
+          "encodedBodySize": 198,
+          "decodedBodySize": 198
+        },
+        {
+          "name": "/chunk-YGHO6ARP.js",
+          "type": "other",
+          "duration": 2.1000000000931323,
+          "transferSize": 498,
+          "encodedBodySize": 198,
+          "decodedBodySize": 198
+        },
+        {
+          "name": "/chunk-DARATG22.js",
+          "type": "other",
+          "duration": 2.2000000001862645,
+          "transferSize": 50194,
+          "encodedBodySize": 49894,
+          "decodedBodySize": 49894
+        },
+        {
+          "name": "/chunk-T5VBI6KM.js",
+          "type": "other",
+          "duration": 2.6000000000931323,
+          "transferSize": 49228,
+          "encodedBodySize": 48928,
+          "decodedBodySize": 48928
+        },
+        {
+          "name": "/chunk-PGEQ24KK.js",
+          "type": "other",
+          "duration": 2.2000000001862645,
+          "transferSize": 98602,
+          "encodedBodySize": 98302,
+          "decodedBodySize": 98302
+        },
+        {
+          "name": "/chunk-4CLCTAJ7.js",
+          "type": "other",
+          "duration": 3.7000000001862645,
+          "transferSize": 1130,
+          "encodedBodySize": 830,
+          "decodedBodySize": 830
+        },
+        {
+          "name": "/chunk-OQ4UMQ4K.js",
+          "type": "other",
+          "duration": 2.6000000000931323,
+          "transferSize": 46423,
+          "encodedBodySize": 46123,
+          "decodedBodySize": 46123
+        },
+        {
+          "name": "/polyfills-OQVFUOR5.js",
+          "type": "script",
+          "duration": 4,
+          "transferSize": 34825,
+          "encodedBodySize": 34525,
+          "decodedBodySize": 34525
+        },
+        {
+          "name": "/main-BJRL36KO.js",
+          "type": "script",
+          "duration": 4.2999999998137355,
+          "transferSize": 121057,
+          "encodedBodySize": 120757,
+          "decodedBodySize": 120757
+        },
+        {
+          "name": "/chunk-QZ7YZXWI.js",
+          "type": "other",
+          "duration": 3,
+          "transferSize": 214205,
+          "encodedBodySize": 213905,
+          "decodedBodySize": 213905
+        },
+        {
+          "name": "/styles-GJXQWL3V.css",
+          "type": "link",
+          "duration": 3,
+          "transferSize": 5940,
+          "encodedBodySize": 5640,
+          "decodedBodySize": 5640
+        },
+        {
+          "name": "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMawCUBGEe.woff2",
+          "type": "css",
+          "duration": 0,
+          "transferSize": 0,
+          "encodedBodySize": 41348,
+          "decodedBodySize": 41348
+        },
+        {
+          "name": "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMaxKUBGEe.woff2",
+          "type": "css",
+          "duration": 0,
+          "transferSize": 0,
+          "encodedBodySize": 20556,
+          "decodedBodySize": 20556
+        },
+        {
+          "name": "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMa3KUBGEe.woff2",
+          "type": "css",
+          "duration": 0,
+          "transferSize": 0,
+          "encodedBodySize": 29392,
+          "decodedBodySize": 29392
+        },
+        {
+          "name": "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMa3yUBA.woff2",
+          "type": "css",
+          "duration": 0,
+          "transferSize": 0,
+          "encodedBodySize": 43136,
+          "decodedBodySize": 43136
+        },
+        {
+          "name": "/chunk-HNHNSQ4X.js",
+          "type": "script",
+          "duration": 1.5,
+          "transferSize": 33050,
+          "encodedBodySize": 32750,
+          "decodedBodySize": 32750
+        },
+        {
+          "name": "/assets/brand-mark.svg",
+          "type": "other",
+          "duration": 0.6000000000931323,
+          "transferSize": 1187,
+          "encodedBodySize": 887,
+          "decodedBodySize": 887
+        },
+        {
+          "name": "/chunk-BZS4HCB7.js",
+          "type": "script",
+          "duration": 1.5,
+          "transferSize": 2810,
+          "encodedBodySize": 2510,
+          "decodedBodySize": 2510
+        },
+        {
+          "name": "/chunk-UOV3JOBF.js",
+          "type": "script",
+          "duration": 1.5,
+          "transferSize": 6327,
+          "encodedBodySize": 6027,
+          "decodedBodySize": 6027
+        },
+        {
+          "name": "/chunk-LJGSS64O.js",
+          "type": "script",
+          "duration": 1.5,
+          "transferSize": 13847,
+          "encodedBodySize": 13547,
+          "decodedBodySize": 13547
+        },
+        {
+          "name": "/chunk-4M6GTWIJ.js",
+          "type": "script",
+          "duration": 2,
+          "transferSize": 3191,
+          "encodedBodySize": 2891,
+          "decodedBodySize": 2891
+        },
+        {
+          "name": "/chunk-SFUW3EDV.js",
+          "type": "script",
+          "duration": 2,
+          "transferSize": 1520,
+          "encodedBodySize": 1220,
+          "decodedBodySize": 1220
+        },
+        {
+          "name": "/chunk-IL4RZMJY.js",
+          "type": "script",
+          "duration": 2.1000000000931323,
+          "transferSize": 3143,
+          "encodedBodySize": 2843,
+          "decodedBodySize": 2843
+        },
+        {
+          "name": "/chunk-YCAZWMAL.js",
+          "type": "script",
+          "duration": 2.5,
+          "transferSize": 4357,
+          "encodedBodySize": 4057,
+          "decodedBodySize": 4057
+        },
+        {
+          "name": "/chunk-WIYAX5JW.js",
+          "type": "script",
+          "duration": 2.5,
+          "transferSize": 8133,
+          "encodedBodySize": 7833,
+          "decodedBodySize": 7833
+        },
+        {
+          "name": "/chunk-EGDFNAOG.js",
+          "type": "script",
+          "duration": 2.6999999997206032,
+          "transferSize": 2438,
+          "encodedBodySize": 2138,
+          "decodedBodySize": 2138
+        },
+        {
+          "name": "/chunk-EO3CJS2Z.js",
+          "type": "script",
+          "duration": 2.8999999999068677,
+          "transferSize": 423,
+          "encodedBodySize": 123,
+          "decodedBodySize": 123
+        },
+        {
+          "name": "/chunk-CDQHVNSF.js",
+          "type": "script",
+          "duration": 3.099999999627471,
+          "transferSize": 841,
+          "encodedBodySize": 541,
+          "decodedBodySize": 541
+        },
+        {
+          "name": "/chunk-HZV2O7GR.js",
+          "type": "script",
+          "duration": 3.2999999998137355,
+          "transferSize": 1564,
+          "encodedBodySize": 1264,
+          "decodedBodySize": 1264
+        },
+        {
+          "name": "/chunk-R24II4KE.js",
+          "type": "script",
+          "duration": 3.5,
+          "transferSize": 2340,
+          "encodedBodySize": 2040,
+          "decodedBodySize": 2040
+        },
+        {
+          "name": "/chunk-WYFGEHXU.js",
+          "type": "script",
+          "duration": 3.6000000000931323,
+          "transferSize": 22303,
+          "encodedBodySize": 22003,
+          "decodedBodySize": 22003
+        },
+        {
+          "name": "/chunk-R3ZJ5MIZ.js",
+          "type": "script",
+          "duration": 3.8000000002793968,
+          "transferSize": 84192,
+          "encodedBodySize": 83892,
+          "decodedBodySize": 83892
+        },
+        {
+          "name": "/chunk-H765OQVB.js",
+          "type": "script",
+          "duration": 1.5,
+          "transferSize": 94887,
+          "encodedBodySize": 94587,
+          "decodedBodySize": 94587
+        },
+        {
+          "name": "/chunk-I5P5KNSS.js",
+          "type": "script",
+          "duration": 0.6000000000931323,
+          "transferSize": 18339,
+          "encodedBodySize": 18039,
+          "decodedBodySize": 18039
+        },
+        {
+          "name": "/chunk-RC2BBQ2D.js",
+          "type": "script",
+          "duration": 0.7000000001862645,
+          "transferSize": 66140,
+          "encodedBodySize": 65840,
+          "decodedBodySize": 65840
+        },
+        {
+          "name": "/chunk-ICIY3A5F.js",
+          "type": "script",
+          "duration": 0.6999999997206032,
+          "transferSize": 18191,
+          "encodedBodySize": 17891,
+          "decodedBodySize": 17891
+        },
+        {
+          "name": "/assets/brand-mark.svg",
+          "type": "img",
+          "duration": 0.7999999998137355,
+          "transferSize": 1187,
+          "encodedBodySize": 887,
+          "decodedBodySize": 887
+        }
+      ],
+      "overflow": false
+    },
+    {
+      "profile": "mobile",
+      "width": 390,
+      "height": 844,
+      "path": "/demo",
+      "attempt": 3,
+      "vitals": {
+        "cls": {
+          "entries": [],
+          "score": 0
+        },
+        "fcp": 68,
+        "hydratedComponents": [],
+        "hydration": null,
+        "inp": null,
+        "lcp": {
+          "element": "span",
+          "size": 19028,
+          "startTime": 68,
+          "url": null
+        },
+        "lifecycle": {
+          "effectiveLaunch": {
+            "browserLaunched": true,
+            "engine": "chrome",
+            "launchHash": 12213277050453123000
+          },
+          "launched": false,
+          "relaunchedBrowser": false,
+          "restartedBackground": false,
+          "restoreStatus": "not_configured",
+          "reused": true,
+          "saveStatus": "not_attempted"
+        },
+        "phases": [],
+        "ttfb": 0.8,
+        "url": "http://127.0.0.1:51887/demo/my-tasks"
+      },
+      "readyMs": 56.299999999813735,
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "navigation": {
+        "name": "http://127.0.0.1:51887/demo/my-tasks",
+        "entryType": "navigation",
+        "startTime": 0,
+        "duration": 31.199999999720603,
+        "navigationId": 5154,
+        "initiatorType": "navigation",
+        "deliveryType": "",
+        "nextHopProtocol": "http/1.1",
+        "renderBlockingStatus": "non-blocking",
+        "contentType": "text/html",
+        "contentEncoding": "",
+        "workerStart": 0,
+        "workerRouterEvaluationStart": 0,
+        "workerCacheLookupStart": 0,
+        "workerMatchedRouterSource": "",
+        "workerFinalRouterSource": "",
+        "workerMatchedSourceType": "",
+        "workerFinalSourceType": "",
+        "redirectStart": 0,
+        "redirectEnd": 0,
+        "fetchStart": 0.5,
+        "domainLookupStart": 0.5,
+        "domainLookupEnd": 0.5,
+        "connectStart": 0.5,
+        "secureConnectionStart": 0,
+        "connectEnd": 0.5,
+        "requestStart": 1.1999999997206032,
+        "responseStart": 2,
+        "firstInterimResponseStart": 0,
+        "finalResponseHeadersStart": 2,
+        "responseEnd": 2.1999999997206032,
+        "transferSize": 16611,
+        "encodedBodySize": 16311,
+        "decodedBodySize": 16311,
+        "responseStatus": 200,
+        "serverTiming": [],
+        "unloadEventStart": 3.6999999997206032,
+        "unloadEventEnd": 3.6999999997206032,
+        "domInteractive": 7.399999999906868,
+        "domContentLoadedEventStart": 30.799999999813735,
+        "domContentLoadedEventEnd": 30.799999999813735,
+        "domComplete": 31.199999999720603,
+        "loadEventStart": 31.199999999720603,
+        "loadEventEnd": 31.199999999720603,
+        "type": "reload",
+        "redirectCount": 0,
+        "activationStart": 0,
+        "criticalCHRestart": 0,
+        "notRestoredReasons": null,
+        "confidence": {
+          "randomizedTriggerRate": 0.4994798,
+          "value": "high"
+        }
+      },
+      "resources": [
+        {
+          "name": "/chunk-MWLRMHFM.js",
+          "type": "other",
+          "duration": 1.7000000001862645,
+          "transferSize": 498,
+          "encodedBodySize": 198,
+          "decodedBodySize": 198
+        },
+        {
+          "name": "/chunk-DARATG22.js",
+          "type": "other",
+          "duration": 1.6000000000931323,
+          "transferSize": 50194,
+          "encodedBodySize": 49894,
+          "decodedBodySize": 49894
+        },
+        {
+          "name": "/chunk-T5VBI6KM.js",
+          "type": "other",
+          "duration": 2.2999999998137355,
+          "transferSize": 49228,
+          "encodedBodySize": 48928,
+          "decodedBodySize": 48928
+        },
+        {
+          "name": "/chunk-PGEQ24KK.js",
+          "type": "other",
+          "duration": 2.3999999999068677,
+          "transferSize": 98602,
+          "encodedBodySize": 98302,
+          "decodedBodySize": 98302
+        },
+        {
+          "name": "/chunk-YGHO6ARP.js",
+          "type": "other",
+          "duration": 2,
+          "transferSize": 498,
+          "encodedBodySize": 198,
+          "decodedBodySize": 198
+        },
+        {
+          "name": "/chunk-OQ4UMQ4K.js",
+          "type": "other",
+          "duration": 2.6000000000931323,
+          "transferSize": 46423,
+          "encodedBodySize": 46123,
+          "decodedBodySize": 46123
+        },
+        {
+          "name": "/chunk-4CLCTAJ7.js",
+          "type": "other",
+          "duration": 3.7999999998137355,
+          "transferSize": 1130,
+          "encodedBodySize": 830,
+          "decodedBodySize": 830
+        },
+        {
+          "name": "/polyfills-OQVFUOR5.js",
+          "type": "script",
+          "duration": 4.2999999998137355,
+          "transferSize": 34825,
+          "encodedBodySize": 34525,
+          "decodedBodySize": 34525
+        },
+        {
+          "name": "/chunk-QZ7YZXWI.js",
+          "type": "other",
+          "duration": 2.8999999999068677,
+          "transferSize": 214205,
+          "encodedBodySize": 213905,
+          "decodedBodySize": 213905
+        },
+        {
+          "name": "/main-BJRL36KO.js",
+          "type": "script",
+          "duration": 4.399999999906868,
+          "transferSize": 121057,
+          "encodedBodySize": 120757,
+          "decodedBodySize": 120757
+        },
+        {
+          "name": "/styles-GJXQWL3V.css",
+          "type": "link",
+          "duration": 2.7999999998137355,
+          "transferSize": 5940,
+          "encodedBodySize": 5640,
+          "decodedBodySize": 5640
+        },
+        {
+          "name": "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMawCUBGEe.woff2",
+          "type": "css",
+          "duration": 0,
+          "transferSize": 0,
+          "encodedBodySize": 41348,
+          "decodedBodySize": 41348
+        },
+        {
+          "name": "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMaxKUBGEe.woff2",
+          "type": "css",
+          "duration": 0,
+          "transferSize": 0,
+          "encodedBodySize": 20556,
+          "decodedBodySize": 20556
+        },
+        {
+          "name": "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMa3KUBGEe.woff2",
+          "type": "css",
+          "duration": 0,
+          "transferSize": 0,
+          "encodedBodySize": 29392,
+          "decodedBodySize": 29392
+        },
+        {
+          "name": "https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMa3yUBA.woff2",
+          "type": "css",
+          "duration": 0,
+          "transferSize": 0,
+          "encodedBodySize": 43136,
+          "decodedBodySize": 43136
+        },
+        {
+          "name": "/chunk-HNHNSQ4X.js",
+          "type": "script",
+          "duration": 1.8999999999068677,
+          "transferSize": 33050,
+          "encodedBodySize": 32750,
+          "decodedBodySize": 32750
+        },
+        {
+          "name": "/assets/brand-mark.svg",
+          "type": "other",
+          "duration": 0.6999999997206032,
+          "transferSize": 1187,
+          "encodedBodySize": 887,
+          "decodedBodySize": 887
+        },
+        {
+          "name": "/chunk-LJGSS64O.js",
+          "type": "script",
+          "duration": 1,
+          "transferSize": 13847,
+          "encodedBodySize": 13547,
+          "decodedBodySize": 13547
+        },
+        {
+          "name": "/chunk-UOV3JOBF.js",
+          "type": "script",
+          "duration": 1.2999999998137355,
+          "transferSize": 6327,
+          "encodedBodySize": 6027,
+          "decodedBodySize": 6027
+        },
+        {
+          "name": "/chunk-BZS4HCB7.js",
+          "type": "script",
+          "duration": 1.1000000000931323,
+          "transferSize": 2810,
+          "encodedBodySize": 2510,
+          "decodedBodySize": 2510
+        },
+        {
+          "name": "/chunk-SFUW3EDV.js",
+          "type": "script",
+          "duration": 1.5,
+          "transferSize": 1520,
+          "encodedBodySize": 1220,
+          "decodedBodySize": 1220
+        },
+        {
+          "name": "/chunk-4M6GTWIJ.js",
+          "type": "script",
+          "duration": 1.5,
+          "transferSize": 3191,
+          "encodedBodySize": 2891,
+          "decodedBodySize": 2891
+        },
+        {
+          "name": "/chunk-IL4RZMJY.js",
+          "type": "script",
+          "duration": 1.8000000002793968,
+          "transferSize": 3143,
+          "encodedBodySize": 2843,
+          "decodedBodySize": 2843
+        },
+        {
+          "name": "/chunk-YCAZWMAL.js",
+          "type": "script",
+          "duration": 1.8000000002793968,
+          "transferSize": 4357,
+          "encodedBodySize": 4057,
+          "decodedBodySize": 4057
+        },
+        {
+          "name": "/chunk-WIYAX5JW.js",
+          "type": "script",
+          "duration": 2.3999999999068677,
+          "transferSize": 8133,
+          "encodedBodySize": 7833,
+          "decodedBodySize": 7833
+        },
+        {
+          "name": "/chunk-EGDFNAOG.js",
+          "type": "script",
+          "duration": 2.3999999999068677,
+          "transferSize": 2438,
+          "encodedBodySize": 2138,
+          "decodedBodySize": 2138
+        },
+        {
+          "name": "/chunk-EO3CJS2Z.js",
+          "type": "script",
+          "duration": 2.8000000002793968,
+          "transferSize": 423,
+          "encodedBodySize": 123,
+          "decodedBodySize": 123
+        },
+        {
+          "name": "/chunk-HZV2O7GR.js",
+          "type": "script",
+          "duration": 2.8000000002793968,
+          "transferSize": 1564,
+          "encodedBodySize": 1264,
+          "decodedBodySize": 1264
+        },
+        {
+          "name": "/chunk-CDQHVNSF.js",
+          "type": "script",
+          "duration": 3,
+          "transferSize": 841,
+          "encodedBodySize": 541,
+          "decodedBodySize": 541
+        },
+        {
+          "name": "/chunk-R24II4KE.js",
+          "type": "script",
+          "duration": 3.2000000001862645,
+          "transferSize": 2340,
+          "encodedBodySize": 2040,
+          "decodedBodySize": 2040
+        },
+        {
+          "name": "/chunk-WYFGEHXU.js",
+          "type": "script",
+          "duration": 3.3999999999068677,
+          "transferSize": 22303,
+          "encodedBodySize": 22003,
+          "decodedBodySize": 22003
+        },
+        {
+          "name": "/chunk-R3ZJ5MIZ.js",
+          "type": "script",
+          "duration": 3.5,
+          "transferSize": 84192,
+          "encodedBodySize": 83892,
+          "decodedBodySize": 83892
+        },
+        {
+          "name": "/chunk-H765OQVB.js",
+          "type": "script",
+          "duration": 1.5,
+          "transferSize": 94887,
+          "encodedBodySize": 94587,
+          "decodedBodySize": 94587
+        },
+        {
+          "name": "/chunk-I5P5KNSS.js",
+          "type": "script",
+          "duration": 0.8000000002793968,
+          "transferSize": 18339,
+          "encodedBodySize": 18039,
+          "decodedBodySize": 18039
+        },
+        {
+          "name": "/chunk-ICIY3A5F.js",
+          "type": "script",
+          "duration": 0.7000000001862645,
+          "transferSize": 18191,
+          "encodedBodySize": 17891,
+          "decodedBodySize": 17891
+        },
+        {
+          "name": "/chunk-RC2BBQ2D.js",
+          "type": "script",
+          "duration": 0.7000000001862645,
+          "transferSize": 66140,
+          "encodedBodySize": 65840,
+          "decodedBodySize": 65840
+        },
+        {
+          "name": "/assets/brand-mark.svg",
+          "type": "img",
+          "duration": 0.7000000001862645,
+          "transferSize": 1187,
+          "encodedBodySize": 887,
+          "decodedBodySize": 887
+        }
+      ],
+      "overflow": false
+    }
+  ]
+}

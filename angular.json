@@ -25,7 +25,7 @@
             "inlineStyleLanguage": "scss",
             "assets": [
               {
-                "glob": "{logo-login.png,brand-mark.svg}",
+                "glob": "{logo-login.png,brand-mark.svg,task-manager-preview.png}",
                 "input": "src/assets",
                 "output": "assets"
               }
@@ -93,7 +93,7 @@
             "inlineStyleLanguage": "scss",
             "assets": [
               {
-                "glob": "{logo-login.png,brand-mark.svg}",
+                "glob": "{logo-login.png,brand-mark.svg,task-manager-preview.png}",
                 "input": "src/assets",
                 "output": "assets"
               }

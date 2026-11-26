@@ -4,7 +4,6 @@ import { of, throwError } from 'rxjs';
 import { AuthService } from '../../services/auth.service';
 import { GoogleAuthService } from '../../services/google-auth.service';
 import { LoginComponent } from './login.component';
-import { DEFAULT_APP_ROUTE } from '../../config/app-modules.config';
 
 describe('Password login form', () => {
   function setup(mode: string | null = null, authenticated = false) {
@@ -28,7 +27,7 @@ describe('Password login form', () => {
     const { component, navigate } = setup('register', true);
     component.ngOnInit();
     expect(component.mode()).toBe('register');
-    expect(navigate).toHaveBeenCalledOnceWith([DEFAULT_APP_ROUTE]);
+    expect(navigate).toHaveBeenCalledOnceWith(['my-tasks']);
   });
   it('validates credentials and passes the storage choice to authentication', () => {
     const { component, login, navigate } = setup();
@@ -47,7 +46,7 @@ describe('Password login form', () => {
     component.onSubmit();
     expect(login).toHaveBeenCalledOnceWith('owner@example.test', 'password', true);
     expect(component.isSubmitting()).toBeFalse();
-    expect(navigate).toHaveBeenCalledOnceWith([DEFAULT_APP_ROUTE]);
+    expect(navigate).toHaveBeenCalledOnceWith(['my-tasks']);
   });
   it('shows invalid-credential and general failures and permits another attempt', () => {
     const { component, login } = setup();

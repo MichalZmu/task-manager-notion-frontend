@@ -145,24 +145,13 @@ p {
   }
 }
 
-.count,
-.done-label {
+.count {
   font: var(--type-meta);
   border-radius: var(--radius-field);
   padding: var(--space-1) var(--space-2);
-}
-
-.count {
   flex-shrink: 0;
   background: var(--bg-muted-strong);
   color: var(--text-secondary);
-}
-
-.done-label {
-  display: inline-block;
-  margin-block-start: var(--space-1);
-  background: var(--bg-success-strong-soft);
-  color: var(--text-success-dark);
 }
 
 .card-list {

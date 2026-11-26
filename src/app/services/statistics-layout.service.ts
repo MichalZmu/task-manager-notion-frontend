@@ -4,6 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subscription } from 'rxjs';
 import { AuthService } from './auth.service';
 import { UserService } from './user.service';
+import { APP_ROUTE_PREFIX } from '../config/app-route-prefix';
 import {
   StatisticsLayout,
   StatisticsTileId,
@@ -18,6 +19,7 @@ export class StatisticsLayoutService {
   private user = inject(UserService);
   private destroy = inject(DestroyRef);
   private document = inject(DOCUMENT);
+  private routePrefix = inject(APP_ROUTE_PREFIX);
   private request?: Subscription;
   private write?: Subscription;
   private epoch = 0;
@@ -177,7 +179,7 @@ export class StatisticsLayoutService {
             this.saved.set(normalizeStatisticsLayout(layout));
             this.draft.set(null);
             this.saving.set(false);
-            this.announcement.set('Zapisano układ na koncie.');
+            this.announcement.set(this.routePrefix === '/demo' ? 'Zapisano układ.' : 'Zapisano układ na koncie.');
           } catch {
             this.writeFailed();
           }

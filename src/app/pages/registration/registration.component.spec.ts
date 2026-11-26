@@ -30,6 +30,7 @@ describe('Registration password confirmation and session choice', () => {
   it('blocks unequal passwords, exposes the error and preserves session-only storage after consent', () => {
     const fixture = TestBed.createComponent(RegistrationComponent);
     const auth = TestBed.inject(AuthService);
+    const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
     const http = TestBed.inject(HttpTestingController);
     localStorage.setItem('auth_token', 'previous-account');
     const form = fixture.componentInstance.registerForm;
@@ -56,6 +57,7 @@ describe('Registration password confirmation and session choice', () => {
         user: { id: 'new', email: 'test@example.test', name: 'Test' },
       });
     expect(auth.getToken()).toBe('new-session');
+    expect(navigate).toHaveBeenCalledOnceWith(['my-tasks']);
     expect(localStorage.getItem('auth_token')).toBeNull();
     expect(sessionStorage.getItem('auth_token')).toContain('new-session');
     http.verify();
@@ -87,7 +89,7 @@ describe('Registration password confirmation and session choice', () => {
     const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
     const fixture = TestBed.createComponent(RegistrationComponent);
     fixture.componentInstance.ngOnInit();
-    expect(navigate).toHaveBeenCalled();
+    expect(navigate).toHaveBeenCalledOnceWith(['my-tasks']);
     fixture.componentInstance.registerForm.setValue({
       email: 'existing@example.test',
       password: 'abcdef',

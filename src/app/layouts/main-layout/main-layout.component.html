@@ -12,6 +12,7 @@
   >
     <ng-template #headless>
       <app-side-navigation
+        [items]="navigationItems()"
         (itemSelected)="setSidenav(false)"
         (closeRequested)="setSidenav(false)"
       ></app-side-navigation>
@@ -20,9 +21,12 @@
 
   <div class="layout-content">
     <app-toolbar
+      [items]="navigationItems()"
+      [logoutLabel]="logoutLabel()"
       [menuExpanded]="isSidenavOpened"
       (onSideMenuToggle)="toggleSidenav()"
     ></app-toolbar>
+    <ng-content></ng-content>
     <app-focus-panel />
     <router-outlet></router-outlet>
   </div>

@@ -10,7 +10,6 @@ import {
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { map, of, startWith, Subject, switchMap } from 'rxjs';
 import { catchError } from 'rxjs/operators';
-import { ButtonComponent } from '../../components/button/button.component';
 import { NotionPage } from '../../models/notion-page.model';
 import { HabiticaDaily, HabiticaTask } from '../../models/habitica.model';
 import { HabiticaHistoryItemDto } from '../../interfaces/habitica-history.interface';
@@ -19,10 +18,11 @@ import { HabticiaTasksService } from '../../services/habitica-tasks.service';
 import { HabiticaHistoryService } from '../../services/habitica-history.service';
 import { ProductivityGoals, UserService } from '../../services/user.service';
 import { isAppModuleEnabled } from '../../config/app-modules.config';
-import { focusTaskLabel } from '../../models/productivity.model';
 import { ProductivityService } from '../../services/productivity.service';
-import { RouterLink } from '@angular/router';
+import { focusTaskLabel } from '../../models/productivity.model';
 import { formatWarsawDateTime, warsawDate } from '../../utils/habitica-date';
+import { DashboardGoalsComponent, GoalProgressCard } from './dashboard-goals.component';
+import { DashboardHistoryComponent } from './dashboard-history.component';
 
 interface ResourceState<T> {
   data: T;
@@ -36,21 +36,9 @@ interface DashboardMetric {
   hint: string;
 }
 
-interface GoalProgressCard {
-  id: string;
-  label: string;
-  current: number | null;
-  target: number | null;
-  unit: string;
-  progress: number;
-  deltaText: string;
-  status: 'ahead' | 'behind' | 'idle' | 'untracked';
-  tracked: boolean;
-}
-
 @Component({
   selector: 'app-dashboard',
-  imports: [RouterLink, ButtonComponent],
+  imports: [DashboardGoalsComponent, DashboardHistoryComponent],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss',
 })
@@ -59,8 +47,8 @@ export class DashboardComponent {
   private habiticaTasksService = inject(HabticiaTasksService);
   private habiticaHistoryService = inject(HabiticaHistoryService);
   private userService = inject(UserService);
-  readonly focusTaskLabel = focusTaskLabel;
   readonly productivity = inject(ProductivityService);
+  readonly focusTaskLabel = focusTaskLabel;
   private destroyRef = inject(DestroyRef);
   private zone = inject(NgZone);
   private refresh$ = new Subject<void>();

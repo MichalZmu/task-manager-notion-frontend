@@ -1,0 +1,122 @@
+:host {
+  display: contents;
+}
+
+.panel {
+  min-width: 0;
+  padding: var(--space-6);
+}
+
+.panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  justify-content: space-between;
+  margin-bottom: var(--space-4);
+  padding-inline-end: calc(var(--size-target) + var(--space-2));
+}
+
+h3,
+p {
+  margin: 0;
+}
+
+.panel-kicker {
+  margin: 0 0 var(--space-1);
+  font: var(--type-meta);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+}
+
+.history-panel {
+  position: relative;
+}
+
+.history-info {
+  summary {
+    position: absolute;
+    inset-block-start: var(--space-6);
+    inset-inline-end: var(--space-6);
+    display: grid;
+    place-items: center;
+    width: var(--size-target);
+    height: var(--size-target);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-button);
+    color: var(--color-primary);
+    list-style: none;
+    cursor: pointer;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    svg {
+      width: 1.25rem;
+      height: 1.25rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+    }
+  }
+
+  &[open] summary,
+  summary:hover {
+    border-color: var(--color-primary);
+    background: var(--bg-highlight-soft);
+  }
+}
+
+.history-info-body {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+  padding: var(--space-4);
+  border-radius: var(--border-radius);
+  background: var(--bg-muted);
+  color: var(--text-muted);
+  font: var(--type-small);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.list-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--border-radius);
+  background: var(--bg-muted);
+
+  p {
+    color: var(--text-muted);
+    font: var(--type-small);
+  }
+}
+
+.direction {
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: var(--bg-danger-strong-soft);
+  color: var(--text-danger-strong);
+  text-transform: uppercase;
+  font-weight: 700;
+  font-size: 0.72rem;
+
+  &.positive {
+    background: var(--bg-success-strong-soft);
+    color: var(--text-success-dark);
+  }
+}
+
+.empty-copy {
+  color: var(--text-subtle);
+}

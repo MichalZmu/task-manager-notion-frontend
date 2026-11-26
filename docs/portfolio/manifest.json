@@ -1,0 +1,132 @@
+{
+  "capturedAt": "2026-11-24",
+  "data": "synthetic demo data",
+  "screenshots": [
+    {
+      "file": "screenshots/01-tablica-desktop.png",
+      "title": "Tablica zadań i Pomodoro",
+      "width": 2880,
+      "height": 2000,
+      "bytes": 305795,
+      "type": "desktop",
+      "supplement": false
+    },
+    {
+      "file": "screenshots/02-szczegoly-zadania-desktop.png",
+      "title": "Szczegóły zadania",
+      "width": 2880,
+      "height": 2000,
+      "bytes": 435852,
+      "type": "desktop",
+      "supplement": false
+    },
+    {
+      "file": "screenshots/03-statystyki-desktop.png",
+      "title": "Podsumowanie i trend aktywności",
+      "width": 2880,
+      "height": 2560,
+      "bytes": 291682,
+      "type": "desktop",
+      "supplement": false
+    },
+    {
+      "file": "screenshots/04-pulpit-desktop.png",
+      "title": "Pulpit i cele",
+      "width": 2880,
+      "height": 2240,
+      "bytes": 262314,
+      "type": "desktop",
+      "supplement": false
+    },
+    {
+      "file": "screenshots/05-plan-dnia-desktop.png",
+      "title": "Plan dnia",
+      "width": 2880,
+      "height": 2240,
+      "bytes": 269835,
+      "type": "desktop",
+      "supplement": false
+    },
+    {
+      "file": "screenshots/06-raport-skupienia-desktop.png",
+      "title": "Tygodniowy raport skupienia",
+      "width": 2880,
+      "height": 2880,
+      "bytes": 275122,
+      "type": "desktop",
+      "supplement": false
+    },
+    {
+      "file": "screenshots/07-plan-dnia-mobile.png",
+      "title": "Plan dnia · telefon",
+      "width": 1170,
+      "height": 2700,
+      "bytes": 207015,
+      "type": "mobile",
+      "supplement": false
+    },
+    {
+      "file": "screenshots/08-tablica-mobile.png",
+      "title": "Tablica · telefon",
+      "width": 1170,
+      "height": 2700,
+      "bytes": 239144,
+      "type": "mobile",
+      "supplement": false
+    },
+    {
+      "file": "screenshots/09-szczegoly-zadania-mobile.png",
+      "title": "Szczegóły zadania · telefon",
+      "width": 1170,
+      "height": 2700,
+      "bytes": 148043,
+      "type": "mobile",
+      "supplement": false
+    },
+    {
+      "file": "screenshots/10-raport-skupienia-mobile.png",
+      "title": "Raport skupienia · telefon",
+      "width": 1170,
+      "height": 3000,
+      "bytes": 185228,
+      "type": "mobile",
+      "supplement": false
+    },
+    {
+      "file": "screenshots/03b-statystyki-pelne-desktop.png",
+      "title": "Wszystkie statystyki · pełna strona",
+      "width": 2880,
+      "height": 8568,
+      "bytes": 832774,
+      "type": "desktop",
+      "supplement": true
+    },
+    {
+      "file": "screenshots/04b-pulpit-pelny-desktop.png",
+      "title": "Pulpit · pełna strona",
+      "width": 2880,
+      "height": 3446,
+      "bytes": 488472,
+      "type": "desktop",
+      "supplement": true
+    },
+    {
+      "file": "screenshots/07b-plan-dnia-pelny-mobile.png",
+      "title": "Plan dnia · pełna strona na telefonie",
+      "width": 1170,
+      "height": 7545,
+      "bytes": 584403,
+      "type": "mobile",
+      "supplement": true
+    },
+    {
+      "file": "screenshots/10b-raport-skupienia-pelny-mobile.png",
+      "title": "Raport skupienia · pełna strona na telefonie",
+      "width": 1170,
+      "height": 7938,
+      "bytes": 559723,
+      "type": "mobile",
+      "supplement": true
+    }
+  ]
+}
