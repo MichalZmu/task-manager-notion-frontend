@@ -12,6 +12,7 @@ import type { CardDraft, TagFieldChange } from '../services/my-tasks.service';
 import { DemoHabiticaStore } from './demo-habitica.store';
 import { DemoHabiticaHandler } from './demo-habitica-handler';
 import { DemoFocusHandler } from './demo-focus-handler';
+import { DemoRoutinesHandler } from './demo-routines-handler';
 
 interface NameBody {
   name: string;
@@ -43,6 +44,7 @@ export class DemoHttpBackend implements HttpBackend {
   private readonly habitica = inject(DemoHabiticaHandler);
   private readonly habiticaStore = inject(DemoHabiticaStore);
   private readonly focus = inject(DemoFocusHandler);
+  private readonly routines = inject(DemoRoutinesHandler);
   handle(request: HttpRequest<unknown>): Observable<HttpEvent<unknown>> {
     return defer(() => {
       const url = new URL(request.urlWithParams, 'http://demo.local');
@@ -67,6 +69,8 @@ export class DemoHttpBackend implements HttpBackend {
     const method = request.method;
     const base = '/api/my-tasks';
     const body = request.body;
+    if (path === '/api/routines' || path.startsWith('/api/routines/'))
+      return this.routines.handle(request, path);
     if (
       path.startsWith('/api/habitica/') ||
       path === '/api/user/habitica' ||

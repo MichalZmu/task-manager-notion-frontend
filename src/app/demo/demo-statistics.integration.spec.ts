@@ -11,6 +11,8 @@ import { DemoFocusStore } from './demo-focus.store';
 import { DemoHabiticaHandler } from './demo-habitica-handler';
 import { DemoHabiticaStore } from './demo-habitica.store';
 import { DemoHttpBackend } from './demo-http-backend';
+import { DemoRoutinesStore } from './demo-routines.store';
+import { DemoRoutinesHandler } from './demo-routines-handler';
 
 describe('Demo statistics integration', () => {
   const configure = () => {
@@ -22,6 +24,8 @@ describe('Demo statistics integration', () => {
         DemoBoardStore,
         DemoHabiticaStore,
         DemoHabiticaHandler,
+        DemoRoutinesStore,
+        DemoRoutinesHandler,
         DemoFocusStore,
         DemoFocusHandler,
         { provide: HttpBackend, useClass: DemoHttpBackend },

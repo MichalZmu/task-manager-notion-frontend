@@ -38,6 +38,7 @@ describe('DemoShellComponent', () => {
             children: [
               { path: 'my-tasks', pathMatch: 'full', component: TargetPageComponent },
               { path: 'habitica-tasks', pathMatch: 'full', component: TargetPageComponent },
+              { path: 'routines', pathMatch: 'full', component: TargetPageComponent },
               {
                 path: 'habitica-tasks/:taskId/progress',
                 pathMatch: 'full',
@@ -73,11 +74,13 @@ describe('DemoShellComponent', () => {
     expect(toolbarLinks.map((link) => link.getAttribute('href'))).toEqual([
       '/demo/my-tasks',
       '/demo/habitica-tasks',
+      '/demo/routines',
       '/demo/statistics',
     ]);
     expect(toolbarLinks.map((link) => link.textContent?.trim())).toEqual([
       'Moje zadania',
       'Zadania Habitica',
+      'Rutyny',
       'Statystyki',
     ]);
     expect(root.querySelector('app-toolbar nav a[href="/demo/my-tasks"]')?.classList).toContain(

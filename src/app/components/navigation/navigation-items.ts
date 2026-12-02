@@ -17,6 +17,12 @@ export function navigationItems() {
             icon: 'M9 11l3 3L22 4M21 12v8a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h12',
             settings: false,
           },
+          {
+            label: 'Rutyny',
+            link: '/routines',
+            icon: 'M4 6h16M4 12h10M4 18h7m4-7 2 2 4-4',
+            settings: false,
+          },
         ]
       : []),
     ...(isAppModuleEnabled('notion')

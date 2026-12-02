@@ -10,6 +10,10 @@ wykonane i zweryfikowane. Status wniosku nie zastępuje akceptacji etapu.
 
 | Obszar | Wniosek | Status | Źródło | Decyzja / zadanie |
 | --- | --- | --- | --- | --- |
+| Rutyny / Habitica / katalog nawyków | Puste `group` to domyślne metadane; zadanie grupowe rozpoznaje `group.id` | zrealizowany | [Lista nawyków / W2](tasks/rutyny-wielokrotny-wybor.md#wniosek-w2) | Regresja pustej rutyny, przypisania i scoring; 180 jednostek, 16 integracji, 100% backendu |
+| Rutyny / formularze / wielokrotny wybór | Pusta wartość `[ngModel]` wymaga stabilnej referencji tablicy | zrealizowany | [Lista nawyków / W1](tasks/rutyny-wielokrotny-wybor.md#wniosek-w1) | Etap 1/1 — jednostki CVA/NgModel, 100% pokrycia |
+| Rutyny / izolacja kont / odczyt | Katalog i kontenery wymagają wspólnego kontekstu integracji oraz kontroli po odczycie bazy | zrealizowany | [Rutyny Habitica / W2](tasks/rutyny-habitica.md#wniosek-w2) | T1, T2, etap 1/4 — testy i integracje potwierdzone; zaakceptowany 2026-11-29 |
+| Habitica / rutyny / historia | Daty historii Habitica są liczbowymi znacznikami czasu; testy adaptera muszą używać rzeczywistego formatu | zrealizowany | [Rutyny Habitica / W1](tasks/rutyny-habitica.md#wniosek-w1) | T1, etap 1/4 — test granic dnia; wszystkie metryki 100% |
 | Podgląd lokalny / odbiór wizualny | Sprawdzać adres używany przez użytkownika; poprawny pasek na 4300 nie potwierdził nieaktualnego widoku na 4200 | zrealizowany | [Pasek nawigacji demo / W2](tasks/pasek-nawigacji-demo.md#wniosek-w2) | Po uwadze o tle i odstępach sprawdzono i odświeżono localhost:4200 |
 | Demo / layout / nawigacja | Jeden layout, toolbar i drawer dla aplikacji i demo; konfiguracja odnośników pozostaje wewnątrz zakresu usług demo | zrealizowany | [Pasek nawigacji demo / W1](tasks/pasek-nawigacji-demo.md#wniosek-w1) | Ujednolicenie zlecone 2026-11-26; desktop i 320 px sprawdzone |
 | Demo / testy historii | Scenariusze historii izolują własne dane od seeda zależnego od dzisiejszego dnia; pokryto rozstrzyganie identycznych czasów przez ID | zrealizowany | [Mniejszy komunikat demo / W1](tasks/mniejszy-komunikat-demo.md#wniosek-w1) | Naprawa zlecona 2026-11-26; pełne pokrycie 100% |

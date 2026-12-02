@@ -43,6 +43,12 @@ export function createAppRoutes(): Routes {
               fragment: fragment ?? undefined,
             }),
         },
+        {
+          path: 'routines',
+          pathMatch: 'full',
+          loadComponent: () =>
+            import('./pages/routines/routines.component').then((m) => m.RoutinesComponent),
+        },
       ]
     : [];
 

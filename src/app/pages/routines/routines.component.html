@@ -1,0 +1,110 @@
+<main class="routines-page">
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow">Habitica</p>
+      <h1>Rutyny</h1>
+      <p>Grupuj własne nawyki w uporządkowane zestawy.</p>
+    </div>
+    <button appButton="outlined" type="button" (click)="load()" [disabled]="loading()">Odśwież</button>
+  </header>
+
+  @if (loading()) {
+    <p class="status" role="status">Ładowanie rutyn…</p>
+  } @else if (error() && !data()) {
+    <section class="state-panel" role="alert"><p>{{ error() }}</p><button appButton="primary" type="button" (click)="load()">Spróbuj ponownie</button></section>
+  } @else if (!hasIntegration()) {
+    <section class="state-panel"><h2>Brak połączonej Habitiki</h2><p>Połącz konto Habitica w ustawieniach, aby zarządzać rutynami.</p></section>
+  } @else {
+    @if (error()) { <p class="error-message" role="alert">{{ error() }}</p> }
+    @if (notice()) { <p class="notice" role="status">{{ notice() }}</p> }
+
+    <section class="create-panel" aria-labelledby="create-heading">
+      <h2 id="create-heading">Nowa rutyna</h2>
+      <form (submit)="$event.preventDefault(); create()">
+        <app-form-field controlId="routine-name" label="Nazwa rutyny" [error]="nameError()">
+          <input id="routine-name" type="text" maxlength="80" [value]="name()" (input)="setName($any($event.target).value)" [attr.aria-invalid]="nameError() ? 'true' : null" />
+        </app-form-field>
+        <button appButton="primary" type="submit" [disabled]="saving()">Utwórz rutynę</button>
+      </form>
+    </section>
+
+    @if (data()?.routines?.length === 0) {
+      <section class="state-panel"><h2>Nie masz jeszcze rutyn</h2><p>Utwórz kontener i dodaj do niego dostępne nawyki.</p></section>
+    } @else {
+      <div class="routine-list">
+        @for (routine of data()?.routines ?? []; track routine.id) {
+          <article class="routine-card" [attr.aria-labelledby]="'heading-' + routine.id">
+            <div class="routine-heading">
+              <div><h2 [id]="'heading-' + routine.id">{{ routine.name }}</h2><p class="progress">Postęp: {{ progress(routine) }}</p></div>
+              <button appButton="danger" type="button" (click)="askDelete(routine)" [disabled]="isBusy(routine.id)">Usuń rutynę</button>
+            </div>
+            @if (isBusy(routine.id)) { <p class="save-status" role="status" aria-live="polite">Zapisywanie…</p> }
+            <div class="rename-row">
+              <app-form-field [controlId]="'rename-' + routine.id" [label]="'Nazwa rutyny: ' + routine.name" [error]="renameError(routine.id)">
+                <input [id]="'rename-' + routine.id" type="text" maxlength="80" [value]="routineName(routine)" (input)="setDraft(routine.id, $any($event.target).value)" [attr.aria-invalid]="renameError(routine.id) ? 'true' : null" [attr.aria-describedby]="renameError(routine.id) ? 'rename-' + routine.id + '-error' : null" />
+              </app-form-field>
+              <button appButton="outlined" type="button" (click)="saveName(routine)" [disabled]="isBusy(routine.id)">Zapisz nazwę</button>
+            </div>
+
+            @if (routine.habitIds.length === 0) { <p class="empty-habits">Dodaj nawyki do tej rutyny.</p> }
+            @if (zeroAvailable(routine) && routine.habitIds.length > 0) { <p class="empty-habits">Brak dostępnych nawyków.</p> }
+
+            <ol class="habit-list" [attr.aria-label]="'Nawyki w rutynie ' + routine.name">
+              @for (id of routine.habitIds; track id; let index = $index) {
+                <li>
+                  <div class="habit-copy"><span>{{ index + 1 }}.</span><span>{{ habitText(id) }}</span>@if (!habitAvailable(id)) { <span class="unavailable">Niedostępny</span> } @else {
+                    @let habit = data()?.habits?.find(item => item.id === id);
+                    @if (habit?.state === 'open') { <button appButton="outlined" type="button" role="checkbox" aria-checked="false" (click)="complete(id)" [disabled]="isCompleting(id) || !data()?.day">{{ isCompleting(id) ? 'Odhaczanie…' : 'Odhacz' }}</button> }
+                    @if (habit?.state === 'pending' || isCompleting(id)) { <span class="unavailable" role="status">Oczekiwanie na potwierdzenie…</span> }
+                    @if (habit?.state === 'done') { <span role="checkbox" aria-checked="true">Odhaczono</span> }
+                    @if (habit?.state === 'uncertain') { <span role="status">Niepewny wynik</span><button appButton="outlined" type="button" (click)="checkAgain()">Sprawdź ponownie</button> }
+                  }</div>
+                  <div class="habit-actions">
+                    <button appButton="text" type="button" (click)="move(routine, index, -1)" [disabled]="index === 0 || isBusy(routine.id)" [attr.aria-label]="'W górę: ' + habitText(id)">W górę</button>
+                    <button appButton="text" type="button" (click)="move(routine, index, 1)" [disabled]="index === routine.habitIds.length - 1 || isBusy(routine.id)" [attr.aria-label]="'W dół: ' + habitText(id)">W dół</button>
+                    <button appButton="text" type="button" (click)="removeHabit(routine, id)" [disabled]="isBusy(routine.id)" [attr.aria-label]="'Usuń przypisanie: ' + habitText(id)">Usuń</button>
+                  </div>
+                </li>
+              }
+            </ol>
+
+            <section class="habit-picker" [attr.aria-label]="'Dodaj nawyk do ' + routine.name">
+              <app-form-field [controlId]="'search-' + routine.id" label="Szukaj dostępnych nawyków">
+                <p-multiselect
+                  [inputId]="'search-' + routine.id"
+                  [ariaLabelledBy]="'search-' + routine.id + '-label'"
+                  [ariaFilterLabel]="'Szukaj nawyków do ' + routine.name"
+                  [ngModel]="selectedHabits(routine)"
+                  (ngModelChange)="setSelectedHabits(routine, $event)"
+                  [options]="matchingHabits(routine)"
+                  optionLabel="text"
+                  optionValue="id"
+                  [filter]="true"
+                  emptyMessage="Brak dostępnych nawyków do dodania"
+                  appendTo="body"
+                  [disabled]="isBusy(routine.id)"
+                  panelStyleClass="routine-habits-panel"
+                  scrollHeight="min(12.5rem, 30dvh)"
+                  placeholder="Wybierz nawyki"
+                  filterPlaceHolder="Szukaj nawyków"
+                  emptyFilterMessage="Brak pasujących nawyków"
+                  [showToggleAll]="false"
+                  [maxSelectedLabels]="2"
+                  selectedItemsLabel="Wybrano nawyków: {0}"
+                  [fluid]="true"
+                ></p-multiselect>
+              </app-form-field>
+              @if (matchingHabits(routine).length === 0) { <p class="empty-habits" role="status">Brak dostępnych nawyków do dodania.</p> }
+              <button appButton="primary" type="button" (click)="addSelectedHabits(routine)" [disabled]="selectedHabits(routine).length === 0 || isBusy(routine.id)">Dodaj wybrane nawyki</button>
+            </section>
+          </article>
+        }
+      </div>
+    }
+  }
+
+  <p-dialog [visible]="pendingDelete() !== null" (visibleChange)="!$event && cancelDelete()" [modal]="true" [closable]="true" [draggable]="false" [resizable]="false" header="Usunąć rutynę?" [style]="{ width: 'min(28rem, calc(100vw - 2rem))' }">
+    <p>Rutyna „{{ pendingDelete()?.name }}” i jej przypisania zostaną usunięte. Nawyki w Habitice pozostaną bez zmian.</p>
+    <div class="dialog-actions"><button appButton="outlined" type="button" (click)="cancelDelete()">Anuluj</button><button appButton="danger" type="button" (click)="confirmDelete()" [disabled]="pendingDelete() ? isBusy(pendingDelete()!.id) : false">Usuń rutynę</button></div>
+  </p-dialog>
+</main>

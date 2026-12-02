@@ -54,6 +54,7 @@ const navigate = async (path) => {
   const drawerTarget = `app-side-navigation nav[aria-label="Nawigacja główna"] a[href="/demo/${path}"]`;
   const isMobile = await read('getComputedStyle(document.querySelector("app-toolbar nav")).display === "none"');
   if (isMobile) {
+    await browser('wait', '--fn', '!document.querySelector(".p-drawer-mask")');
     await browser('click', 'button[aria-controls="main-navigation"]');
     await browser('wait', drawerTarget);
     await browser('click', drawerTarget);
@@ -62,6 +63,7 @@ const navigate = async (path) => {
       '--fn',
       'document.querySelector("button[aria-controls=main-navigation]")?.getAttribute("aria-expanded") === "false"',
     );
+    await browser('wait', '--fn', '!document.querySelector(".p-drawer-mask")');
     return;
   }
   const target = `app-toolbar nav[aria-label="Nawigacja główna"] a[href="/demo/${path}"]`;
@@ -141,6 +143,56 @@ try {
   await browser('wait', '--text', 'To Do demo E2E');
   await assertIsolated();
 
+  await navigate('routines');
+  await browser('wait', 'h1');
+  await browser('wait', '--text', 'Poranek');
+  await browser('click', '.routine-card:first-child p-multiselect');
+  await browser('wait', '.routine-habits-panel [role=option]');
+  await browser('fill', '.routine-habits-panel [role=searchbox]', 'kilka stron');
+  await browser('click', '.routine-habits-panel [role=option]');
+  await browser('click', '.routine-habits-panel [role=searchbox]');
+  await browser('press', 'Escape');
+  await browser('wait', '--fn', "!document.querySelector('.routine-habits-panel')");
+  await browser('click', '.routine-card:first-child .habit-picker > button');
+  await browser(
+    'wait',
+    '--fn',
+    "document.querySelector('.routine-card h2')?.closest('.routine-card')?.textContent.includes('Przeczytać kilka stron') === true",
+  );
+  await click('W dół: Wypić szklankę wody');
+  await browser(
+    'wait',
+    '--fn',
+    "(() => { const items = [...document.querySelector('.routine-card .habit-list').querySelectorAll('li')].map(e=>e.textContent); return items[0].includes('Rozciąganie') && items[1].includes('Wypić szklankę wody'); })()",
+  );
+  await browser('click', '[role="checkbox"][aria-checked="false"]');
+  await browser('wait', '--fn', "document.querySelectorAll('[role=checkbox][aria-checked=true]').length === 2");
+  await browser('wait', '--text', 'Odhaczono');
+  await assertIsolated();
+  await browser('fill', '#routine-name', 'Rutyna E2E');
+  await click('Utwórz rutynę');
+  await browser('wait', '--text', 'Rutyna E2E');
+  await browser('click', '.routine-card:last-child p-multiselect');
+  await browser('wait', '.routine-habits-panel [role=option]');
+  await browser('fill', '.routine-habits-panel [role=searchbox]', 'kilka stron');
+  await browser('click', '.routine-habits-panel [role=option]');
+  await browser('fill', '.routine-habits-panel [role=searchbox]', 'Rozciąganie');
+  await browser('click', '.routine-habits-panel [role=option]');
+  await browser('fill', '.routine-habits-panel [role=searchbox]', '');
+  assert.equal(await read("document.querySelectorAll('.routine-habits-panel [role=option][aria-selected=true]').length"), 2);
+  await browser('click', '.routine-habits-panel [role=searchbox]');
+  await browser('press', 'Escape');
+  await browser('wait', '--fn', "!document.querySelector('.routine-habits-panel')");
+  await browser('screenshot', resolve(artifacts, 'routines-multiselect.png'));
+  await browser('click', '.routine-card:last-child .habit-picker > button');
+  await browser('wait', '--fn', "(() => { const items=document.querySelectorAll('.routine-card:last-child .habit-list li'); return items.length===2 && items[0].textContent.includes('Przeczytać kilka stron') && items[1].textContent.includes('Rozciąganie'); })()");
+  await browser('click', '.routine-card:last-child .routine-heading > button');
+  await browser('wait', '[role=dialog]');
+  await browser('click', '[role=dialog] .dialog-actions button:last-child');
+  await browser('wait', '--fn', "![...document.querySelectorAll('.routine-card h2')].some(e=>e.textContent.trim()==='Rutyna E2E')");
+  await browser('wait', '--fn', '!document.querySelector(".p-dialog-mask")');
+  await assertIsolated();
+
   await navigate('my-tasks');
   await browser('wait', '--text', 'Zadanie demo po edycji');
   await click('Opcje zadania: Zadanie demo po edycji');
@@ -180,6 +232,20 @@ try {
   await navigate('my-tasks');
   await browser('wait', '--text', 'Zadanie demo po edycji');
   await browser('set', 'viewport', '390', '844');
+  await navigate('routines');
+  await browser('wait', '--text', 'Rutyny');
+  await browser('set', 'viewport', '320', '844');
+  await browser('click', '.routine-card:last-child p-multiselect');
+  await browser('wait', '.routine-habits-panel [role=option]');
+  assert.equal(await read('document.documentElement.scrollWidth > innerWidth'), false, 'Routine picker must fit 320px');
+  assert.equal(await read("(() => { const panel=document.querySelector('.routine-habits-panel').getBoundingClientRect(); return panel.left >= 0 && panel.right <= innerWidth; })()"), true);
+  await browser('screenshot', resolve(artifacts, 'routines-multiselect-mobile.png'));
+  await browser('click', '.routine-habits-panel [role=searchbox]');
+  await browser('press', 'Escape');
+  await browser('wait', '--fn', "!document.querySelector('.routine-habits-panel')");
+  await browser('set', 'viewport', '390', '844');
+  await navigate('my-tasks');
+  await browser('wait', '.task-title');
   const overflow = await read('document.documentElement.scrollWidth > innerWidth');
   assert.equal(
     overflow,
@@ -187,6 +253,7 @@ try {
     'Mobile page must not overflow; columns may scroll inside the board',
   );
   await browser('screenshot', resolve(artifacts, 'board-mobile.png'));
+  await browser('set', 'viewport', '1280', '900');
   await browser('reload');
   await browser('wait', '--text', 'Przygotować plan tygodnia');
   assert.equal(await read("document.body.textContent.includes('Zadanie demo po edycji')"), false);
@@ -194,6 +261,15 @@ try {
   await assertIsolated();
   await navigate('statistics');
   await browser('wait', `[data-tile="${hiddenTile}"]`);
+  await assertIsolated();
+  await navigate('routines');
+  await browser('wait', '--text', 'Poranek');
+  await browser(
+    'wait',
+    '--fn',
+    "(() => { const cards = [...document.querySelectorAll('.routine-card')]; const morning = cards.find(e=>e.querySelector('h2')?.textContent.trim()==='Poranek'); return cards.length===2 && !cards.some(e=>e.querySelector('h2')?.textContent.trim()==='Rutyna E2E') && morning && !morning.querySelector('.habit-list')?.textContent.includes('Przeczytać kilka stron') && morning.querySelector('.habit-list')?.textContent.indexOf('Wypić szklankę wody') < morning.querySelector('.habit-list')?.textContent.indexOf('Rozciąganie'); })()",
+  );
+  assert.equal(await read("document.querySelectorAll('button[role=checkbox]').length"), 2, 'A full demo reload resets the shared completion');
   await assertIsolated();
 
   await browser('eval', "localStorage.removeItem('auth_token')");

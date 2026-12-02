@@ -20,6 +20,9 @@ import { HabiticaHistoryService } from '../services/habitica-history.service';
 import { NotionTasksService } from '../services/notion-tasks.service';
 import type { MyTasksComponent } from '../pages/my-tasks/my-tasks.component';
 import { StatisticsLayoutService } from '../services/statistics-layout.service';
+import { RoutinesService } from '../services/routines.service';
+import { DemoRoutinesStore } from './demo-routines.store';
+import { DemoRoutinesHandler } from './demo-routines-handler';
 
 export const demoRoutes: Routes = [
   {
@@ -29,6 +32,8 @@ export const demoRoutes: Routes = [
       DemoBoardStore,
       DemoHabiticaStore,
       DemoHabiticaHandler,
+      DemoRoutinesStore,
+      DemoRoutinesHandler,
       DemoFocusStore,
       { provide: DEMO_FOCUS_SEED, useValue: true },
       DemoFocusHandler,
@@ -41,6 +46,7 @@ export const demoRoutes: Routes = [
       HabticiaTasksService,
       HabiticaHistoryService,
       StatisticsLayoutService,
+      RoutinesService,
       NotionTasksService,
       provideHttpClient(),
       { provide: HttpBackend, useClass: DemoHttpBackend },
@@ -61,6 +67,12 @@ export const demoRoutes: Routes = [
           import('../pages/habitica-tasks/habitica-tasks.component').then(
             (module) => module.HabiticaTasksComponent,
           ),
+      },
+      {
+        path: 'routines',
+        pathMatch: 'full',
+        loadComponent: () =>
+          import('../pages/routines/routines.component').then((module) => module.RoutinesComponent),
       },
       {
         path: 'habitica-tasks/:taskId/progress',

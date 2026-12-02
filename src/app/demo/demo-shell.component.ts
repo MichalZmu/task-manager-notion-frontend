@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { MainLayoutComponent } from '../layouts/main-layout/main-layout.component';
 import { NAVIGATION_ITEMS } from '../components/navigation/navigation-items';
 
-const DEMO_LINKS = new Set(['/my-tasks', '/habitica-tasks', '/statistics']);
+const DEMO_LINKS = new Set(['/my-tasks', '/habitica-tasks', '/routines', '/statistics']);
 
 @Component({
   selector: 'app-demo-shell',

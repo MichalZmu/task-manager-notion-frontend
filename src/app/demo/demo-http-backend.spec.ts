@@ -7,6 +7,8 @@ import { DemoHabiticaStore } from './demo-habitica.store';
 import { DemoHabiticaHandler } from './demo-habitica-handler';
 import { DemoFocusStore } from './demo-focus.store';
 import { DemoFocusHandler } from './demo-focus-handler';
+import { DemoRoutinesStore } from './demo-routines.store';
+import { DemoRoutinesHandler } from './demo-routines-handler';
 
 describe('DemoHttpBackend', () => {
   let backend: DemoHttpBackend;
@@ -25,6 +27,8 @@ describe('DemoHttpBackend', () => {
         DemoHabiticaHandler,
         DemoFocusStore,
         DemoFocusHandler,
+        DemoRoutinesStore,
+        DemoRoutinesHandler,
         DemoHttpBackend,
       ],
     });
