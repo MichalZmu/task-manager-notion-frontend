@@ -1,0 +1,467 @@
+{
+  "version": 1,
+  "skills": {
+    "om-ai-context-maintenance": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-ai-context-maintenance/SKILL.md",
+      "computedHash": "ebb8f2b6c8d05131eec84a28ea1ffc37210eca3249380c288fcabae7ffd8375e"
+    },
+    "om-app-spec-writing": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-app-spec-writing/SKILL.md",
+      "computedHash": "005868cb41cea5d7215870c1e95c6114497ca6e7781115beb00b8fe96c08d5b2"
+    },
+    "om-apply-upgrade-notes": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-apply-upgrade-notes/SKILL.md",
+      "computedHash": "e47434afcd0745dcfcbf7c3c7cb6e69cb9c3a3b97de97dcaec8779806c4a75a0"
+    },
+    "om-approve-merge-pr": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-approve-merge-pr/SKILL.md",
+      "computedHash": "37d2f935f3db2b6bb988228a96d1524acaeef35e0a01f6070852bba32fd00407"
+    },
+    "om-auto-audit-dependencies": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-auto-audit-dependencies/SKILL.md",
+      "computedHash": "e6a0693b70f006d1da0ee9be8bfdcf2a65f42b55c91194b8ea9d3ed12dd7b602"
+    },
+    "om-auto-continue-pr": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-auto-continue-pr/SKILL.md",
+      "computedHash": "52a497955da313660e9e40c29ad7820abed2962a1c83ec78574f17977b202e1e"
+    },
+    "om-auto-continue-pr-loop": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-auto-continue-pr-loop/SKILL.md",
+      "computedHash": "c30a91fe709d65f487e3eb74e8934ab711df7a4b8b847e8147961372e98a1347"
+    },
+    "om-auto-create-pr": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-auto-create-pr/SKILL.md",
+      "computedHash": "ddd1668b547af7c68afd838b2f8651c729d6f4f8c650f1ddb9efcd3d982519f3"
+    },
+    "om-auto-create-pr-loop": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-auto-create-pr-loop/SKILL.md",
+      "computedHash": "7f64e96d6a2fb7dc2a8c6d8004d2e0410b4b9258c0ad2b34a1385cea7ed053a4"
+    },
+    "om-auto-fix-issue": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-auto-fix-issue/SKILL.md",
+      "computedHash": "8447270648326d0827eb067efb5205bada215da69eb9b0258d2c29d5299ec6b5"
+    },
+    "om-auto-fix-pr": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-auto-fix-pr/SKILL.md",
+      "computedHash": "e513292022cab7a9a114df1ac9391a38b44b58f3d7ffa755478122134367e0b2"
+    },
+    "om-auto-implement-spec": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-auto-implement-spec/SKILL.md",
+      "computedHash": "e8b5140e0fc9aafaf3237359eb766a1db6abe44a31f8b9e8c02266dc2cfc0be5"
+    },
+    "om-auto-issue-triage": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-auto-issue-triage/SKILL.md",
+      "computedHash": "761d8b451a064d48ebf836bae3dd0f7c3dc6ea494bfa0bc4cb33d4054b445f47"
+    },
+    "om-auto-manage-issues": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-auto-manage-issues/SKILL.md",
+      "computedHash": "99f716639400f9509c2b388b7159d335a73d43b8898115ff112aa664d489d3c7"
+    },
+    "om-auto-merge-buddy": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-auto-merge-buddy/SKILL.md",
+      "computedHash": "892843f0d4fba7c2f0e923b1e193bad3393158de716590fe28142d4944b165cc"
+    },
+    "om-auto-merge-triage": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-auto-merge-triage/SKILL.md",
+      "computedHash": "172b0bd3332d95fed72439b76d6a5dd6057ae1d0a3d6515d0e13753713ff811e"
+    },
+    "om-auto-qa-pr": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-auto-qa-pr/SKILL.md",
+      "computedHash": "0e434b57a8fb0bbf2bf667099763795e498ab8313612645f05ead8d026e9bf9a"
+    },
+    "om-auto-qa-scenarios": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-auto-qa-scenarios/SKILL.md",
+      "computedHash": "85e2a392e6df1ace59e359b689b0ca4832a87e75b8cff858d9e582792d7cb4fe"
+    },
+    "om-auto-review-pr": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-auto-review-pr/SKILL.md",
+      "computedHash": "0e673381f082ec6a5cde353052e687d16cc006d0a43571f5608c513fde09cc18"
+    },
+    "om-auto-sec-report": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-auto-sec-report/SKILL.md",
+      "computedHash": "cc2ccf0ac2d55cf3c1a26cffbde84cca400989d9470bca5a9338f65d5e44e95c"
+    },
+    "om-auto-sec-report-pr": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-auto-sec-report-pr/SKILL.md",
+      "computedHash": "8c2d6aad53fc8951bc03068a038b9c09281d85f138b35a1308d888f4da0cec87"
+    },
+    "om-auto-update-changelog": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-auto-update-changelog/SKILL.md",
+      "computedHash": "af1b069e3cb55cf008db485d482e618ef45cd39642ef272892b9e69d117e4496"
+    },
+    "om-auto-write-spec": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-auto-write-spec/SKILL.md",
+      "computedHash": "bc59a90bcdb38bcd90b1a884de895c38c3173363607ba5c37d47da65c755cbbf"
+    },
+    "om-backlog": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-backlog/SKILL.md",
+      "computedHash": "3b9b06b1e286187007424fb5929327c83cbeb0459ebf37eda8a6df4006a40d92"
+    },
+    "om-brainstorm": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-brainstorm/SKILL.md",
+      "computedHash": "a2a6804ea076da872847adc152deb6126400eedf5bcb68afb110b91f9c9e1017"
+    },
+    "om-check-and-commit": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-check-and-commit/SKILL.md",
+      "computedHash": "351cc4f45bc8d0efc275d9cd4f66462253c6836c970f4b060409533cb81e8f99"
+    },
+    "om-close-fixed-issues": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-close-fixed-issues/SKILL.md",
+      "computedHash": "dcba3f1b6b8a2784cc7078474825c69d0abad2afc0e689946d656e66180fb96c"
+    },
+    "om-code-review": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-code-review/SKILL.md",
+      "computedHash": "0f52407400879c0cd7eeadbd88387bd8647a6e6f5c805b8837f8112a8d029510"
+    },
+    "om-create-agents-md": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-create-agents-md/SKILL.md",
+      "computedHash": "3086f59acc70a3fd1a23d2fa4f571dea2c9935371d4395ba2105076d0f1f2513"
+    },
+    "om-create-skill": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-create-skill/SKILL.md",
+      "computedHash": "66d1ade53aa77988832a55a694e90b310edae85d0d75cc06fefcf7eb2768df48"
+    },
+    "om-discover": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-discover/SKILL.md",
+      "computedHash": "a2f69db4f7671a83456c50fd3f2fa4a34b16d8ddeb1a2a585e19275c63a38e92"
+    },
+    "om-eject-and-customize": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-eject-and-customize/SKILL.md",
+      "computedHash": "187b25a85d411cf9ccdfb67e975ae31d06c3b13eec60a09d4e93ccb585af81ce"
+    },
+    "om-evolve-harness": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-evolve-harness/SKILL.md",
+      "computedHash": "070dd25667dc80ad3fd500d60588dcdd891f8ae6272662f302b0fe6af2098303"
+    },
+    "om-figma-design-with-ds": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-figma-design-with-ds/SKILL.md",
+      "computedHash": "c14f743148bfa988e8d082c1e91f467068a44cde67b90c0da1d203bd58097d79"
+    },
+    "om-fix": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-fix/SKILL.md",
+      "computedHash": "d8c9178971271550824a512cebf0414b5dc286b995a5a7d0ea2776eaacf3ffb5"
+    },
+    "om-fix-issue": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-fix-issue/SKILL.md",
+      "computedHash": "6a22f4b30595d2111f03b96b3571527d9acdd7181a3656370b55b090c7daf4a7"
+    },
+    "om-fix-issue-multi": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-fix-issue-multi/SKILL.md",
+      "computedHash": "7a5f56f442addc901c79c79fafef8074fd53b9992a17fc0d40b06e7deeaf1dad"
+    },
+    "om-fix-issue-multi-optimized": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-fix-issue-multi-optimized/SKILL.md",
+      "computedHash": "229967d7a39d901c69cd056732e35524e96d99f44cc2e7a13088baf2c45bce8f"
+    },
+    "om-fix-issue-optimized": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-fix-issue-optimized/SKILL.md",
+      "computedHash": "24944dc1513bfec3a126d824fc8071357c75c5ebadc1067aa63d327a49ffd358"
+    },
+    "om-followup-issue-from-pr": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-followup-issue-from-pr/SKILL.md",
+      "computedHash": "2c6de204b23e177a41783f6c05336f69519ce9e4a57204add9d1f790efddf330"
+    },
+    "om-framework-context": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-framework-context/SKILL.md",
+      "computedHash": "6ab3dcd993eea9e18bb1526a886cda9fc16b937a61ca91bc721e118c8efe843c"
+    },
+    "om-gap-analysis": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-gap-analysis/SKILL.md",
+      "computedHash": "bf329bc7ec53749ac001a417daac696f2a3b6c25d6001fb5650d085789455362"
+    },
+    "om-harness": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-harness/SKILL.md",
+      "computedHash": "82d8bd3d5a4467d257a7fb1b9058b94632657f4e3610d7f801a9417384dc6f0f"
+    },
+    "om-help": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-help/SKILL.md",
+      "computedHash": "076af264c87b755094edb020bf5fdd2c3a19a8366d86b0191dfd2b25b7d757f7"
+    },
+    "om-implement-feature": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-implement-feature/SKILL.md",
+      "computedHash": "459d35c9c77ac4fa27422bf2be86e24b332a180d6b79787afa2039a2f1af7f34"
+    },
+    "om-implement-feature-multi": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-implement-feature-multi/SKILL.md",
+      "computedHash": "556bb636f4479181d2f725fbcd71b90364d55df3818586e546fc66b16d055476"
+    },
+    "om-implement-feature-multi-optimized": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-implement-feature-multi-optimized/SKILL.md",
+      "computedHash": "3001156988d33ad580ef9ccb0631f14a8c44320f28789b34a1420f562cd361e8"
+    },
+    "om-implement-feature-optimized": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-implement-feature-optimized/SKILL.md",
+      "computedHash": "345782cb1c79c9fc8da851be2879e91cc95b0cdeb465e58c953ac98291af33f8"
+    },
+    "om-integration-tests": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-integration-tests/SKILL.md",
+      "computedHash": "3fc52c7e1a4e2b1eb940116de5d904b6d53a377cb95712d22dd14ce8c1e453fd"
+    },
+    "om-judge-agent-session": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-judge-agent-session/SKILL.md",
+      "computedHash": "c92d44be97d3d22f2824db1c221fb17039ca8bcab7e1779777513e8342f259a1"
+    },
+    "om-merge-buddy": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-merge-buddy/SKILL.md",
+      "computedHash": "dea9979a06442394ec5714b39f8e6124a20a7ef30bf9ae5c16a791a64c6fe807"
+    },
+    "om-mockup-prototype": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-mockup-prototype/SKILL.md",
+      "computedHash": "c9d4d259b41b8ca7c404dba96ed5019e37f4430f6aca0c3c40b73e7e3caaf4e1"
+    },
+    "om-open-pr": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-open-pr/SKILL.md",
+      "computedHash": "924a2823421db8ad82fa8b58169ae1e2a997a2281933ac0eba2532a506e8668a"
+    },
+    "om-pipeline-retro": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-pipeline-retro/SKILL.md",
+      "computedHash": "5b2534d0ae6cb80246c1434286e074a142676c7227a5bc1dcb3f483b3ba9fe90"
+    },
+    "om-pr-autopilot": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-pr-autopilot/SKILL.md",
+      "computedHash": "075e78b303b4aa2dd689966f8e7602ad21e870c74789623f8c44b05980f11de4"
+    },
+    "om-pre-implement-spec": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-pre-implement-spec/SKILL.md",
+      "computedHash": "19f668b804899e301edc0b2abcffe78833f9c81fe5a795c4d60dceb8ad0c7ae4"
+    },
+    "om-prepare-issue": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-prepare-issue/SKILL.md",
+      "computedHash": "85c1544783be0049cf0b49623d8f2edbe06342780bc0183bb9851503777665e3"
+    },
+    "om-prepare-test-env": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-prepare-test-env/SKILL.md",
+      "computedHash": "0b70ebb10a1c841452bd8da090d8b64609c2c13f1349bde84474714749719c23"
+    },
+    "om-qa-batch": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-qa-batch/SKILL.md",
+      "computedHash": "11430571b83077b44e513d99980ee10d0df7a86ad4601fc335c71562598c191f"
+    },
+    "om-qa-buddy": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-qa-buddy/SKILL.md",
+      "computedHash": "c435d78b05f2ee3fb091ca2be691cf10587c72faf1448ed9c234fdf2ee5e1017"
+    },
+    "om-review-pr": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-review-pr/SKILL.md",
+      "computedHash": "4968f91fc3fc9cf39788c2df03c3f30ca49cafbacdf52fe011968427fbd9bea3"
+    },
+    "om-review-prs": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-review-prs/SKILL.md",
+      "computedHash": "84c0121ae3cbf4a1b9e8584381481597b3c196e1d8c221ccb498c8e73dc4e2d2"
+    },
+    "om-root-cause": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-root-cause/SKILL.md",
+      "computedHash": "dd15a0efdd8c94cb2216bf36a77846a05ce967c53f5be89fbfa0367450bc1a75"
+    },
+    "om-setup-agent-harness": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-setup-agent-harness/SKILL.md",
+      "computedHash": "71e9aacf65b789ee31d4467539bf5129779d482eb707f55b461a3d68701e3b1d"
+    },
+    "om-setup-agent-pipeline": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-setup-agent-pipeline/SKILL.md",
+      "computedHash": "a0ad2bad54c62207c2a38be33a1dee33ec807eed3eecca15e0d9981b80037c1e"
+    },
+    "om-setup-discovery-pipeline": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-setup-discovery-pipeline/SKILL.md",
+      "computedHash": "97ae7ba3d0ef3a9ceb4c787829af295039d13f1be5bec7cbfd8ff212cc36946b"
+    },
+    "om-share-this-session": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-share-this-session/SKILL.md",
+      "computedHash": "e811924db2611a1b6cff7c79aff9f7faad1a222494dfe16020e62dae6568c7a1"
+    },
+    "om-smart-test": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-smart-test/SKILL.md",
+      "computedHash": "d4fd2ded492eba4e5a717c25723c48c696a1f4df1d3a5764396f3d6713668fb9"
+    },
+    "om-spec-writing": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-spec-writing/SKILL.md",
+      "computedHash": "de932149366174936002c31a43f6e7af3aa34bbb14bd5c727908ed8cf651a7c0"
+    },
+    "om-synthetic-users": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-synthetic-users/SKILL.md",
+      "computedHash": "069e56a04ce91432bc104e3dd19e5d97f5f9aa04cf25b429c1153b3c9393fc7a"
+    },
+    "om-triage-pr": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-triage-pr/SKILL.md",
+      "computedHash": "8fc03f2fbbd1154c71b05b224a860ed4847afa9ce91fe7265a0858d7f0eac3e6"
+    },
+    "om-troubleshooter": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-troubleshooter/SKILL.md",
+      "computedHash": "630b9e0954b41b8fa7e3f4dc5e7c6193dab1d2549b112185a29cc2749feb931e"
+    },
+    "om-ux-design": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-ux-design/SKILL.md",
+      "computedHash": "42c42502ddfb3091170a3e0b4ced84bed6009c47d2ce8a9812f3939a184da50e"
+    },
+    "om-ux-review-pr": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-ux-review-pr/SKILL.md",
+      "computedHash": "7907e0078852c2ff64d6e0cb40e133bddb32bbf2f35b975675c9ae2cc30d287c"
+    },
+    "om-ux-setup": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-ux-setup/SKILL.md",
+      "computedHash": "f04f3df043cf39fb0ddef605127671e4a093fbef7fcd594169064da73d5a20c6"
+    },
+    "om-ux-shape": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-ux-shape/SKILL.md",
+      "computedHash": "1cc839158aa83a7416bac487cdd03604b947fc1c8447505579c4f1345247b747"
+    },
+    "om-verify-in-repo": {
+      "source": "open-mercato/skills",
+      "sourceType": "github",
+      "skillPath": "skills/om-verify-in-repo/SKILL.md",
+      "computedHash": "aedf06f1815d638641c2858ff89a79a767ab79c4223254aeea802b55bdfa69aa"
+    }
+  }
+}
