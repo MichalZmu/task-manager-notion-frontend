@@ -36,7 +36,7 @@ describe('InfoTooltipComponent', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     const button: HTMLButtonElement = fixture.nativeElement.querySelector('button');
-    button.focus();
+    button.dispatchEvent(new FocusEvent('focus'));
     expect(document.querySelector('[role="tooltip"]')?.textContent).toContain(
       'Czas dotyczy tego wpisu.',
     );
