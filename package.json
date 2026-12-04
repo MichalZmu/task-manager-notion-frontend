@@ -21,12 +21,16 @@
     "lint": "eslint src --max-warnings=0",
     "lint:fix": "eslint src --fix",
     "test:unit": "ng test --watch=false --browsers=ChromeHeadless",
-    "test:coverage": "npm run test:unit -- --code-coverage && npm run test:unit:node && node scripts/check-coverage.mjs",
+    "test:coverage": "npm run test:unit -- --code-coverage && npm run test:unit:node && node scripts/check-coverage.mjs && npm run test:secrets",
     "test:e2e": "node testing/e2e/run.mjs",
     "test:env": "node testing/e2e/run.mjs --serve",
     "test:infra": "node --test testing/*.test.mjs",
     "test:unit:node": "c8 --include=\"src/**/*.ts\" --exclude=\"src/**/*.spec.ts\" --reporter=json --reports-dir=coverage/node node --experimental-test-module-mocks --import tsx --test testing/server.unit.mjs",
-    "test:demo": "npm run build && node testing/demo.e2e.mjs"
+    "test:demo": "npm run build && node testing/demo.e2e.mjs",
+    "prepare": "git config --local core.hooksPath .githooks",
+    "secrets:check": "node --input-type=module -e \"import { checkSecrets } from './.githooks/check-secrets.mjs'; process.exitCode = checkSecrets();\"",
+    "test:secrets": "c8 --all --extension=.mjs --include=\".githooks/check-secrets.mjs\" --exclude=\"testing/**\" --reports-dir=coverage/security --reporter=text --reporter=json-summary --check-coverage --lines=100 --statements=100 --functions=100 --branches=100 node --test testing/secrets.test.mjs",
+    "test:secret-scanner": "node --test testing/secret-scanner.mjs"
   },
   "private": true,
   "dependencies": {

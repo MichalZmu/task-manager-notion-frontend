@@ -18,11 +18,15 @@ npm run lint
 npm run test:coverage
 npm run build
 npm run test:infra
+npm run test:secrets
 ```
 
 Backend dodatkowo: `npm run test:integration`. Te istniejące testy korzystają
 z rzeczywistej, tymczasowej MongoDB uruchamianej przez `mongodb-memory-server`.
 Nie zostały zastąpione kontenerami.
+
+Przed commitem działa dodatkowo `npm run secrets:check`, który wymaga Gitleaks.
+Instalacja i działanie blokad: [ochrona sekretów](security.md).
 
 Frontend zachowuje Jasmine/Karma. Kod startowy i SSR testuje dodatkowo Node.js
 Test Runner z tsx i mockami modułów (`--experimental-test-module-mocks`). Backend
