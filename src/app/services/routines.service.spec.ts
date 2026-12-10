@@ -18,6 +18,15 @@ describe('RoutinesService', () => {
     service = TestBed.inject(RoutinesService); http = TestBed.inject(HttpTestingController);
   });
   afterEach(() => http.verify());
+  it('saves a complete routine order for the current account with authentication', () => {
+    let response: unknown;
+    service.reorderRoutines('habitica-id', ['second', 'first']).subscribe(value => response = value);
+    const req = http.expectOne(`${environment.apiUrl}/api/routines/order`);
+    expect(req.request.method).toBe('PUT');
+    expect(req.request.headers.get('Authorization')).toBe('Bearer jwt-token');
+    expect(req.request.body).toEqual({ habiticaUserId: 'habitica-id', routineIds: ['second', 'first'] });
+    req.flush({ routineIds: ['second', 'first'] }); expect(response).toEqual({ routineIds: ['second', 'first'] });
+  });
   it('reads the routines contract with the current bearer token', () => {
     let response: RoutinesResponse | undefined;
     service.getRoutines().subscribe((value) => response = value);

@@ -6,6 +6,13 @@ import { DemoRoutinesStore } from './demo-routines.store';
 export class DemoRoutinesHandler {
   private readonly store = inject(DemoRoutinesStore);
   handle(request: HttpRequest<unknown>, path: string): unknown {
+    if (path === '/api/routines/order' && request.method === 'PUT') {
+      const body = request.body as { habiticaUserId?: unknown; routineIds?: unknown } | null;
+      if (body?.habiticaUserId !== 'demo-user') throw this.failure(409, 'Konto Habitica uległo zmianie.');
+      if (!Array.isArray(body.routineIds) || body.routineIds.some(id => typeof id !== 'string')) throw this.failure(400, 'Nieprawidłowa kolejność rutyn.');
+      if (!this.store.reorder(body.routineIds)) throw this.failure(409, 'Lista rutyn zmieniła się.');
+      return { routineIds: [...body.routineIds] };
+    }
     const completion = path.match(/^\/api\/routines\/habits\/([^/]+)\/complete$/);
     if (completion && request.method === 'POST') {
       const body = request.body as { habiticaUserId?: unknown; dayId?: unknown; operationId?: unknown } | null;

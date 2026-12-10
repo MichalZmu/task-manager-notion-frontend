@@ -8,6 +8,7 @@ import { AuthService } from '../../services/auth.service';
 import { UserService } from '../../services/user.service';
 import { By } from '@angular/platform-browser';
 import { MultiSelect } from 'primeng/multiselect';
+import { CdkDrag, CdkDropList } from '@angular/cdk/drag-drop';
 
 describe('RoutinesComponent', () => {
   let fixture: ComponentFixture<RoutinesComponent>;
@@ -26,11 +27,12 @@ describe('RoutinesComponent', () => {
   };
   const setResponse = (data = response) => (component as any).data.set(data);
   beforeEach(() => {
-    service = jasmine.createSpyObj<RoutinesService>('RoutinesService', ['getRoutines', 'createRoutine', 'updateRoutine', 'deleteRoutine', 'completeHabit']);
+    service = jasmine.createSpyObj<RoutinesService>('RoutinesService', ['getRoutines', 'createRoutine', 'updateRoutine', 'deleteRoutine', 'completeHabit', 'reorderRoutines']);
     service.getRoutines.and.returnValue(of(response));
     service.createRoutine.and.returnValue(of({ id: 'r3', name: 'Nowa', habitIds: [] }));
     service.updateRoutine.and.callFake((_id, input) => of({ id: _id, name: input.name, habitIds: input.habitIds }));
     service.deleteRoutine.and.returnValue(of({ deleted: true }));
+    service.reorderRoutines.and.callFake((_account, routineIds) => of({ routineIds }));
     authStub = { revision: 0, authChanges$: new BehaviorSubject(null) };
     integrationChanges$ = new Subject<void>();
     TestBed.configureTestingModule({ imports: [RoutinesComponent], providers: [
@@ -57,6 +59,22 @@ describe('RoutinesComponent', () => {
     (component as any).setDraft('r1', 'Wczesny poranek');
     expect((component as any).routineName(response.routines[0])).toBe('Wczesny poranek');
   });
+  it('shows separators only between habits, without a line under a single or last habit', () => {
+    const cases = [
+      { habitIds: [], borders: [] },
+      { habitIds: ['h1'], borders: ['0px'] },
+      { habitIds: ['h1', 'h2'], borders: ['1px', '0px'] },
+      { habitIds: ['h1', 'h2', 'missing'], borders: ['1px', '1px', '0px'] },
+    ];
+    for (const { habitIds, borders } of cases) {
+      setResponse({ ...response, routines: [{ ...response.routines[0], habitIds }] });
+      fixture.detectChanges();
+      const list = fixture.nativeElement.querySelector('.habit-list') as HTMLElement;
+      list.style.setProperty('--border-soft', '#ddd');
+      const widths = Array.from(list.querySelectorAll('li'), item => getComputedStyle(item).borderBottomWidth);
+      expect(widths).withContext(`${habitIds.length} habits`).toEqual(borders);
+    }
+  });
   it('creates only non-empty routine names and keeps the entered name after an API error', () => {
     (component as any).create(); expect((component as any).nameError()).toBe('Podaj nazwę rutyny.');
     (component as any).setName(' Nowa '); (component as any).create();
@@ -75,6 +93,9 @@ describe('RoutinesComponent', () => {
     expect((component as any).renameError('r1')).toBe('Podaj nazwę rutyny.');
   });
   it('binds a searchable multiselect to each routine and preserves independent selections on deselection', async () => {
+    (component as any).startAddingHabits(response.routines[0]);
+    (component as any).startAddingHabits(response.routines[1]);
+    fixture.detectChanges();
     await fixture.whenStable();
     const pickers = fixture.debugElement.queryAll(By.directive(MultiSelect));
     expect(pickers.length).toBe(2);
@@ -140,6 +161,7 @@ describe('RoutinesComponent', () => {
   });
   it('keeps selection after a failed batch and guards unavailable, busy, and empty batches', () => {
     const routine = response.routines[1];
+    (component as any).startAddingHabits(routine);
     (component as any).setSelectedHabits(routine, ['h2']);
     service.updateRoutine.and.returnValue(throwError(() => new Error('api')));
     (component as any).addSelectedHabits(routine);
@@ -151,7 +173,7 @@ describe('RoutinesComponent', () => {
     (component as any).addSelectedHabits(routine);
     expect(service.updateRoutine).not.toHaveBeenCalled();
     fixture.detectChanges();
-    const addButton = fixture.nativeElement.querySelectorAll('.habit-picker > button')[1] as HTMLButtonElement;
+    const addButton = fixture.nativeElement.querySelector('.habit-picker > button') as HTMLButtonElement;
     expect(addButton.disabled).toBeTrue();
 
     (component as any).busyIds.set(new Set());
@@ -164,18 +186,21 @@ describe('RoutinesComponent', () => {
     expect(service.updateRoutine).not.toHaveBeenCalled();
   });
   it('submits the picker button once and keeps selections until the server confirms the batch', async () => {
+    (component as any).startAddingHabits(response.routines[1]);
+    fixture.detectChanges();
     await fixture.whenStable();
     const pending = new Subject<{ id: string; name: string; habitIds: string[] }>();
     service.updateRoutine.and.returnValue(pending);
     const routine = response.routines[1];
-    const picker = fixture.debugElement.queryAll(By.directive(MultiSelect))[1].componentInstance as MultiSelect;
+    const picker = fixture.debugElement.query(By.directive(MultiSelect)).componentInstance as MultiSelect;
     picker.updateModel(['h1', 'h2'], new Event('change'));
     fixture.detectChanges();
-    const button = fixture.nativeElement.querySelectorAll('.habit-picker > button')[1] as HTMLButtonElement;
+    const button = fixture.nativeElement.querySelector('.habit-picker > button') as HTMLButtonElement;
     expect(button.disabled).toBeFalse();
     button.click();
     fixture.detectChanges();
     expect(button.disabled).toBeTrue();
+    expect(fixture.nativeElement.querySelector('.habit-picker > button:last-child').disabled).toBeTrue();
     expect(picker.disabled()).toBeTrue();
     expect((component as any).selectedHabits(routine)).toEqual(['h1', 'h2']);
     expect((component as any).data().routines[1].habitIds).toEqual([]);
@@ -185,19 +210,176 @@ describe('RoutinesComponent', () => {
     fixture.detectChanges();
     expect((component as any).data().routines[1].habitIds).toEqual(['h1', 'h2']);
     expect((component as any).selectedHabits(routine)).toEqual([]);
-    expect(button.disabled).toBeTrue();
-    expect(picker.disabled()).toBeFalse();
+    expect(fixture.nativeElement.querySelector('.habit-picker')).toBeNull();
+    expect(fixture.nativeElement.querySelector('[aria-label="Dodaj nawyki do rutyny: Wieczór"]')).not.toBeNull();
   });
-  it('moves items with boundary guards and saves the server order', () => {
+  it('opens the habit picker on demand and cancels only the chosen routine selection without saving', () => {
+    const root = fixture.nativeElement as HTMLElement;
+    const open = (name: string) => {
+      root.querySelector<HTMLButtonElement>(`[aria-label="Dodaj nawyki do rutyny: ${name}"]`)!.click();
+      fixture.detectChanges();
+    };
+    expect(root.querySelector('.habit-picker')).toBeNull();
+    open('Poranek');
+    expect(root.querySelectorAll('.habit-picker').length).toBe(1);
+    expect(root.querySelector('[aria-label="Dodaj nawyki do rutyny: Poranek"]')).toBeNull();
+    expect(root.querySelector('[aria-label="Edytuj rutynę: Poranek"]')).not.toBeNull();
+    open('Wieczór');
+    const pickers = fixture.debugElement.queryAll(By.directive(MultiSelect));
+    pickers[0].componentInstance.updateModel(['h2'], new Event('change'));
+    pickers[1].componentInstance.updateModel(['h1'], new Event('change'));
+    fixture.detectChanges();
+    root.querySelector<HTMLButtonElement>('.routine-card:first-child .habit-picker > button:last-child')!.click();
+    fixture.detectChanges();
+    expect(root.querySelector('.routine-card:first-child .habit-picker')).toBeNull();
+    expect((component as any).selectedHabits(response.routines[0])).toEqual([]);
+    expect((component as any).selectedHabits(response.routines[1])).toEqual(['h1']);
+    expect(service.updateRoutine).not.toHaveBeenCalled();
+    open('Poranek');
+    expect((component as any).selectedHabits(response.routines[0])).toEqual([]);
+    expect(root.querySelector<HTMLButtonElement>('.routine-card:first-child .habit-picker > button')!.disabled).toBeTrue();
+  });
+  it('keeps the habit picker and selection after a failed save so the user can retry', () => {
+    const root = fixture.nativeElement as HTMLElement;
+    root.querySelector<HTMLButtonElement>('[aria-label="Dodaj nawyki do rutyny: Poranek"]')!.click();
+    fixture.detectChanges();
+    fixture.debugElement.query(By.directive(MultiSelect)).componentInstance.updateModel(['h2'], new Event('change'));
+    fixture.detectChanges();
+    service.updateRoutine.and.returnValue(throwError(() => new Error('offline')));
+    root.querySelector<HTMLButtonElement>('.habit-picker > button')!.click(); fixture.detectChanges();
+    expect((component as any).selectedHabits(response.routines[0])).toEqual(['h2']);
+    expect(root.querySelector('[role="alert"]')!.textContent).toContain('Nie udało się zapisać');
+    expect(root.querySelector<HTMLButtonElement>('.habit-picker > button')!.disabled).toBeFalse();
+    service.updateRoutine.and.callFake((id, input) => of({ id, name: input.name, habitIds: input.habitIds }));
+    root.querySelector<HTMLButtonElement>('.habit-picker > button')!.click(); fixture.detectChanges();
+    expect(root.querySelector('.habit-picker')).toBeNull();
+    expect((component as any).data().routines[0].habitIds).toEqual(['h1', 'missing', 'h2']);
+  });
+  it('reorders across multiple positions and ignores invalid or unchanged positions and busy requests', () => {
     const routine = { id: 'move', name: 'Test', habitIds: ['a', 'b', 'c'] };
     setResponse({ ...response, routines: [routine] });
-    (component as any).move(routine, 0, -1); expect(service.updateRoutine).not.toHaveBeenCalled();
-    (component as any).move(routine, 2, 1); expect(service.updateRoutine).not.toHaveBeenCalled();
-    (component as any).move(routine, 0, 1);
-    expect(service.updateRoutine).toHaveBeenCalledWith('move', { habiticaUserId: 'user', name: 'Test', habitIds: ['b', 'a', 'c'] });
-    expect((component as any).data().routines[0].habitIds).toEqual(['b', 'a', 'c']);
-    (component as any).busyIds.set(new Set(['move'])); (component as any).move(routine, 1, -1);
-    expect(service.updateRoutine).toHaveBeenCalledTimes(1);
+    for (const [from, to] of [[-1, 0], [3, 0], [0, -1], [0, 3], [1, 1]]) {
+      (component as any).reorder(routine, from, to);
+    }
+    expect(service.updateRoutine).not.toHaveBeenCalled();
+    (component as any).reorder(routine, 0, 2);
+    expect(service.updateRoutine).toHaveBeenCalledWith('move', { habiticaUserId: 'user', name: 'Test', habitIds: ['b', 'c', 'a'] });
+    expect((component as any).data().routines[0].habitIds).toEqual(['b', 'c', 'a']);
+    expect(routine.habitIds).toEqual(['a', 'b', 'c']);
+    (component as any).reorder((component as any).data().routines[0], 2, 0);
+    expect((component as any).data().routines[0].habitIds).toEqual(['a', 'b', 'c']);
+    (component as any).busyIds.set(new Set(['move'])); (component as any).reorder(routine, 1, 0);
+    expect(service.updateRoutine).toHaveBeenCalledTimes(2);
+  });
+  it('binds isolated drag lists and handles, saves drops only on confirmation and preserves order on error', () => {
+    const root = fixture.nativeElement as HTMLElement;
+    const lists = fixture.debugElement.queryAll(By.css('.habit-list'));
+    const firstList = lists[0].injector.get(CdkDropList);
+    expect(firstList.connectedTo).toEqual([]);
+    expect(firstList.disabled).toBeFalse();
+    expect(lists[1].injector.get(CdkDropList).disabled).toBeTrue();
+    expect(fixture.debugElement.queryAll(By.css('.habit-copy button[cdkDragHandle]')).length).toBe(2);
+    expect(root.textContent).not.toContain('W górę');
+    expect(root.textContent).not.toContain('W dół');
+    const pending = new Subject<any>(); service.updateRoutine.and.returnValue(pending);
+    lists[0].triggerEventHandler('cdkDropListDropped', { previousIndex: 0, currentIndex: 1 });
+    fixture.detectChanges();
+    expect(service.updateRoutine).toHaveBeenCalledWith('r1', { habiticaUserId: 'user', name: 'Poranek', habitIds: ['missing', 'h1'] });
+    expect((component as any).data().routines[0].habitIds).toEqual(['h1', 'missing']);
+    expect(firstList.disabled).toBeTrue();
+    expect(root.querySelector<HTMLButtonElement>('.habit-drag-handle')!.disabled).toBeTrue();
+    pending.error(new Error('offline')); fixture.detectChanges();
+    expect((component as any).data().routines[0].habitIds).toEqual(['h1', 'missing']);
+    expect(firstList.disabled).toBeFalse();
+    expect(root.querySelector('[role="alert"]')!.textContent).toContain('Nie udało się zapisać');
+    service.updateRoutine.and.callFake((id, input) => of({ id, name: input.name, habitIds: input.habitIds }));
+    lists[0].triggerEventHandler('cdkDropListDropped', { previousIndex: 0, currentIndex: 1 }); fixture.detectChanges();
+    expect((component as any).data().routines[0].habitIds).toEqual(['missing', 'h1']);
+    expect((component as any).data().routines[1].habitIds).toEqual([]);
+    expect(root.querySelector('.habit-list li')!.textContent).toContain('Stary');
+    setResponse({ ...response, routines: [{ ...response.routines[0], habitIds: ['h1'] }] }); fixture.detectChanges();
+    expect(firstList.disabled).toBeTrue();
+    expect(fixture.debugElement.query(By.css('.habit-row')).injector.get(CdkDrag).disabled).toBeTrue();
+    expect(root.querySelector<HTMLButtonElement>('.habit-drag-handle')!.disabled).toBeTrue();
+  });
+  it('supports reordering with arrow keys on the drag handle and prevents scrolling', () => {
+    const root = fixture.nativeElement as HTMLElement;
+    const handle = root.querySelector<HTMLButtonElement>('[aria-label="Zmień kolejność: Woda"]')!;
+    const down = new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true });
+    handle.dispatchEvent(down); fixture.detectChanges();
+    expect(down.defaultPrevented).toBeTrue();
+    expect((component as any).data().routines[0].habitIds).toEqual(['missing', 'h1']);
+    const up = new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true, cancelable: true });
+    handle.dispatchEvent(up); fixture.detectChanges();
+    expect(up.defaultPrevented).toBeTrue();
+    expect((component as any).data().routines[0].habitIds).toEqual(['h1', 'missing']);
+  });
+  it('saves whole-routine drops without changing habits, preserves fresh data and blocks concurrent changes', () => {
+    const pending = new Subject<{ routineIds: string[] }>(); service.reorderRoutines.and.returnValue(pending);
+    const list = fixture.debugElement.query(By.css('.routine-list'));
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelectorAll('.routine-drag-handle').length).toBe(2);
+    expect(list.injector.get(CdkDropList).connectedTo).toEqual([]);
+    list.triggerEventHandler('cdkDropListDropped', { previousIndex: 0, currentIndex: 1 }); fixture.detectChanges();
+    expect(service.reorderRoutines).toHaveBeenCalledOnceWith('user', ['r2', 'r1']);
+    expect((component as any).data().routines).toEqual(response.routines);
+    expect(list.injector.get(CdkDropList).disabled).toBeTrue();
+    expect([...root.querySelectorAll<HTMLButtonElement>('.routine-drag-handle, .habit-drag-handle')].every(button => button.disabled)).toBeTrue();
+    (component as any).setName('New'); (component as any).create();
+    (component as any).saveName(response.routines[0]);
+    (component as any).askDelete(response.routines[0]); (component as any).confirmDelete();
+    (component as any).reorderRoutines(0, 1);
+    expect(service.createRoutine).not.toHaveBeenCalled(); expect(service.updateRoutine).not.toHaveBeenCalled(); expect(service.deleteRoutine).not.toHaveBeenCalled();
+    setResponse({ ...response, routines: [
+      { ...response.routines[0], name: 'Updated elsewhere' }, response.routines[1],
+      { id: 'r3', name: 'New third', habitIds: [] }, { id: 'r4', name: 'New fourth', habitIds: [] },
+    ] });
+    pending.next({ routineIds: ['r2', 'r1'] }); fixture.detectChanges();
+    expect((component as any).data().routines.map((item: any) => item.id)).toEqual(['r2', 'r1', 'r3', 'r4']);
+    expect((component as any).data().routines[1]).toEqual({ ...response.routines[0], name: 'Updated elsewhere' });
+    expect(root.querySelector('.routine-card h2')!.textContent).toBe('Wieczór');
+    expect((component as any).notice()).toBe('Zapisano kolejność rutyn.');
+    expect((component as any).ordering()).toBeFalse();
+  });
+  it('handles routine order failures and keyboard reordering, disabling the handle for one routine', () => {
+    const root = fixture.nativeElement as HTMLElement;
+    const handle = root.querySelector<HTMLButtonElement>('[aria-label="Zmień kolejność rutyny: Poranek"]')!;
+    service.reorderRoutines.and.returnValue(throwError(() => new Error('offline')));
+    const failed = new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true });
+    handle.dispatchEvent(failed); fixture.detectChanges();
+    expect(failed.defaultPrevented).toBeTrue();
+    expect((component as any).data().routines).toEqual(response.routines);
+    expect((component as any).ordering()).toBeFalse(); expect((component as any).error()).toContain('Nie udało się zapisać kolejności');
+    service.reorderRoutines.and.callFake((_account, routineIds) => of({ routineIds }));
+    handle.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true })); fixture.detectChanges();
+    expect((component as any).data().routines.map((item: any) => item.id)).toEqual(['r2', 'r1']);
+    const up = new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true, cancelable: true });
+    handle.dispatchEvent(up); fixture.detectChanges(); expect(up.defaultPrevented).toBeTrue();
+    expect((component as any).data().routines).toEqual(response.routines);
+    setResponse({ ...response, routines: [response.routines[0]] }); fixture.detectChanges();
+    expect(root.querySelector<HTMLButtonElement>('.routine-drag-handle')!.disabled).toBeTrue();
+    expect(fixture.debugElement.query(By.css('.routine-card')).injector.get(CdkDrag).disabled).toBeTrue();
+  });
+  it('guards whole-routine reordering against missing context, other writes and unchanged or invalid indices', () => {
+    (component as any).data.set(null); (component as any).reorderRoutines(0, 1);
+    setResponse({ ...response, integration: { configured: false, state: 'missing' } }); (component as any).reorderRoutines(0, 1);
+    setResponse(); (component as any).saving.set(true); (component as any).reorderRoutines(0, 1);
+    (component as any).saving.set(false); (component as any).busyIds.set(new Set(['r1'])); (component as any).reorderRoutines(0, 1);
+    (component as any).busyIds.set(new Set());
+    for (const [from, to] of [[-1, 0], [2, 0], [0, -1], [0, 2], [1, 1]]) (component as any).reorderRoutines(from, to);
+    expect(service.reorderRoutines).not.toHaveBeenCalled();
+  });
+  it('ignores stale routine ordering callbacks and clears the pending state on an account change', () => {
+    const pending = new Subject<{ routineIds: string[] }>(); service.reorderRoutines.and.returnValue(pending);
+    (component as any).reorderRoutines(0, 1); integrationChanges$.next();
+    pending.next({ routineIds: ['r2', 'r1'] });
+    expect((component as any).data().routines).toEqual(response.routines); expect((component as any).ordering()).toBeFalse();
+    const failed = new Subject<{ routineIds: string[] }>(); service.reorderRoutines.and.returnValue(failed);
+    (component as any).reorderRoutines(0, 1); integrationChanges$.next(); failed.error(new Error('stale'));
+    expect((component as any).error()).toBe('');
+    const cleared = new Subject<{ routineIds: string[] }>(); service.reorderRoutines.and.returnValue(cleared);
+    (component as any).reorderRoutines(0, 1); (component as any).data.set(null); cleared.next({ routineIds: ['r2', 'r1'] });
+    expect((component as any).data()).toBeNull();
   });
   it('waits for confirmation and keeps a routine when delete fails', () => {
     (component as any).askDelete(response.routines[0]); expect((component as any).pendingDelete()).toBe(response.routines[0]);
@@ -253,6 +435,7 @@ describe('RoutinesComponent', () => {
   });
   it('shows rename validation inline and clears it when the user edits the field', () => {
     const routine = response.routines[0];
+    (component as any).startEdit(routine);
     (component as any).setDraft(routine.id, '   ');
     (component as any).saveName(routine);
     fixture.detectChanges();
@@ -267,6 +450,66 @@ describe('RoutinesComponent', () => {
     expect(input.getAttribute('aria-invalid')).toBeNull();
     expect(root.querySelector('#rename-r1-error')).toBeNull();
     expect((component as any).renameError('unknown')).toBe('');
+  });
+  it('opens editing only for the selected routine and discards cancelled drafts and errors without saving', () => {
+    const root = fixture.nativeElement as HTMLElement;
+    const edit = () => root.querySelector<HTMLButtonElement>('[aria-label="Edytuj rutynę: Poranek"]')!;
+    expect(root.querySelector('.rename-row')).toBeNull();
+    edit().click(); fixture.detectChanges();
+    const input = root.querySelector<HTMLInputElement>('#rename-r1')!;
+    expect(input.value).toBe('Poranek');
+    expect(root.querySelector('#rename-r2')).toBeNull();
+    expect(edit()).toBeNull();
+    input.value = '   '; input.dispatchEvent(new Event('input'));
+    root.querySelector<HTMLFormElement>('.rename-row')!.dispatchEvent(new Event('submit', { cancelable: true }));
+    fixture.detectChanges();
+    expect(root.querySelector('#rename-r1-error')).not.toBeNull();
+    root.querySelector<HTMLButtonElement>('.rename-row button[type="button"]')!.click(); fixture.detectChanges();
+    expect(root.querySelector('.rename-row')).toBeNull();
+    expect(service.updateRoutine).not.toHaveBeenCalled();
+    expect((component as any).routineName(response.routines[0])).toBe('Poranek');
+    expect((component as any).renameError('r1')).toBe('');
+    edit().click(); fixture.detectChanges();
+    expect(root.querySelector<HTMLInputElement>('#rename-r1')!.value).toBe('Poranek');
+    expect(root.querySelector('#rename-r1-error')).toBeNull();
+  });
+  it('keeps failed edits for retry, disables editing controls during saving, and closes only on confirmation', () => {
+    const root = fixture.nativeElement as HTMLElement;
+    root.querySelector<HTMLButtonElement>('[aria-label="Edytuj rutynę: Poranek"]')!.click(); fixture.detectChanges();
+    const input = root.querySelector<HTMLInputElement>('#rename-r1')!;
+    input.value = ' Nowy poranek '; input.dispatchEvent(new Event('input'));
+    const submit = () => root.querySelector<HTMLFormElement>('.rename-row')!.dispatchEvent(new Event('submit', { cancelable: true }));
+    service.updateRoutine.and.returnValue(throwError(() => new Error('offline')));
+    submit(); fixture.detectChanges();
+    expect(input.value).toBe(' Nowy poranek ');
+    expect(root.querySelector('h2#heading-r1')!.textContent).toBe('Poranek');
+    expect(root.querySelector('[role="alert"]')!.textContent).toContain('Nie udało się zapisać');
+    expect(input.disabled).toBeFalse();
+    const pending = new Subject<any>(); service.updateRoutine.and.returnValue(pending);
+    submit(); fixture.detectChanges();
+    expect(service.updateRoutine).toHaveBeenCalledWith('r1', { habiticaUserId: 'user', name: 'Nowy poranek', habitIds: ['h1', 'missing'] });
+    expect(input.disabled).toBeTrue();
+    expect([...root.querySelectorAll<HTMLButtonElement>('.rename-row button')].every(button => button.disabled)).toBeTrue();
+    expect(root.querySelector('h2#heading-r1')!.textContent).toBe('Poranek');
+    pending.next({ ...response.routines[0], name: 'Nowy poranek' }); fixture.detectChanges();
+    expect(root.querySelector('.rename-row')).toBeNull();
+    expect(root.querySelector('h2#heading-r1')!.textContent).toBe('Nowy poranek');
+    root.querySelector<HTMLButtonElement>('[aria-label="Edytuj rutynę: Nowy poranek"]')!.click(); fixture.detectChanges();
+    expect(root.querySelector<HTMLInputElement>('#rename-r1')!.value).toBe('Nowy poranek');
+  });
+  it('clears editing state, drafts and validation when the integration changes', () => {
+    (component as any).startEdit(response.routines[0]);
+    (component as any).startAddingHabits(response.routines[0]);
+    (component as any).setSelectedHabits(response.routines[0], ['h2']);
+    (component as any).setDraft('r1', ' '); (component as any).saveName(response.routines[0]);
+    integrationChanges$.next(); fixture.detectChanges();
+    expect((component as any).editingIds()).toEqual({});
+    expect((component as any).drafts()).toEqual({});
+    expect((component as any).renameErrors()).toEqual({});
+    expect((component as any).addingHabitIds()).toEqual({});
+    expect((component as any).selectedHabitIds()).toEqual({});
+    expect(fixture.nativeElement.querySelector('.habit-picker')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.rename-row')).toBeNull();
   });
   it('announces pending routine saves until the server confirms them', () => {
     const pending = new Subject<{ id: string; name: string; habitIds: string[] }>();

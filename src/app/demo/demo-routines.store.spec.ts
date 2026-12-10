@@ -2,6 +2,16 @@ import { TestBed } from '@angular/core/testing';
 import { DemoRoutinesStore } from './demo-routines.store';
 
 describe('DemoRoutinesStore', () => {
+  it('reorders only complete unique routine lists while preserving their contents', () => {
+    TestBed.configureTestingModule({ providers: [DemoRoutinesStore] });
+    const store = TestBed.inject(DemoRoutinesStore);
+    const original = store.clone(store.state.routines);
+    for (const ids of [[], ['routine-morning', 'routine-morning'], ['routine-morning', 'unknown']]) {
+      expect(store.reorder(ids)).toBeFalse(); expect(store.state.routines).toEqual(original);
+    }
+    expect(store.reorder(['routine-evening', 'routine-morning'])).toBeTrue();
+    expect(store.read().routines).toEqual([...original].reverse());
+  });
   it('keeps cloned routine state in memory and returns to its seed in a fresh injector', () => {
     TestBed.configureTestingModule({ providers: [DemoRoutinesStore] });
     const store = TestBed.inject(DemoRoutinesStore);

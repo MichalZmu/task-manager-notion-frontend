@@ -39,6 +39,12 @@ export class DemoRoutinesStore {
     this.state.routines.splice(index, 1); return true;
   }
   habit(id: string): RoutineHabit | undefined { return this.state.habits.find((item) => item.id === id); }
+  reorder(ids: string[]): boolean {
+    const routines = this.state.routines;
+    if (ids.length !== routines.length || new Set(ids).size !== ids.length || ids.some(id => !routines.some(routine => routine.id === id))) return false;
+    this.state.routines = ids.map(id => routines.find(routine => routine.id === id)!);
+    return true;
+  }
   read(): RoutinesResponse {
     this.rollover();
     return this.clone(this.state);

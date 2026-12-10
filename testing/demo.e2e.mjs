@@ -146,6 +146,8 @@ try {
   await navigate('routines');
   await browser('wait', 'h1');
   await browser('wait', '--text', 'Poranek');
+  await click('Dodaj nawyki do rutyny: Poranek');
+  await browser('wait', '.routine-card:first-child p-multiselect');
   await browser('click', '.routine-card:first-child p-multiselect');
   await browser('wait', '.routine-habits-panel [role=option]');
   await browser('fill', '.routine-habits-panel [role=searchbox]', 'kilka stron');
@@ -153,13 +155,22 @@ try {
   await browser('click', '.routine-habits-panel [role=searchbox]');
   await browser('press', 'Escape');
   await browser('wait', '--fn', "!document.querySelector('.routine-habits-panel')");
-  await browser('click', '.routine-card:first-child .habit-picker > button');
+  await browser('click', '.routine-card:first-child .habit-picker > button:first-of-type');
   await browser(
     'wait',
     '--fn',
     "document.querySelector('.routine-card h2')?.closest('.routine-card')?.textContent.includes('Przeczytać kilka stron') === true",
   );
-  await click('W dół: Wypić szklankę wody');
+  await browser('scrollintoview', '.routine-card:first-child .habit-list');
+  const drag = await read(`(() => {
+    const handle = document.querySelector('.routine-card:first-child .habit-drag-handle').getBoundingClientRect();
+    const target = document.querySelectorAll('.routine-card:first-child .habit-row')[1].getBoundingClientRect();
+    return { x: handle.x + handle.width / 2, y: handle.y + handle.height / 2, targetY: target.y + target.height / 2 };
+  })()`);
+  await browser('mouse', 'move', String(drag.x), String(drag.y));
+  await browser('mouse', 'down');
+  await browser('mouse', 'move', String(drag.x), String(drag.targetY), '--steps', '12', '--duration', '350');
+  await browser('mouse', 'up');
   await browser(
     'wait',
     '--fn',
@@ -172,6 +183,8 @@ try {
   await browser('fill', '#routine-name', 'Rutyna E2E');
   await click('Utwórz rutynę');
   await browser('wait', '--text', 'Rutyna E2E');
+  await click('Dodaj nawyki do rutyny: Rutyna E2E');
+  await browser('wait', '.routine-card:last-child p-multiselect');
   await browser('click', '.routine-card:last-child p-multiselect');
   await browser('wait', '.routine-habits-panel [role=option]');
   await browser('fill', '.routine-habits-panel [role=searchbox]', 'kilka stron');
@@ -179,14 +192,15 @@ try {
   await browser('fill', '.routine-habits-panel [role=searchbox]', 'Rozciąganie');
   await browser('click', '.routine-habits-panel [role=option]');
   await browser('fill', '.routine-habits-panel [role=searchbox]', '');
+  await browser('wait', '--fn', "document.querySelectorAll('.routine-habits-panel [role=option][aria-selected=true]').length === 2");
   assert.equal(await read("document.querySelectorAll('.routine-habits-panel [role=option][aria-selected=true]').length"), 2);
   await browser('click', '.routine-habits-panel [role=searchbox]');
   await browser('press', 'Escape');
   await browser('wait', '--fn', "!document.querySelector('.routine-habits-panel')");
   await browser('screenshot', resolve(artifacts, 'routines-multiselect.png'));
-  await browser('click', '.routine-card:last-child .habit-picker > button');
+  await browser('click', '.routine-card:last-child .habit-picker > button:first-of-type');
   await browser('wait', '--fn', "(() => { const items=document.querySelectorAll('.routine-card:last-child .habit-list li'); return items.length===2 && items[0].textContent.includes('Przeczytać kilka stron') && items[1].textContent.includes('Rozciąganie'); })()");
-  await browser('click', '.routine-card:last-child .routine-heading > button');
+  await browser('click', '.routine-card:last-child .routine-actions button:last-child');
   await browser('wait', '[role=dialog]');
   await browser('click', '[role=dialog] .dialog-actions button:last-child');
   await browser('wait', '--fn', "![...document.querySelectorAll('.routine-card h2')].some(e=>e.textContent.trim()==='Rutyna E2E')");
@@ -235,6 +249,8 @@ try {
   await navigate('routines');
   await browser('wait', '--text', 'Rutyny');
   await browser('set', 'viewport', '320', '844');
+  await click('Dodaj nawyki do rutyny: Wieczór');
+  await browser('wait', '.routine-card:last-child p-multiselect');
   await browser('click', '.routine-card:last-child p-multiselect');
   await browser('wait', '.routine-habits-panel [role=option]');
   assert.equal(await read('document.documentElement.scrollWidth > innerWidth'), false, 'Routine picker must fit 320px');
@@ -271,6 +287,26 @@ try {
   );
   assert.equal(await read("document.querySelectorAll('button[role=checkbox]').length"), 2, 'A full demo reload resets the shared completion');
   await assertIsolated();
+
+  await browser('set', 'viewport', '1280', '633');
+  await browser('open', `${url}/demo/routines`);
+  await browser('wait', '--text', 'Poranek');
+  await browser('eval', "document.querySelector('.routine-list').scrollIntoView({ block: 'start', behavior: 'instant' })");
+  const routineDrag = await read(`(() => {
+    const handle = document.querySelector('.routine-drag-handle').getBoundingClientRect();
+    const target = document.querySelectorAll('.routine-card')[1].getBoundingClientRect();
+    return { x: handle.x + handle.width / 2, y: handle.y + handle.height / 2, targetY: target.y + target.height / 2 };
+  })()`);
+  await browser('mouse', 'move', String(routineDrag.x), String(routineDrag.y));
+  await browser('mouse', 'down');
+  await browser('mouse', 'move', String(routineDrag.x), String(routineDrag.targetY), '--steps', '16', '--duration', '450');
+  await browser('mouse', 'up');
+  await browser('wait', '--text', 'Zapisano kolejność rutyn.');
+  await browser('wait', '--fn', "document.querySelector('.routine-card h2')?.textContent.trim() === 'Wieczór'");
+  await click('Odśwież');
+  await browser('wait', '--fn', "document.querySelector('.routine-card h2')?.textContent.trim() === 'Wieczór'");
+  assert.equal(await read("document.querySelector('.routine-card .habit-list')?.textContent.includes('Stary nawyk')"), true);
+  await browser('screenshot', resolve(artifacts, 'routines-order.png'));
 
   await browser('eval', "localStorage.removeItem('auth_token')");
   for (const mode of ['', '?mode=register']) {

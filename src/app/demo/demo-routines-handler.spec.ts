@@ -19,6 +19,14 @@ describe('DemoRoutinesHandler', () => {
     TestBed.configureTestingModule({ providers: [DemoRoutinesStore, DemoRoutinesHandler] });
     handler = TestBed.inject(DemoRoutinesHandler);
   });
+  it('stores routine order locally and rejects invalid lists and stale accounts', () => {
+    const body = { habiticaUserId: 'demo-user', routineIds: ['routine-evening', 'routine-morning'] };
+    expect(send('PUT', '/api/routines/order', body)).toEqual({ routineIds: body.routineIds });
+    expect((send('GET', '/api/routines') as any).routines.map((item: any) => item.id)).toEqual(body.routineIds);
+    for (const invalid of [null, {}, { ...body, habiticaUserId: 'other' }, { habiticaUserId: 'demo-user' }, { ...body, routineIds: [1] }, { ...body, routineIds: [] }]) {
+      expectFailure(() => send('PUT', '/api/routines/order', invalid));
+    }
+  });
   it('reads, creates, updates, and deletes local routines', () => {
     expect((send('GET', '/api/routines') as any).routines.length).toBe(2);
     const created = (send('POST', '/api/routines', valid) as any).routine;

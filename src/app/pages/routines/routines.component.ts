@@ -6,6 +6,7 @@ import { FormFieldComponent } from '../../components/form-field/form-field.compo
 import { DialogModule } from 'primeng/dialog';
 import { FormsModule } from '@angular/forms';
 import { MultiSelectModule } from 'primeng/multiselect';
+import { CdkDrag, CdkDragHandle, CdkDropList, moveItemInArray } from '@angular/cdk/drag-drop';
 import { RoutinesResponse, RoutineItem, RoutinesService } from '../../services/routines.service';
 import { AuthService } from '../../services/auth.service';
 import { UserService } from '../../services/user.service';
@@ -13,7 +14,7 @@ import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-routines',
-  imports: [ButtonComponent, FormFieldComponent, DialogModule, FormsModule, MultiSelectModule],
+  imports: [ButtonComponent, FormFieldComponent, DialogModule, FormsModule, MultiSelectModule, CdkDrag, CdkDragHandle, CdkDropList],
   templateUrl: './routines.component.html',
   styleUrl: './routines.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -35,6 +36,7 @@ export class RoutinesComponent implements OnDestroy {
   protected readonly data = signal<RoutinesResponse | null>(null);
   protected readonly loading = signal(true);
   protected readonly saving = signal(false);
+  protected readonly ordering = signal(false);
   protected readonly busyIds = signal<ReadonlySet<string>>(new Set());
   protected readonly completingIds = signal<ReadonlySet<string>>(new Set());
   protected readonly error = signal('');
@@ -42,7 +44,9 @@ export class RoutinesComponent implements OnDestroy {
   protected readonly name = signal('');
   protected readonly nameError = signal('');
   protected readonly selectedHabitIds = signal<Record<string, string[]>>({});
+  protected readonly addingHabitIds = signal<Record<string, boolean>>({});
   protected readonly drafts = signal<Record<string, string>>({});
+  protected readonly editingIds = signal<Record<string, boolean>>({});
   protected readonly renameErrors = signal<Record<string, string>>({});
   protected readonly pendingDelete = signal<RoutineItem | null>(null);
   protected readonly availableHabits = computed(() => this.data()?.habits.filter((habit) => habit.available) ?? []);
@@ -122,6 +126,7 @@ export class RoutinesComponent implements OnDestroy {
   }
   private invalidateAndLoad(): void {
     this.generation++; this.completionGeneration++; this.readSubscription?.unsubscribe(); this.requestInFlight = false; this.refreshQueued = false;
+    this.editingIds.set({}); this.drafts.set({}); this.renameErrors.set({}); this.addingHabitIds.set({}); this.ordering.set(false);
     this.data.set(null); this.selectedHabitIds.set({}); this.completingIds.set(new Set()); this.busyIds.set(new Set()); this.saving.set(false); this.pendingDelete.set(null); this.load();
   }
   private connectLifecycle(): void {
@@ -155,6 +160,14 @@ export class RoutinesComponent implements OnDestroy {
   protected setSelectedHabits(routine: RoutineItem, ids: string[]): void {
     this.selectedHabitIds.update((selected) => ({ ...selected, [routine.id]: ids }));
   }
+  protected startAddingHabits(routine: RoutineItem): void {
+    this.setSelectedHabits(routine, []);
+    this.addingHabitIds.update((ids) => ({ ...ids, [routine.id]: true }));
+  }
+  protected cancelAddingHabits(routine: RoutineItem): void {
+    this.setSelectedHabits(routine, []);
+    this.addingHabitIds.update((ids) => ({ ...ids, [routine.id]: false }));
+  }
   protected setDraft(id: string, value: string): void {
     this.drafts.update((drafts) => ({ ...drafts, [id]: value }));
     this.renameErrors.update((errors) => ({ ...errors, [id]: '' }));
@@ -162,10 +175,20 @@ export class RoutinesComponent implements OnDestroy {
   protected routineName(routine: RoutineItem): string { return this.drafts()[routine.id] ?? routine.name; }
   protected renameError(id: string): string { return this.renameErrors()[id] ?? ''; }
 
+  protected startEdit(routine: RoutineItem): void {
+    this.setDraft(routine.id, routine.name);
+    this.editingIds.update((ids) => ({ ...ids, [routine.id]: true }));
+  }
+
+  protected cancelEdit(routine: RoutineItem): void {
+    this.setDraft(routine.id, routine.name);
+    this.editingIds.update((ids) => ({ ...ids, [routine.id]: false }));
+  }
+
   protected create(): void {
     const data = this.data();
     const name = this.name().trim();
-    if (!data?.integration.habiticaUserId || this.saving()) return;
+    if (!data?.integration.habiticaUserId || this.saving() || this.ordering()) return;
     if (!name) { this.nameError.set('Podaj nazwę rutyny.'); return; }
     this.saving.set(true);
     this.error.set('');
@@ -186,7 +209,9 @@ export class RoutinesComponent implements OnDestroy {
       this.renameErrors.update((errors) => ({ ...errors, [routine.id]: 'Podaj nazwę rutyny.' }));
       return;
     }
-    this.save(routine, nextName, routine.habitIds);
+    this.save(routine, nextName, routine.habitIds, () => {
+      this.editingIds.update((ids) => ({ ...ids, [routine.id]: false }));
+    });
   }
 
   protected addSelectedHabits(routine: RoutineItem): void {
@@ -199,7 +224,7 @@ export class RoutinesComponent implements OnDestroy {
     );
     if (!additions.length) return;
     this.save(routine, routine.name, [...routine.habitIds, ...additions], () => {
-      this.selectedHabitIds.update((selected) => ({ ...selected, [routine.id]: [] }));
+      this.cancelAddingHabits(routine);
     });
   }
 
@@ -207,12 +232,35 @@ export class RoutinesComponent implements OnDestroy {
     this.save(routine, routine.name, routine.habitIds.filter((id) => id !== habitId));
   }
 
-  protected move(routine: RoutineItem, index: number, direction: -1 | 1): void {
-    const next = index + direction;
-    if (next < 0 || next >= routine.habitIds.length) return;
+  protected reorder(routine: RoutineItem, from: number, to: number): void {
+    if (from < 0 || from >= routine.habitIds.length || to < 0 || to >= routine.habitIds.length || from === to) return;
     const ids = [...routine.habitIds];
-    [ids[index], ids[next]] = [ids[next], ids[index]];
+    moveItemInArray(ids, from, to);
     this.save(routine, routine.name, ids);
+  }
+
+  protected reorderRoutines(from: number, to: number): void {
+    const current = this.data();
+    const userId = current?.integration.habiticaUserId;
+    if (!current || !userId || this.ordering() || this.saving() || this.busyIds().size > 0) return;
+    if (from < 0 || from >= current.routines.length || to < 0 || to >= current.routines.length || from === to) return;
+    const routineIds = current.routines.map(routine => routine.id);
+    moveItemInArray(routineIds, from, to);
+    this.ordering.set(true); this.error.set('');
+    const generation = this.generation;
+    this.service.reorderRoutines(userId, routineIds).subscribe({
+      next: (result) => {
+        if (generation !== this.generation) return;
+        const ranks = new Map(result.routineIds.map((id, index) => [id, index]));
+        this.data.update(data => data ? { ...data, routines: [...data.routines].sort((a, b) =>
+          (ranks.get(a.id) ?? ranks.size) - (ranks.get(b.id) ?? ranks.size)) } : data);
+        this.ordering.set(false); this.notice.set('Zapisano kolejność rutyn.');
+      },
+      error: () => {
+        if (generation !== this.generation) return;
+        this.ordering.set(false); this.error.set('Nie udało się zapisać kolejności. Odśwież rutyny i spróbuj ponownie.');
+      },
+    });
   }
 
   protected askDelete(routine: RoutineItem): void { this.pendingDelete.set(routine); }
@@ -220,7 +268,7 @@ export class RoutinesComponent implements OnDestroy {
   protected confirmDelete(): void {
     const routine = this.pendingDelete();
     const userId = this.data()?.integration.habiticaUserId;
-    if (!routine || !userId || this.busyIds().has(routine.id)) return;
+    if (!routine || !userId || this.isBusy(routine.id)) return;
     this.setBusy(routine.id, true);
     this.error.set('');
     const generation = this.generation;
@@ -243,12 +291,12 @@ export class RoutinesComponent implements OnDestroy {
   }
   protected zeroAvailable(routine: RoutineItem): boolean { return !routine.habitIds.some((id) => this.habitAvailable(id)); }
   protected matchingHabits(routine: RoutineItem) { return this.availableHabits().filter((habit) => !routine.habitIds.includes(habit.id)); }
-  protected isBusy(id: string): boolean { return this.busyIds().has(id); }
+  protected isBusy(id: string): boolean { return this.ordering() || this.busyIds().has(id); }
   protected hasIntegration(): boolean { return this.data()?.integration.configured ?? false; }
 
   private save(routine: RoutineItem, name: string, habitIds: string[], onSaved?: () => void): void {
     const userId = this.data()?.integration.habiticaUserId;
-    if (!userId || this.busyIds().has(routine.id)) return;
+    if (!userId || this.isBusy(routine.id)) return;
     this.setBusy(routine.id, true); this.error.set('');
     const generation = this.generation;
     this.service.updateRoutine(routine.id, { habiticaUserId: userId, name, habitIds }).subscribe({

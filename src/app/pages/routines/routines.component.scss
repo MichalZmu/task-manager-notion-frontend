@@ -15,11 +15,21 @@ input:focus-visible { outline: 3px solid color-mix(in srgb, var(--focus-ring) 35
 .routine-list { display: grid; gap: var(--space-6); }
 .routine-heading { align-items: start; flex-wrap: wrap; }
 .routine-heading h2 { overflow-wrap: anywhere; }
+.routine-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.routine-title { display: flex; align-items: start; gap: var(--space-2); min-width: 0; }
+.routine-card.cdk-drag-preview { box-sizing: border-box; }
+.routine-card.cdk-drag-placeholder { opacity: .3; }
 .progress { margin: var(--space-2) 0 0; color: var(--text-muted); font: var(--type-small); }
 .save-status { margin: var(--space-3) 0; color: var(--text-highlight); font: var(--type-small); }
 .rename-row { align-items: end; margin-block: var(--space-4); }
 .habit-list { list-style: none; padding: 0; margin: var(--space-4) 0; }
-.habit-list li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) 0; border-bottom: 1px solid var(--border-soft); }
+.habit-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) 0; }
+.habit-list li:not(:last-child) { border-bottom: 1px solid var(--border-soft); }
+.habit-drag-handle, .routine-drag-handle { cursor: grab; touch-action: none; flex-shrink: 0; }
+.habit-drag-handle:active, .routine-drag-handle:active { cursor: grabbing; }
+.habit-drag-handle:disabled, .routine-drag-handle:disabled { cursor: default; }
+.habit-row.cdk-drag-preview { box-sizing: border-box; list-style: none; background: var(--bg-surface); border-radius: var(--radius-field); box-shadow: var(--shadow-sm); }
+.habit-row.cdk-drag-placeholder { opacity: .3; }
 .habit-copy, .habit-actions { display: flex; align-items: center; gap: var(--space-2); }
 .habit-copy { min-width: 0; overflow-wrap: anywhere; }
 .habit-actions { flex-wrap: wrap; justify-content: end; }
@@ -38,6 +48,6 @@ input:focus-visible { outline: 3px solid color-mix(in srgb, var(--focus-ring) 35
   .create-panel, .routine-card, .state-panel { padding: var(--space-4); }
   .create-panel form, .rename-row { align-items: stretch; flex-direction: column; }
   .create-panel form button, .rename-row button, .routine-heading > button { width: 100%; }
-  .habit-list li { align-items: stretch; flex-direction: column; }
+  .habit-row { align-items: stretch; flex-direction: column; }
   .habit-actions { justify-content: start; }
 }

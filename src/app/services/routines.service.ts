@@ -53,6 +53,12 @@ export class RoutinesService {
     });
   }
 
+  reorderRoutines(habiticaUserId: string, routineIds: string[]): Observable<{ routineIds: string[] }> {
+    return this.http.put<{ routineIds: string[] }>(`${this.apiUrl}/api/routines/order`, { habiticaUserId, routineIds }, {
+      headers: { Authorization: `Bearer ${this.auth.getToken()}` },
+    });
+  }
+
   completeHabit(habitId: string, input: RoutineCompletionInput): Observable<RoutineCompletionResponse> {
     return this.http.post<RoutineCompletionResponse>(`${this.apiUrl}/api/routines/habits/${encodeURIComponent(habitId)}/complete`, input, {
       headers: { Authorization: `Bearer ${this.auth.getToken()}` },
