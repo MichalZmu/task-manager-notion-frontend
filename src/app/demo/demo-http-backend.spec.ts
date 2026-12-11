@@ -42,6 +42,7 @@ describe('DemoHttpBackend', () => {
     expect((await body('GET', root)).board.columns.length).toBe(3);
     expect((await body('GET', `${root}/fields`)).fields.length).toBe(1);
     expect((await body('GET', '/api/day-plan')).habiticaConfigured).toBeTrue();
+    expect((await body('GET', '/api/user/openai')).generationEnabled).toBeFalse();
     const priority = store.board.cards[0].id;
     expect(
       (await body('PUT', '/api/day-plan/priority', { source: 'own', id: priority, pinned: true }))

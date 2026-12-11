@@ -23,6 +23,7 @@ export class TaskProgressService {
   private taskId = '';
   private limit = 3;
   readonly contextRevision = signal(0);
+  readonly entriesRevision = signal(0);
   readonly task = signal<ProgressPage['task'] | null>(null);
   readonly entries = signal<ProgressEntry[]>([]);
   readonly nextCursor = signal<string | null>(null);
@@ -202,6 +203,7 @@ export class TaskProgressService {
         if (!this.current(epoch, taskId, token)) return;
         this.pending.set(false);
         this.notice.set(notice);
+        this.entriesRevision.update((value) => value + 1);
         done();
         this.load(false, result.entry);
       },

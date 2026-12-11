@@ -1,0 +1,189 @@
+<section class="ai-return" [attr.aria-label]="'Pomóż mi wrócić do zadania'">
+  <header class="header">
+    <div>
+      <p class="eyebrow">Kontekst zadania</p>
+      <h3>Pomóż mi wrócić</h3>
+    </div>
+    <button
+      appButton="text"
+      type="button"
+      (click)="store.load()"
+      [disabled]="store.loading() || store.pending()"
+    >
+      Odśwież analizę
+    </button>
+  </header>
+  @if (prefix === '/demo') {
+    <p class="notice">Przykład demonstracyjny — bez wywoływania OpenAI.</p>
+  }
+  @if (store.loading()) {
+    <p role="status" aria-live="polite">Wczytywanie podsumowania…</p>
+  }
+  @if (store.pending() || store.response()?.generating) {
+    <p role="status" aria-live="polite">
+      Przygotowuję podsumowanie. Możesz nadal przeglądać dziennik.
+    </p>
+  }
+  @if (store.error()) {
+    <p class="notice error" role="alert">{{ store.error() }}</p>
+  }
+  @if (store.unavailable()) {
+    <p class="muted">Analiza lub zadanie nie są obecnie dostępne.</p>
+  } @else {
+    @if (store.response()?.result; as result) {
+      <div class="meta">
+        <span>Wygenerowano {{ timestamp(result.generatedAt) }}</span>
+        @if (store.response()?.freshness === 'stale') {
+          <strong class="state">Nieaktualne — zadanie lub dziennik zmieniły się od analizy.</strong>
+        }
+        @if (store.response()?.freshness === 'unknown') {
+          <strong class="state">Nie udało się potwierdzić aktualności.</strong>
+        }
+      </div>
+      <div class="summary-grid">
+        <section>
+          <h4>Gdzie skończyłeś</h4>
+          @for (fact of result.facts; track $index) {
+            <div class="fact">
+              <p>{{ fact.text }}</p>
+              <div class="sources">
+                @for (ref of fact.sourceRefs; track $index) {
+                  <button
+                    appButton="link"
+                    type="button"
+                    (click)="openSource($event, ref)"
+                    [attr.aria-controls]="'ai-source-' + taskId()"
+                  >
+                    {{ ref.type === 'task' ? 'Opis zadania' : 'Zobacz wpis' }}
+                  </button>
+                }
+              </div>
+            </div>
+          } @empty {
+            <p class="muted">Wpisy nie wskazują jednoznacznie miejsca zakończenia pracy.</p>
+          }
+        </section>
+        <section>
+          <h4>Co pozostało otwarte</h4>
+          @for (fact of result.openItems; track $index) {
+            <div class="fact">
+              <p>{{ fact.text }}</p>
+              <div class="sources">
+                @for (ref of fact.sourceRefs; track $index) {
+                  <button
+                    appButton="link"
+                    type="button"
+                    (click)="openSource($event, ref)"
+                    [attr.aria-controls]="'ai-source-' + taskId()"
+                  >
+                    {{ ref.type === 'task' ? 'Opis zadania' : 'Zobacz wpis' }}
+                  </button>
+                }
+              </div>
+            </div>
+          } @empty {
+            <p class="muted">
+              Wpisy nie wskazują otwartych spraw. Nie oznacza to braku dalszej pracy.
+            </p>
+          }
+        </section>
+      </div>
+      @if (result.nextStep; as next) {
+        <section class="next-step">
+          <p class="eyebrow">Sugestia</p>
+          <h4>Proponowany następny krok</h4>
+          <p>{{ next.text }}</p>
+          <div class="sources">
+            @for (ref of next.sourceRefs; track $index) {
+              <button
+                appButton="link"
+                type="button"
+                (click)="openSource($event, ref)"
+                [attr.aria-controls]="'ai-source-' + taskId()"
+              >
+                {{ ref.type === 'task' ? 'Opis zadania' : 'Zobacz wpis' }}
+              </button>
+            }
+          </div>
+        </section>
+      } @else {
+        <p class="muted">Za mało informacji, aby zaproponować następny krok.</p>
+      }
+      <div class="meta">
+        @if (result.coverage.totalCount) {
+          <p>
+            Na podstawie {{ result.coverage.selectedCount }} z
+            {{ result.coverage.totalCount }} wpisów · {{ dateLabel(result.coverage.fromDate) }}–{{
+              dateLabel(result.coverage.toDate)
+            }}.
+          </p>
+        }
+        @if (result.coverage.truncated) {
+          <p>Analiza obejmuje tylko wybrane ostatnie wpisy.</p>
+        }
+        @for (limitation of result.limitations; track $index) {
+          <p>{{ limitation }}</p>
+        }
+      </div>
+      <button
+        class="remove"
+        appButton="text"
+        type="button"
+        (click)="confirmRemove($event)"
+        [disabled]="store.pending() || store.loading()"
+      >
+        Usuń podsumowanie
+      </button>
+    } @else if (!store.loading()) {
+      <p class="muted">
+        Po przerwie zobacz krótkie przypomnienie ostatniej pracy i sugestię kolejnego kroku.
+      </p>
+    }
+    @if (store.settings() && !store.settings()?.configured) {
+      <p>
+        <a [routerLink]="prefix + '/settings'">Dodaj własny klucz OpenAI w ustawieniach</a>, aby
+        generować analizy.
+      </p>
+    }
+    @if (store.settings() && !store.settings()?.generationEnabled) {
+      <p class="muted">Generowanie jest obecnie wyłączone. Zapisane wyniki można nadal odczytać.</p>
+    }
+    <button
+      appButton="primary"
+      type="button"
+      (click)="store.generate()"
+      [disabled]="
+        store.loading() ||
+        store.pending() ||
+        !store.settings()?.configured ||
+        !store.settings()?.generationEnabled ||
+        !!store.response()?.generating
+      "
+    >
+      {{ store.response()?.result ? 'Wygeneruj ponownie' : 'Pomóż mi wrócić' }}
+    </button>
+  }
+  @if (store.sourceLoading() || store.source() || store.sourceError()) {
+    <aside
+      class="source-panel"
+      data-ai-source
+      tabindex="-1"
+      role="region"
+      aria-label="Źródło analizy"
+      [id]="'ai-source-' + taskId()"
+    >
+      <button appButton="text" type="button" (click)="closeSource()">Zamknij źródło</button>
+      @if (store.sourceLoading()) {
+        <p role="status">Wczytywanie źródła…</p>
+      }
+      @if (store.sourceError()) {
+        <p class="error" role="alert">{{ store.sourceError() }}</p>
+      }
+      @if (store.source(); as source) {
+        <h4>{{ source.title }}</h4>
+        <p class="source-text">{{ source.text || 'Brak dodatkowego opisu w tym źródle.' }}</p>
+      }
+    </aside>
+  }
+  <p-confirmpopup />
+</section>

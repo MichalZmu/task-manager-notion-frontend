@@ -1,3 +1,4 @@
+import { AiApiService } from '../services/ai-api.service';
 import { HttpBackend } from '@angular/common/http';
 import { demoRoutes } from './demo.routes';
 import { DemoHttpBackend } from './demo-http-backend';
@@ -22,7 +23,10 @@ describe('demoRoutes', () => {
     expect(shell.providers).toContain(DemoFocusHandler);
     expect(shell.providers).toContain(StatisticsLayoutService);
     expect(shell.providers).toContain(RoutinesService);
-    expect(shell.providers).toContain(jasmine.objectContaining({ provide: DEMO_FOCUS_SEED, useValue: true }));
+    expect(shell.providers).toContain(AiApiService);
+    expect(shell.providers).toContain(
+      jasmine.objectContaining({ provide: DEMO_FOCUS_SEED, useValue: true }),
+    );
     expect(shell.providers).toContain(
       jasmine.objectContaining({ provide: HttpBackend, useClass: DemoHttpBackend }),
     );
@@ -43,8 +47,12 @@ describe('demoRoutes', () => {
     expect(await board?.loadComponent?.()).toBeTruthy();
     expect(await habitica?.loadComponent?.()).toBeTruthy();
     expect(await journal?.loadComponent?.()).toBeTruthy();
-    expect(await shell.children?.find((route) => route.path === 'statistics')?.loadComponent?.()).toBeTruthy();
-    expect(await shell.children?.find((route) => route.path === 'routines')?.loadComponent?.()).toBeTruthy();
+    expect(
+      await shell.children?.find((route) => route.path === 'statistics')?.loadComponent?.(),
+    ).toBeTruthy();
+    expect(
+      await shell.children?.find((route) => route.path === 'routines')?.loadComponent?.(),
+    ).toBeTruthy();
     const canLeave = board?.canDeactivate?.[0] as (value: {
       saveBeforeLeaving: () => boolean;
     }) => boolean;

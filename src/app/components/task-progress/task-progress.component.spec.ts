@@ -1,3 +1,6 @@
+import { Component, input } from '@angular/core';
+import { By } from '@angular/platform-browser';
+import { TaskResumptionComponent } from '../task-resumption/task-resumption.component';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -9,6 +12,12 @@ import { UserService } from '../../services/user.service';
 import { ProgressEntry, ProgressPage } from '../../models/task-progress.model';
 import { environment } from '../../../environments/environment';
 import { warsawDate } from '../../utils/habitica-date';
+
+@Component({ selector: 'app-task-resumption', template: '' })
+class ResumptionStub {
+  readonly taskId = input.required<string>();
+  readonly revision = input(0);
+}
 
 describe('Task progress journal', () => {
   let fixture: ComponentFixture<TaskProgressComponent>;
@@ -66,7 +75,12 @@ describe('Task progress journal', () => {
         },
         { provide: UserService, useValue: { integrationChanges$: integrationChanges } },
       ],
-    }).compileComponents();
+    })
+      .overrideComponent(TaskProgressComponent, {
+        remove: { imports: [TaskResumptionComponent] },
+        add: { imports: [ResumptionStub] },
+      })
+      .compileComponents();
     http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(TaskProgressComponent);
     fixture.componentRef.setInput('taskId', taskId);
@@ -151,6 +165,14 @@ describe('Task progress journal', () => {
     await render();
     expect(fixture.nativeElement.querySelector('form')).toBeNull();
     expect(fixture.nativeElement.textContent).toContain('Nowy krok');
+    const summary = fixture.debugElement.query(By.directive(ResumptionStub))
+      .componentInstance as ResumptionStub;
+    expect(summary.taskId()).toBe(taskId);
+    expect(summary.revision()).toBe(
+      fixture.componentInstance.store.contextRevision() +
+        fixture.componentInstance.store.entriesRevision(),
+    );
+    expect(fixture.componentInstance.store.entriesRevision()).toBe(1);
   });
 
   it('edits the date and clears optional time using the same form', async () => {
