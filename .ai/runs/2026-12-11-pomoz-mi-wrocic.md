@@ -1,7 +1,7 @@
 # Pomóż mi wrócić — task-manager-notion-frontend
 
 Source doc: .ai/specs/2026-12-11-pomoz-mi-wrocic.md
-Status: in-progress
+Status: complete
 Claim-Run: b334951b-0593-475d-95b4-8a7628c9a7a5
 Engine: om-auto-create-pr (steps: 12, --loop: no)
 
@@ -52,3 +52,5 @@ Companion PR: https://github.com/MichalZmu/task-manager-notion/pull/2
 Full configured validation passed in both repositories; all-source unit coverage is 100% in all four metrics. The real API + isolated MongoDB replica set browser scenario passed (`test-results/e2e/result.json`), including key settings, explicit generation, reload, sources, mobile layout and confirmed deletion. Standalone demo passed (`test-results/demo/result.json`) with external API traffic blocked. The local E2E used `--memory`; CI uses its normal Docker environment. Real-model quality pilot is NOT performed; operator handoff is documented and generation remains OFF.
 
 Capability archive and operator runbook are included. Review/evidence publication and final hosted CI confirmation follow.
+
+Implementation is complete. Draft PR and needs-qa remain by operator preference; independent maintainer review, human QA and the real-model pilot are not granted by this run. Hosted CI and read-only visual evidence are reported on the PR.
