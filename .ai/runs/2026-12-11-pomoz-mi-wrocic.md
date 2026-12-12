@@ -43,6 +43,12 @@ Companion PR: https://github.com/MichalZmu/task-manager-notion/pull/2
 
 ### Phase P4: Dostarczenie
 
-- [ ] P4.1 Full validation and companion E2E
-- [ ] P4.2 Operator docs and quality pilot handoff
-- [ ] P4.3 Archive capability Delta
+- [x] P4.1 Full validation and companion E2E
+- [x] P4.2 Operator docs and quality pilot handoff
+- [x] P4.3 Archive capability Delta
+
+## Delivery evidence
+
+Full configured validation passed in both repositories; all-source unit coverage is 100% in all four metrics. The real API + isolated MongoDB replica set browser scenario passed (`test-results/e2e/result.json`), including key settings, explicit generation, reload, sources, mobile layout and confirmed deletion. Standalone demo passed (`test-results/demo/result.json`) with external API traffic blocked. The local E2E used `--memory`; CI uses its normal Docker environment. Real-model quality pilot is NOT performed; operator handoff is documented and generation remains OFF.
+
+Capability archive and operator runbook are included. Review/evidence publication and final hosted CI confirmation follow.
