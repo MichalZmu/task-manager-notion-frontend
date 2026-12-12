@@ -1,3 +1,4 @@
+import { AiSettingsComponent } from '../../components/ai-settings/ai-settings.component';
 import { FormFieldComponent } from '../../components/form-field/form-field.component';
 import { GoogleAccountComponent } from '../../components/google-sign-in/google-account.component';
 import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
@@ -9,7 +10,7 @@ import { ProductivityService } from '../../services/productivity.service';
 
 @Component({
   selector: 'app-settings',
-  imports: [ButtonModule, GoogleAccountComponent, FormFieldComponent],
+  imports: [ButtonModule, GoogleAccountComponent, FormFieldComponent, AiSettingsComponent],
   templateUrl: './settings.component.html',
   styleUrl: './settings.component.scss',
 })

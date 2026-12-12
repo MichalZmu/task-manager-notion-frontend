@@ -1,3 +1,4 @@
+import { AiReadResponse } from '../models/ai-resumption.model';
 import { HttpErrorResponse, HttpRequest } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { HabiticaTask, HabiticaTodoInput } from '../models/habitica.model';
@@ -5,12 +6,21 @@ import { ProgressEntry, ProgressInput, ProgressPage } from '../models/task-progr
 import { PreferencesPatch } from '../models/productivity.model';
 import { DemoHabiticaStore } from './demo-habitica.store';
 import { warsawDate } from '../utils/habitica-date';
-import { defaultStatisticsLayout, normalizeStatisticsLayout, type StatisticsLayout } from '../models/statistics-layout.model';
+import {
+  defaultStatisticsLayout,
+  normalizeStatisticsLayout,
+  type StatisticsLayout,
+} from '../models/statistics-layout.model';
 
 @Injectable()
 export class DemoHabiticaHandler {
   private readonly store = inject(DemoHabiticaStore);
   handle(request: HttpRequest<unknown>, path: string, params: URLSearchParams): unknown {
+    if (path === '/api/user/openai') {
+      if (request.method === 'GET')
+        return { configured: true, updatedAt: null, generationEnabled: false };
+      throw this.badRequest(request);
+    }
     if (path === '/api/habitica/tasks/todo-options' && request.method === 'GET')
       return {
         tags: [
@@ -48,8 +58,11 @@ export class DemoHabiticaHandler {
     }
     if (path === '/api/habitica/history' && request.method === 'GET')
       return this.store.historyPage(
-        params.get('type') ?? '', Number(params.get('limit')) || 50,
-        params.get('start') ?? '', params.get('end') ?? '', params.get('cursor'),
+        params.get('type') ?? '',
+        Number(params.get('limit')) || 50,
+        params.get('start') ?? '',
+        params.get('end') ?? '',
+        params.get('cursor'),
       );
     if (path === '/api/habitica/history/summary' && request.method === 'GET')
       return this.store.historySummary(params.get('start') ?? '', params.get('end') ?? '');
@@ -122,9 +135,61 @@ export class DemoHabiticaHandler {
       task.priority = priority;
       return { id, priority };
     }
+    if (action === 'resumption' || action === 'resumption/task')
+      return this.resumption(request, task, action);
     if (action === 'progress' || action.startsWith('progress/'))
       return this.progress(request, task, action, params);
     throw this.notFound(request);
+  }
+  private readonly removedSummaries = new Set<string>();
+  private resumption(
+    request: HttpRequest<unknown>,
+    task: HabiticaTask,
+    action: string,
+  ): AiReadResponse | unknown {
+    if (task.type !== 'todo') throw this.notFound(request);
+    if (action === 'resumption/task' && request.method === 'GET')
+      return { task: { name: task.text, notes: task.notes } };
+    if (action === 'resumption' && request.method === 'DELETE') {
+      this.removedSummaries.add(task.id);
+      return null;
+    }
+    if (action !== 'resumption' || request.method !== 'GET') throw this.badRequest(request);
+    if (this.removedSummaries.has(task.id))
+      return { result: null, freshness: 'none', checkedAt: null, generating: false };
+    const today = warsawDate()!;
+    return {
+      freshness: 'current',
+      checkedAt: null,
+      generating: false,
+      result: {
+        schemaVersion: 1,
+        summaryId: 'demo-summary',
+        generatedAt: `${today}T10:00:00.000Z`,
+        model: 'demo',
+        promptVersion: 'demo',
+        selectorVersion: 'demo',
+        facts: [
+          {
+            text: 'W opisie zadania zapisano zakres pracy. To przykładowe podsumowanie, nie wynik analizy AI.',
+            sourceRefs: [{ type: 'task' }],
+          },
+        ],
+        openItems: [],
+        nextStep: {
+          text: 'Przejrzyj opis i wybierz pierwszy niedokończony krok.',
+          sourceRefs: [{ type: 'task' }],
+        },
+        limitations: ['Statyczny przykład demonstracyjny na podstawie opisu zadania.'],
+        coverage: {
+          selectedCount: 0,
+          totalCount: 0,
+          fromDate: today,
+          toDate: today,
+          truncated: false,
+        },
+      },
+    };
   }
   private progress(
     request: HttpRequest<unknown>,
@@ -137,6 +202,11 @@ export class DemoHabiticaHandler {
     const pathId = action.slice('progress/'.length);
     const method = request.method;
     if (method === 'GET') {
+      if (pathId) {
+        const entry = entries.find((item) => item.id === decodeURIComponent(pathId));
+        if (!entry) throw this.notFound(request);
+        return { entry: this.store.clone(entry) };
+      }
       const limit = Math.max(1, Math.min(20, Number(params.get('limit')) || 3));
       const cursor = params.get('cursor');
       const ordered = this.orderProgress(entries);

@@ -1,3 +1,4 @@
+import { AiApiService } from '../services/ai-api.service';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpBackend } from '@angular/common/http';
 import type { Routes } from '@angular/router';
@@ -41,6 +42,7 @@ export const demoRoutes: Routes = [
       { provide: AuthService, useClass: DemoAuthService },
       MyTasksService,
       UserService,
+      AiApiService,
       DayPlanService,
       ProductivityService,
       HabticiaTasksService,

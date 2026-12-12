@@ -1,3 +1,4 @@
+import { TaskResumptionComponent } from '../task-resumption/task-resumption.component';
 import { NgTemplateOutlet } from '@angular/common';
 import {
   afterNextRender,
@@ -32,6 +33,7 @@ import { APP_ROUTE_PREFIX } from '../../config/app-route-prefix';
   selector: 'app-task-progress',
   imports: [
     NgTemplateOutlet,
+    TaskResumptionComponent,
     ButtonComponent,
     RouterLink,
     ProgressEntryFormComponent,

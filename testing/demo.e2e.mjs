@@ -102,6 +102,16 @@ try {
   await browser('set', 'viewport', '1280', '900');
   await browser('open', `${url}/demo`);
   await browser('wait', '--text', 'Przygotować plan tygodnia');
+  await browser('open', `${url}/demo/habitica-tasks/5d5f00aa-63dd-4a1a-8dbe-000000000001/progress`);
+  await browser('wait', '--text', 'Przykład demonstracyjny — bez wywoływania OpenAI.');
+  await browser('wait', '--text', 'Proponowany następny krok');
+  assert.equal(await read("document.querySelector('app-task-resumption button[appButton=primary]').disabled"), true);
+  await browser('click', 'app-task-resumption .sources button');
+  await browser('wait', '[data-ai-source]');
+  assert.ok((await browser('get', 'text', '[data-ai-source]')).includes('Dopracować historię produktu'));
+  await browser('screenshot', resolve(artifacts, 'ai-demo.png'));
+  await browser('open', `${url}/demo`);
+  await browser('wait', '--text', 'Przygotować plan tygodnia');
   await browser(
     'eval',
     `localStorage.setItem('auth_token', JSON.stringify({token:'existing-account-fixture',expirationTime:'2099-01-01T00:00:00Z'}))`,

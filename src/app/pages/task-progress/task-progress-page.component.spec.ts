@@ -40,6 +40,18 @@ describe('Task progress page routing', () => {
       ],
     }).compileComponents();
     const http = TestBed.inject(HttpTestingController);
+    const flushAiReads = () => {
+      for (const request of http.match(
+        (req) => req.url.endsWith('/openai') || req.url.endsWith('/resumption'),
+      )) {
+        if (!request.cancelled)
+          request.flush(
+            request.request.url.endsWith('/openai')
+              ? { configured: false, updatedAt: null, generationEnabled: false }
+              : { result: null, freshness: 'none', checkedAt: null, generating: false },
+          );
+      }
+    };
     const first = 'e98ef1ab-8f68-4d30-83c5-a0c325a6f843';
     const second = 'e98ef1ab-8f68-4d30-83c5-a0c325a6f844';
     const harness = await RouterTestingHarness.create(`/habitica-tasks/${first}/progress`);
@@ -51,6 +63,7 @@ describe('Task progress page routing', () => {
         nextCursor: null,
       });
     harness.detectChanges();
+    flushAiReads();
     expect(harness.routeNativeElement?.textContent).toContain('Ukończone zadanie');
     expect(harness.routeNativeElement?.querySelector('.add-progress')).not.toBeNull();
     await harness.navigateByUrl(`/habitica-tasks/${second}/progress`);
@@ -62,6 +75,7 @@ describe('Task progress page routing', () => {
       nextCursor: null,
     });
     harness.detectChanges();
+    flushAiReads();
     expect(harness.routeNativeElement?.textContent).toContain('Drugie zadanie');
     http.verify();
   });

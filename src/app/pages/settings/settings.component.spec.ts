@@ -1,3 +1,5 @@
+import { Component } from '@angular/core';
+import { AiSettingsComponent } from '../../components/ai-settings/ai-settings.component';
 import { provideHttpClient } from '@angular/common/http';
 import { GoogleAuthService } from '../../services/google-auth.service';
 import { TestBed } from '@angular/core/testing';
@@ -5,6 +7,9 @@ import { of, Subject, throwError } from 'rxjs';
 import { SettingsComponent } from './settings.component';
 import { ProductivityService } from '../../services/productivity.service';
 import { UserService } from '../../services/user.service';
+
+@Component({ selector: 'app-ai-settings', template: '' })
+class AiSettingsStub {}
 
 describe('Productivity goal settings', () => {
   const goals = { dailyTarget: 3, todoTarget: 5, focusMinutesTarget: 90, consistencyDaysTarget: 5 };
@@ -20,6 +25,10 @@ describe('Productivity goal settings', () => {
       of({ integration: { configured: false, state: 'missing' } }),
     );
     user.getProductivityGoals.and.returnValue(of({ message: '', goals }));
+    TestBed.overrideComponent(SettingsComponent, {
+      remove: { imports: [AiSettingsComponent] },
+      add: { imports: [AiSettingsStub] },
+    });
     TestBed.configureTestingModule({
       imports: [SettingsComponent],
       providers: [

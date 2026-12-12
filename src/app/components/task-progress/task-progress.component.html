@@ -35,6 +35,13 @@
     </div>
   </header>
 
+  @if (store.task() && !store.unavailable()) {
+    <app-task-resumption
+      [taskId]="taskId()"
+      [revision]="store.contextRevision() + store.entriesRevision()"
+    />
+  }
+
   @if (store.notice()) {
     <p class="notice success" role="status">{{ store.notice() }}</p>
   }

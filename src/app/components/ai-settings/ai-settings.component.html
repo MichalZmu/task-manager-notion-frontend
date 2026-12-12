@@ -1,0 +1,99 @@
+<section class="ai-settings" aria-labelledby="ai-settings-title">
+  <header>
+    <p class="eyebrow">Pomoc przy powrocie do pracy</p>
+    <h2 id="ai-settings-title">OpenAI</h2>
+  </header>
+  @if (demo) {
+    <p>To przykład demonstracyjny. Nie podawaj prawdziwego klucza — demo nie łączy się z OpenAI.</p>
+  } @else {
+    <p>
+      Analizy korzystają z Twojego konta OpenAI API. Generowanie może naliczyć koszt. Opis zadania i
+      wybrane wpisy z dziennika trafią do OpenAI.
+    </p>
+    <p class="muted">
+      Klucz zapisujemy w postaci zaszyfrowanej. Po zapisaniu nie można go podejrzeć. Subskrypcja
+      ChatGPT nie zapewnia środków API.
+    </p>
+    @if (store.loading()) {
+      <p role="status" aria-live="polite">Wczytywanie ustawień OpenAI…</p>
+    }
+    @if (store.pending()) {
+      <p role="status" aria-live="polite">Zapisywanie ustawień OpenAI…</p>
+    }
+    @if (store.error()) {
+      <p class="notice error" role="alert">{{ store.error() }}</p>
+      <button
+        appButton="outlined"
+        type="button"
+        (click)="store.load()"
+        [disabled]="store.loading() || store.pending()"
+      >
+        Spróbuj ponownie
+      </button>
+    }
+    @if (store.notice()) {
+      <p class="notice" role="status">{{ store.notice() }}</p>
+    }
+    @if (store.unavailable()) {
+      <p>Ustawienia analiz AI nie są dostępne w tej wersji aplikacji.</p>
+    } @else {
+      @if (store.settings()?.configured) {
+        <p class="key-status">Klucz OpenAI jest zapisany.</p>
+      } @else {
+        <p class="muted">Nie zapisano klucza OpenAI.</p>
+      }
+      @if (store.settings() && !store.settings()?.generationEnabled) {
+        <p class="muted">
+          Generowanie analiz jest obecnie wyłączone. Zapisany klucz możesz nadal zmienić lub usunąć.
+        </p>
+      }
+      <form (ngSubmit)="store.save()">
+        <app-form-field
+          controlId="openai-api-key"
+          label="Nowy klucz OpenAI API"
+          hint="Wklej własny klucz. Zastąpi poprzedni zapis."
+          #field
+        >
+          <input
+            id="openai-api-key"
+            name="openai-api-key"
+            type="password"
+            autocomplete="off"
+            required
+            minlength="16"
+            maxlength="1024"
+            [ngModel]="store.keyDraft()"
+            (ngModelChange)="store.keyDraft.set($event)"
+            [attr.aria-describedby]="field.describedBy()"
+            [disabled]="store.loading() || store.pending()"
+          />
+        </app-form-field>
+        <div class="actions">
+          <button
+            appButton="primary"
+            type="submit"
+            [disabled]="
+              store.loading() ||
+              store.pending() ||
+              store.keyDraft().trim().length < 16 ||
+              store.keyDraft().trim().length > 1024
+            "
+          >
+            Zapisz klucz
+          </button>
+          @if (store.settings()?.configured) {
+            <button
+              appButton="danger"
+              type="button"
+              (click)="confirmRemove($event)"
+              [disabled]="store.loading() || store.pending()"
+            >
+              Usuń klucz
+            </button>
+          }
+        </div>
+      </form>
+    }
+  }
+  <p-confirmpopup />
+</section>

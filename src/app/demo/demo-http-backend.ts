@@ -74,6 +74,7 @@ export class DemoHttpBackend implements HttpBackend {
     if (
       path.startsWith('/api/habitica/') ||
       path === '/api/user/habitica' ||
+      path === '/api/user/openai' ||
       path === '/api/user/statistics-layout'
     )
       return this.habitica.handle(request, path, params);

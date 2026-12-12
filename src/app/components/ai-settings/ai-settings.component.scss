@@ -1,0 +1,59 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+.ai-settings {
+  display: grid;
+  gap: var(--space-4);
+  color: var(--text-main);
+}
+h2,
+p {
+  margin: 0;
+}
+p {
+  line-height: 1.6;
+}
+.eyebrow {
+  color: var(--color-primary);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.muted {
+  color: var(--text-muted);
+}
+form {
+  display: grid;
+  gap: var(--space-4);
+}
+input {
+  width: 100%;
+  min-width: 0;
+  padding: var(--space-3);
+  background: var(--bg-surface);
+  color: var(--text-main);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--border-radius);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+.notice {
+  padding: var(--space-3);
+  background: var(--bg-muted);
+  border-radius: var(--border-radius);
+}
+.error {
+  color: var(--text-danger-strong);
+}
+:is(input, button):focus-visible {
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+@media (max-width: 600px) {
+  .actions > * {
+    flex: 1 1 auto;
+  }
+}
