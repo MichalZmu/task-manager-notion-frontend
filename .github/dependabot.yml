@@ -1,0 +1,17 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      npm-patch:
+        patterns:
+          - '*'
+        update-types:
+          - patch
+      npm-minor:
+        patterns:
+          - '*'
+        update-types:
+          - minor

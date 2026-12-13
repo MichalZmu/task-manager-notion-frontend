@@ -10,9 +10,10 @@ const script = tokenCheck.split('        run: |\n')[1].replace(/^          /gm, 
 test('private backend checkout fails early with actionable instructions when the secret is absent', () => {
   const result = spawnSync('bash', ['-e', '-c', script], { env: {}, encoding: 'utf8' });
   assert.equal(result.status, 1);
-  assert.match(result.stdout, /::error::Set the E2E_COMPANION_TOKEN Actions secret/);
+  assert.match(result.stdout, /::error::Set E2E_COMPANION_TOKEN as an Actions secret for regular runs/);
+  assert.match(result.stdout, /as a Dependabot secret for Dependabot pull requests/);
   assert.match(result.stdout, /Contents: read/);
-  assert.match(result.stdout, /fork and Dependabot/);
+  assert.match(result.stdout, /Secrets are unavailable to pull requests from external forks/);
 });
 
 test('private backend checkout accepts a configured secret without printing it', () => {
