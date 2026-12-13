@@ -2,7 +2,7 @@
 
 Status planu — gotowy do implementacji. Uruchomienie auto-merge zależy od weryfikacji ustawień GitHuba i pełnego CI na PR-ze Dependabota.
 
-Status dostarczenia — **Etap 1/2 — zmiany lokalne zaakceptowane, odbiór na GitHubie oczekuje**. Rundy poprawek kodera — 0/2. Po publikacji konfiguracji na `main` odbiór A1 i A2 wymaga pierwszego rzeczywistego PR-a bota i dostępnego sekretu Dependabota. Etap 2 rozpoczyna się po potwierdzeniu pełnego CI na tym PR-ze.
+Status dostarczenia — **Etap 1/2 — konfiguracja opublikowana, odbiór pełnego CI oczekuje**. Rundy poprawek kodera — 0/2. Dependabot utworzył PR-y. Po dodaniu sekretu checkout prywatnego backendu przeszedł na PR-ze #5. Pełne CI wymaga ponownego wygenerowania aktualizacji na poprawionym lockfile. Etap 2 rozpoczyna się po potwierdzeniu pełnego CI. [Przebieg CI PR-a #5](https://github.com/MichalZmu/task-manager-notion-frontend/actions/runs/49108151160)
 
 Sprawdzenia etapu 1 — konfiguracja YAML zgodna z zaplanowanym harmonogramem i grupami, `check`, `lint`, `test:coverage` ze 100% pokrycia czterech metryk, `build` z walidacją artefaktu oraz `test:infra` (25/25) zakończone powodzeniem.
 
@@ -67,3 +67,11 @@ Jeśli build lub pomiar pokrycia przerwie się na macOS z objawem opisanym w dok
 - **Obserwacja** — GitHub wybiera magazyn sekretów na podstawie tego, kto uruchomił workflow. Oba magazyny mogą udostępniać ten sam klucz w kontekście `secrets`. [GitHub Docs — dostęp do sekretów](https://docs.github.com/en/code-security/reference/supply-chain-security/troubleshoot-dependabot/dependabot-on-actions)
 - **Rozstrzygnięcie** — W obu przypadkach CI używa `secrets.E2E_COMPANION_TOKEN`. Komunikat błędu wskazuje odpowiednie miejsca konfiguracji, a test infrastruktury sprawdza diagnostykę przy braku sekretu i brak wypisania jego wartości. [Workflow CI](../../.github/workflows/ci.yml) · [Test checkoutu backendu](../../testing/ci.test.mjs)
 - **Status** — zrealizowany w repozytorium. Konfiguracja GitHuba i odbiór E2E pozostają częścią T2.
+
+<a id="wniosek-w2"></a>
+### W2 — Typy Node 22 usuwają konflikt opcjonalnej zależności Vite
+
+- **Obszar i powiązanie** — npm / lockfile, T2.
+- **Obserwacja** — Główny manifest wskazywał typy Node 18. Vite wymagał opcjonalnego peera w wersji `^20.19.0 || >=22.12.0`, dlatego lockfile zawierał dodatkowe zagnieżdżone wpisy. Aktualizacja Dependabota usunęła zagnieżdżone `@types/node` i `undici-types`, po czym `npm ci` zgłaszał `EUSAGE`. [PR #5](https://github.com/MichalZmu/task-manager-notion-frontend/pull/5) · [Analogiczny błąd Dependabota](https://github.com/dependabot/dependabot-core/issues/15039)
+- **Rozstrzygnięcie** — Główny manifest deklaruje `@types/node` w zakresie `^22.12.0`. Zakres odpowiada Node 22 w CI i spełnia wymaganie Vite. Czysta instalacja przeszła przy Node 22.23.5 i npm 10.9.9 zarówno po zmianie typów, jak i po ponownej generacji aktualizacji `nock` i `postcss` za pomocą npm 11.21.3. [Manifest](../../package.json) · [Lockfile](../../package-lock.json)
+- **Status** — zrealizowany lokalnie. Odbiór pełnego CI na PR-ze bota pozostaje częścią T2.
