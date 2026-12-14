@@ -191,14 +191,18 @@ export class OwnCardDetailsComponent {
     this.changed();
   }
 
-  revealEditorMenu(event: FocusEvent) {
+  async revealEditorMenu(event: FocusEvent) {
     if (!(event.target instanceof HTMLElement)) return;
-    const menu = event.target.closest<HTMLElement>('.ce-popover--opened > .ce-popover__container');
+    const openMenu = '.ce-popover--opened > .ce-popover__container';
+    const menu = event.target.closest<HTMLElement>(openMenu);
     const scrollArea = menu?.closest<HTMLElement>('.details-body');
     if (!menu || !scrollArea) return;
 
     menu.style.setProperty('--editor-menu-space', `${scrollArea.clientHeight}px`);
-    menu.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    // Editor.js opens the menu with a shrunken, shifted keyframe. Measuring it mid-animation
+    // scrolls too little and leaves the bottom of the menu clipped by the drawer.
+    await Promise.allSettled(menu.getAnimations().map((animation) => animation.finished));
+    if (menu.matches(openMenu)) menu.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
 
   async close() {

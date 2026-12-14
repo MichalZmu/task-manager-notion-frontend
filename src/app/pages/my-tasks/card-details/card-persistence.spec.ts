@@ -238,17 +238,32 @@ describe('Card draft persistence and image lifecycle', () => {
     await c.upload(file);
     expect(auth.logout).toHaveBeenCalledTimes(1);
     expect(c.uploadError()).toContain('Sesja wygasła');
-    c.revealEditorMenu({ target: null });
-    c.revealEditorMenu({ target: document.createElement('div') });
+    await c.revealEditorMenu({ target: null });
+    await c.revealEditorMenu({ target: document.createElement('div') });
     const area = document.createElement('div');
     area.className = 'details-body';
     area.innerHTML =
       '<div class="ce-popover--opened"><div class="ce-popover__container"><button>Choice</button></div></div>';
     const menu = area.querySelector<HTMLElement>('.ce-popover__container')!;
     const scroll = spyOn(menu, 'scrollIntoView');
-    c.revealEditorMenu({ target: area.querySelector('button') });
-    expect(scroll).toHaveBeenCalled();
+    let finishOpening!: () => void;
+    spyOn(menu, 'getAnimations').and.returnValue([
+      {
+        finished: new Promise<void>((resolve) => (finishOpening = resolve)),
+      } as unknown as Animation,
+    ]);
+    const revealed = c.revealEditorMenu({ target: area.querySelector('button') });
     expect(menu.style.getPropertyValue('--editor-menu-space')).toBe('0px');
+    await Promise.resolve();
+    expect(scroll).not.toHaveBeenCalled();
+    finishOpening();
+    await revealed;
+    expect(scroll).toHaveBeenCalledOnceWith({ block: 'nearest', inline: 'nearest' });
+    scroll.calls.reset();
+    const closing = c.revealEditorMenu({ target: area.querySelector('button') });
+    area.firstElementChild!.classList.remove('ce-popover--opened');
+    await closing;
+    expect(scroll).not.toHaveBeenCalled();
     const pending = new Subject<any>();
     api.uploadImage.and.returnValue(pending);
     const upload = c.upload(file);
