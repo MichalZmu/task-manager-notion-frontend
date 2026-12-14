@@ -36,7 +36,7 @@
           <article class="routine-card" cdkDrag cdkDragLockAxis="y" [cdkDragStartDelay]="{ touch: 150, mouse: 0 }" [cdkDragDisabled]="(data()?.routines?.length ?? 0) < 2" [attr.aria-labelledby]="'heading-' + routine.id">
             <div class="routine-heading">
               <div class="routine-title">
-                <button appButton="text" class="routine-drag-handle" type="button" cdkDragHandle [disabled]="ordering() || saving() || busyIds().size > 0 || (data()?.routines?.length ?? 0) < 2" [attr.aria-label]="'Zmień kolejność rutyny: ' + routine.name" title="Przeciągnij rutynę lub użyj strzałek w górę i w dół" (keydown.arrowup)="$event.preventDefault(); reorderRoutines(routineIndex, routineIndex - 1)" (keydown.arrowdown)="$event.preventDefault(); reorderRoutines(routineIndex, routineIndex + 1)"><span aria-hidden="true">⠿</span></button>
+                <button appButton="text" class="drag-handle routine-drag-handle" type="button" cdkDragHandle [disabled]="ordering() || saving() || busyIds().size > 0 || (data()?.routines?.length ?? 0) < 2" [attr.aria-label]="'Zmień kolejność rutyny: ' + routine.name" title="Przeciągnij rutynę lub użyj strzałek w górę i w dół" (keydown.arrowup)="$event.preventDefault(); reorderRoutines(routineIndex, routineIndex - 1)" (keydown.arrowdown)="$event.preventDefault(); reorderRoutines(routineIndex, routineIndex + 1)"><span aria-hidden="true">⠿</span></button>
                 <div><h2 [id]="'heading-' + routine.id">{{ routine.name }}</h2><p class="progress">Postęp: {{ progress(routine) }}</p></div>
               </div>
               <div class="routine-actions">
@@ -67,16 +67,18 @@
               @for (id of routine.habitIds; track id; let index = $index) {
                 <li class="habit-row" cdkDrag cdkDragLockAxis="y" [cdkDragStartDelay]="{ touch: 150, mouse: 0 }">
                   <div class="habit-copy">
-                    <button appButton="text" class="habit-drag-handle" type="button" cdkDragHandle [disabled]="isBusy(routine.id) || routine.habitIds.length < 2" [attr.aria-label]="'Zmień kolejność: ' + habitText(id)" title="Przeciągnij, aby zmienić kolejność, lub użyj strzałek w górę i w dół" (keydown.arrowup)="$event.preventDefault(); reorder(routine, index, index - 1)" (keydown.arrowdown)="$event.preventDefault(); reorder(routine, index, index + 1)"><span aria-hidden="true">⠿</span></button>
-                    <span>{{ index + 1 }}.</span><span>{{ habitText(id) }}</span>@if (!habitAvailable(id)) { <span class="unavailable">Niedostępny</span> } @else {
+                    <button appButton="text" class="drag-handle habit-drag-handle" type="button" cdkDragHandle [disabled]="isBusy(routine.id) || routine.habitIds.length < 2" [attr.aria-label]="'Zmień kolejność: ' + habitText(id)" title="Przeciągnij, aby zmienić kolejność, lub użyj strzałek w górę i w dół" (keydown.arrowup)="$event.preventDefault(); reorder(routine, index, index - 1)" (keydown.arrowdown)="$event.preventDefault(); reorder(routine, index, index + 1)"><span aria-hidden="true">⠿</span></button>
+                    <span class="habit-label"><span class="habit-index">{{ index + 1 }}.</span><span class="habit-name">{{ habitText(id) }}</span></span>
+                  </div>
+                  <div class="habit-actions">
+                    @if (!habitAvailable(id)) { <span class="unavailable">Niedostępny</span> } @else {
                     @let habit = data()?.habits?.find(item => item.id === id);
-                    @if (habit?.state === 'open') { <button appButton="outlined" type="button" role="checkbox" aria-checked="false" (click)="complete(id)" [disabled]="isCompleting(id) || !data()?.day">{{ isCompleting(id) ? 'Odhaczanie…' : 'Odhacz' }}</button> }
+                    @if (habit?.state === 'open') { <button appButton="outlined" class="habit-check" type="button" role="checkbox" aria-checked="false" (click)="complete(id)" [disabled]="isCompleting(id) || !data()?.day">{{ isCompleting(id) ? 'Odhaczanie…' : 'Odhacz' }}</button> }
                     @if (habit?.state === 'pending' || isCompleting(id)) { <span class="unavailable" role="status">Oczekiwanie na potwierdzenie…</span> }
                     @if (habit?.state === 'done') { <span role="checkbox" aria-checked="true">Odhaczono</span> }
                     @if (habit?.state === 'uncertain') { <span role="status">Niepewny wynik</span><button appButton="outlined" type="button" (click)="checkAgain()">Sprawdź ponownie</button> }
-                  }</div>
-                  <div class="habit-actions">
-                    <button appButton="text" type="button" (click)="removeHabit(routine, id)" [disabled]="isBusy(routine.id)" [attr.aria-label]="'Usuń przypisanie: ' + habitText(id)">Usuń</button>
+                    }
+                    <button class="habit-remove" appButton="text" type="button" (click)="removeHabit(routine, id)" [disabled]="isBusy(routine.id)" [attr.aria-label]="'Usuń przypisanie: ' + habitText(id)">Usuń</button>
                   </div>
                 </li>
               }
