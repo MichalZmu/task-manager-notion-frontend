@@ -84,6 +84,7 @@ describe('Focus statistics navigation and accessible content', () => {
     const chart = component.chart();
     expect(chart.yaxis && (chart.yaxis as any).labels.formatter(1.256)).toBe('1.3');
     expect((chart.tooltip as any).y.formatter(25)).toBe('25 min');
+    expect((chart.tooltip as any).y.formatter(null)).toBe('');
     expect(component.sessionDate(null)).toBe('');
   });
 
