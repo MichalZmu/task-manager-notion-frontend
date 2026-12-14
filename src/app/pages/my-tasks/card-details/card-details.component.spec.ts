@@ -149,8 +149,9 @@ describe('OwnCardDetailsComponent', () => {
     );
     const visibleArea = content.getBoundingClientRect();
     const menuBox = panel.getBoundingClientRect();
-    expect(menuBox.top).toBeGreaterThanOrEqual(visibleArea.top);
-    expect(menuBox.bottom).toBeLessThanOrEqual(visibleArea.bottom);
+    // Scroll offsets snap to whole pixels while the drawer height may be fractional.
+    expect(menuBox.top).toBeGreaterThan(visibleArea.top - 1);
+    expect(menuBox.bottom).toBeLessThan(visibleArea.bottom + 1);
     const list = panel.querySelector<HTMLElement>('.ce-popover__items')!;
     for (const choice of choices) {
       const overflow = choice.getBoundingClientRect().bottom - list.getBoundingClientRect().bottom;
