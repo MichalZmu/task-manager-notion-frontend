@@ -147,6 +147,10 @@ describe('OwnCardDetailsComponent', () => {
     expect(choices.map((choice) => choice.dataset['itemName'])).toEqual(
       jasmine.arrayContaining(['paragraph', 'list', 'image']),
     );
+    const visibleArea = content.getBoundingClientRect();
+    const menuBox = panel.getBoundingClientRect();
+    expect(menuBox.top).toBeGreaterThanOrEqual(visibleArea.top);
+    expect(menuBox.bottom).toBeLessThanOrEqual(visibleArea.bottom);
     const list = panel.querySelector<HTMLElement>('.ce-popover__items')!;
     for (const choice of choices) {
       const overflow = choice.getBoundingClientRect().bottom - list.getBoundingClientRect().bottom;
