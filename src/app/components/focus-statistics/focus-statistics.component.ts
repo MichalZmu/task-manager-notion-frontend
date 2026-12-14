@@ -62,7 +62,9 @@ export class FocusStatisticsComponent implements AfterViewChecked {
     colors: ['var(--color-highlight)'],
     plotOptions: { bar: { borderRadius: 5, columnWidth: '45%' } },
     dataLabels: { enabled: false },
-    tooltip: { y: { formatter: (minutes) => focusDuration(minutes * 60) } },
+    tooltip: {
+      y: { formatter: (minutes) => (minutes === null ? '' : focusDuration(minutes * 60)) },
+    },
   }));
 
   constructor() {
