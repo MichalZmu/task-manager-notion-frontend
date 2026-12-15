@@ -1,4 +1,4 @@
-export type AppModuleKey = 'habitica' | 'notion';
+export type AppModuleKey = 'habitica';
 
 export interface AppModuleConfig {
   enabled: boolean;
@@ -9,10 +9,6 @@ export const APP_MODULES: Record<AppModuleKey, AppModuleConfig> = {
   habitica: {
     enabled: true,
     defaultRoute: 'habitica-tasks',
-  },
-  notion: {
-    enabled: false,
-    defaultRoute: 'tasks',
   },
 } as const;
 

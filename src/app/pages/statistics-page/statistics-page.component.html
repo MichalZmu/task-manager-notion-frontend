@@ -183,9 +183,6 @@
                 @case ('activity-trend') {
                   Zapisy aplikacji · {{ weekLabel() }}
                 }
-                @default {
-                  Notion · bieżący stan zadań
-                }
               }
             </p>
             @if (isHistory(tile.id)) {
@@ -328,8 +325,9 @@
                         "
                         (click)="selectDay(day.isoDate)"
                       >
-                        <span>{{ day.dayNumber }}</span
-                        ><small>{{ day.completedDailies.length }}</small>
+                        <span>{{ day.dayNumber }}</span><small>{{
+                          day.completedDailies.length
+                        }}</small>
                       </button>
                     }
                   </div>
@@ -346,28 +344,6 @@
                       <p>Brak ukończonych Daily w dostępnych zapisach tego dnia.</p>
                     }
                   </div>
-                }
-                @case ('notion-summary') {
-                  <dl>
-                    <dt>Ukończone</dt>
-                    <dd>{{ notionSummary().done }}</dd>
-                    <dt>Aktywne</dt>
-                    <dd>{{ notionSummary().active }}</dd>
-                    <dt>Wszystkie</dt>
-                    <dd>{{ notionSummary().total }}</dd>
-                  </dl>
-                }
-                @default {
-                  <apx-chart
-                    [series]="notionChart(tile.id).series!"
-                    [chart]="notionChart(tile.id).chart!"
-                    [xaxis]="notionChart(tile.id).xaxis!"
-                    [colors]="notionChart(tile.id).colors!"
-                  />
-                  <ng-container
-                    [ngTemplateOutlet]="chartValues"
-                    [ngTemplateOutletContext]="{ $implicit: notionChart(tile.id) }"
-                  />
                 }
               }
               <div class="tile-actions">

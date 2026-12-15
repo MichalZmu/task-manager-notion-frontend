@@ -60,17 +60,6 @@ p:not(.eyebrow, .panel-kicker) {
   color: var(--text-secondary);
 }
 
-.hero-score {
-  min-width: 12rem;
-  padding: 1rem 1.2rem;
-  border-radius: 1.25rem;
-  background: var(--color-primary);
-  color: var(--text-inverse);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
-
 .banner {
   margin-top: 1rem;
   padding: 1rem 1.25rem;
@@ -144,40 +133,16 @@ p:not(.eyebrow, .panel-kicker) {
   margin-bottom: var(--space-4);
 }
 
-.status-stack,
-.list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.85rem;
-}
-
-.status-row,
-.list-item,
 .mini-stats {
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
 
-.status-row.total {
-  background: var(--bg-muted-strong);
-}
-
-.status-row,
-.list-item,
 .mini-stats div {
   padding: var(--space-3) var(--space-4);
   border-radius: var(--border-radius);
   background: var(--bg-muted);
-}
-
-.list-item {
-  gap: var(--space-4);
-
-  p {
-    color: var(--text-muted);
-    font: var(--type-small);
-  }
 }
 
 .progress-copy {
@@ -214,10 +179,6 @@ p:not(.eyebrow, .panel-kicker) {
     color: var(--text-muted);
     font: var(--type-small);
   }
-}
-
-.empty-copy {
-  color: var(--text-subtle);
 }
 
 @media (max-width: 960px) {

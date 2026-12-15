@@ -3,9 +3,9 @@ import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { defer, map, Observable, of, Subject, tap } from 'rxjs';
 import { AuthService } from './auth.service';
 import { environment } from '../../environments/environment';
-import { SortField } from '../models/notion-page.model';
 import {
   HabiticaDaily,
+  SortField,
   HabiticaTask,
   HabiticaTaskQueryType,
   HabiticaTodoInput,

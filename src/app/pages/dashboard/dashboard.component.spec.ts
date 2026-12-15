@@ -5,7 +5,6 @@ import { BehaviorSubject, of, Subject, throwError } from 'rxjs';
 import { DashboardComponent } from './dashboard.component';
 import { HabticiaTasksService } from '../../services/habitica-tasks.service';
 import { HabiticaHistoryService, HistoryRead } from '../../services/habitica-history.service';
-import { NotionTasksService } from '../../services/notion-tasks.service';
 import { UserService } from '../../services/user.service';
 import { ProductivityService } from '../../services/productivity.service';
 import { FocusSummary } from '../../models/productivity.model';
@@ -79,7 +78,6 @@ describe('Dashboard', () => {
             refresh: () => {},
           },
         },
-        { provide: NotionTasksService, useValue: {} },
       ],
     }).compileComponents();
     fixture = TestBed.createComponent(DashboardComponent);

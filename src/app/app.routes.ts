@@ -6,18 +6,6 @@ import { DEFAULT_APP_ROUTE, isAppModuleEnabled } from './config/app-modules.conf
 import type { MyTasksComponent } from './pages/my-tasks/my-tasks.component';
 
 export function createAppRoutes(): Routes {
-  const notionRoutes: Routes = isAppModuleEnabled('notion')
-    ? [
-        {
-          path: 'tasks',
-          loadComponent: () =>
-            import('./pages/notion-tasks/notion-tasks.component').then(
-              (component) => component.NotionTasksComponent,
-            ),
-        },
-      ]
-    : [];
-
   const habiticaRoutes: Routes = isAppModuleEnabled('habitica')
     ? [
         {
@@ -140,7 +128,6 @@ export function createAppRoutes(): Routes {
             import('./pages/my-tasks/my-tasks.component').then((m) => m.MyTasksComponent),
         },
         ...habiticaRoutes,
-        ...notionRoutes,
         {
           path: 'statistics',
           loadComponent: () =>

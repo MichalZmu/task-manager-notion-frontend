@@ -7,7 +7,6 @@ import { StatisticsLayoutService } from '../../services/statistics-layout.servic
 import { STATISTICS_TILES } from '../../models/statistics-layout.model';
 import { HabticiaTasksService } from '../../services/habitica-tasks.service';
 import { HabiticaHistoryService } from '../../services/habitica-history.service';
-import { NotionTasksService } from '../../services/notion-tasks.service';
 import { AuthService } from '../../services/auth.service';
 
 describe('Statistics view data and navigation', () => {
@@ -61,8 +60,7 @@ describe('Statistics view data and navigation', () => {
         ...summary,
         data: { ...summary.data, days: days.slice(0, 2) },
       }),
-      month = new BehaviorSubject<any>(summary),
-      notion = new BehaviorSubject<any>([]);
+      month = new BehaviorSubject<any>(summary);
     const daily = new BehaviorSubject<any>({
       daily: { total: 4, done: 1 },
       todos: { total: 0, done: 0 },
@@ -72,15 +70,13 @@ describe('Statistics view data and navigation', () => {
       updates$: updates,
       watchSummary: jasmine.createSpy().and.callFake((start?: string) => (start ? month : week)),
     };
-    const tasks = { getDailys: jasmine.createSpy().and.returnValue(daily) },
-      notions = { getTasks: jasmine.createSpy().and.returnValue(notion) };
+    const tasks = { getDailys: jasmine.createSpy().and.returnValue(daily) };
     TestBed.configureTestingModule({
       providers: [
         { provide: ActivatedRoute, useValue: { queryParamMap: params } },
         { provide: AuthService, useValue: auth },
         { provide: HabticiaTasksService, useValue: tasks },
         { provide: HabiticaHistoryService, useValue: history },
-        { provide: NotionTasksService, useValue: notions },
       ],
     }).overrideComponent(StatisticsPageComponent, {
       set: { template: '', providers: [{ provide: StatisticsLayoutService, useValue: layout }] },
@@ -98,11 +94,9 @@ describe('Statistics view data and navigation', () => {
       auth,
       week,
       month,
-      notion,
       daily,
       history,
       tasks,
-      notions,
       changeAccount: () => (token = null),
     };
   }
@@ -138,16 +132,13 @@ describe('Statistics view data and navigation', () => {
     expect(c.dailyPercentage()).toBe(0);
   });
   it('renders empty fallback charts while providers have no data and does not request unneeded weeks', () => {
-    const { component: c, layout, week, month, notion } = setup();
+    const { component: c, layout, week, month } = setup();
     week.next({ loading: true, error: null });
     month.next({ loading: true, error: null });
-    notion.next(undefined);
     expect(c.activityDays()).toEqual([]);
     expect(c.activityCount()).toBe(0);
     expect((c.trendChart().series as any)[0].data).toEqual([]);
     expect((c.trendChart().xaxis as any).categories).toEqual([]);
-    expect(c.notionSummary().total).toBe(0);
-    expect((c.notionChart('notion-status').series as any)[0].data).toEqual([]);
     layout.visible.set([{ id: 'activity-types', visible: true }]);
     c.activityRange.set('month');
     expect(c.tiles().length).toBe(1);
@@ -156,37 +147,6 @@ describe('Statistics view data and navigation', () => {
     expect((c as any).needsWeek()).toBeTrue();
     spyOn(c, 'selectedDayDetails').and.returnValue(undefined as any);
     expect(c.selectedDayLabel()).toBe('');
-  });
-
-  it('aggregates Notion statuses and both priority languages, including incomplete records', () => {
-    const { component: c, notion } = setup();
-    expect(c.notionSummary().total).toBe(0);
-    notion.next([
-      {
-        properties: {
-          Status: { status: { name: 'Done' } },
-          Priority: { select: { name: 'high' } },
-        },
-      },
-      {
-        properties: {
-          Status: { status: { name: 'To Do' } },
-          Priorytet: { select: { name: 'low' } },
-        },
-      },
-      {},
-      { properties: { Status: {} } },
-      {
-        properties: { Status: { status: {} }, Priority: { select: {} }, Priorytet: { select: {} } },
-      },
-    ]);
-    expect(c.notionSummary()).toEqual({ total: 5, done: 1, active: 1 });
-    expect((c.notionChart('notion-status').xaxis as any).categories).toEqual([
-      'Done',
-      'To Do',
-      'Nieznany',
-    ]);
-    expect((c.notionChart('notion-priority').series as any)[0].data).toEqual([1, 1, 3]);
   });
 
   it('chooses the latest recorded calendar day and supports month navigation and explicit selection', () => {
@@ -210,11 +170,10 @@ describe('Statistics view data and navigation', () => {
   });
 
   it('routes retry and drag actions to the correct resources and honors temporary focus links', () => {
-    const { component: c, fixture, layout, tasks, history, notions, params, accounts } = setup();
+    const { component: c, fixture, layout, tasks, history, params, accounts } = setup();
     for (const id of [
       'daily-summary',
       'todo-summary',
-      'notion-summary',
       'daily-calendar',
       'activity-types',
       'activity-count',
@@ -226,11 +185,9 @@ describe('Statistics view data and navigation', () => {
     c.activityRange.set('month');
     c.retryTile('activity-types');
     c.retryHistory();
-    c.retryNotion();
     c.retryStats();
     expect(tasks.getDailys.calls.count()).toBeGreaterThan(1);
     expect(history.watchSummary.calls.count()).toBeGreaterThan(1);
-    expect(notions.getTasks.calls.count()).toBeGreaterThan(1);
     c.drop({ previousIndex: 0, currentIndex: 1 } as any);
     expect(layout.reorder).toHaveBeenCalledOnceWith(0, 1);
     layout.visible.set([]);

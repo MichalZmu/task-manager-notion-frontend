@@ -74,3 +74,8 @@ export const HABITICA_DIFFICULTIES = [
   { level: 3, priority: 1.5, label: 'Średnie' },
   { level: 4, priority: 2, label: 'Trudne' },
 ];
+
+export interface SortField {
+  property: string;
+  direction: 'asc' | 'desc';
+}

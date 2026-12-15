@@ -25,16 +25,6 @@ export function navigationItems() {
           },
         ]
       : []),
-    ...(isAppModuleEnabled('notion')
-      ? [
-          {
-            label: 'Zadania Notion',
-            link: '/tasks',
-            icon: 'M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1',
-            settings: false,
-          },
-        ]
-      : []),
     {
       label: 'Statystyki',
       link: '/statistics',

@@ -7,6 +7,8 @@ import { StatisticsLayoutService } from './statistics-layout.service';
 import {
   defaultStatisticsLayout,
   normalizeStatisticsLayout,
+  STATISTICS_TILES,
+  StatisticsLayout,
 } from '../models/statistics-layout.model';
 
 describe('Statistics layout account preferences', () => {
@@ -123,14 +125,25 @@ describe('Statistics layout account preferences', () => {
     expect(state.hasSession()).toBeFalse();
   });
 
-  it('normalizes missing and future tiles as hidden and preserves disabled module preferences', () => {
+  it('normalizes missing tiles as hidden and drops tiles of the removed Notion module', () => {
     loaded();
     const result = normalizeStatisticsLayout({
       version: 1,
-      tiles: [{ id: 'notion-status', visible: true }],
-    });
-    expect(result.tiles[0]).toEqual({ id: 'notion-status', visible: true });
+      tiles: [
+        { id: 'notion-summary', visible: true },
+        { id: 'focus-report', visible: true },
+        { id: 'notion-status', visible: true },
+        { id: 'notion-priority', visible: false },
+      ],
+    } as unknown as StatisticsLayout);
+    expect(result.tiles[0]).toEqual({ id: 'focus-report', visible: true });
+    expect(result.tiles.length).toBe(STATISTICS_TILES.length);
+    expect(result.tiles.some((tile) => tile.id.startsWith('notion-'))).toBeFalse();
     expect(result.tiles.slice(1).every((tile) => !tile.visible)).toBeTrue();
+    expect(() => normalizeStatisticsLayout(null as unknown as StatisticsLayout)).toThrow();
+    expect(() =>
+      normalizeStatisticsLayout({ version: 1, tiles: {} } as unknown as StatisticsLayout),
+    ).toThrow();
     expect(() =>
       normalizeStatisticsLayout({
         version: 1,
@@ -140,6 +153,20 @@ describe('Statistics layout account preferences', () => {
         ],
       }),
     ).toThrow();
+  });
+  it('keeps hidden tiles in place while reordering the visible ones', () => {
+    loaded();
+    state.edit();
+    state.setVisible('todo-summary', false);
+    state.reorder(1, 0);
+    const tiles = state.draft()!.tiles;
+    expect(tiles[1]).toEqual({ id: 'todo-summary', visible: false });
+    expect(tiles.slice(0, 3).map((tile) => tile.id)).toEqual([
+      'activity-count',
+      'todo-summary',
+      'daily-summary',
+    ]);
+    state.cancel();
   });
   it('does not write cancel or reset; buttons and drag share the same visible ordering', () => {
     loaded();
@@ -175,12 +202,6 @@ describe('Statistics layout account preferences', () => {
     expect(state.draft()).toBeNull();
     expect(state.saved()).toEqual(draft);
     expect(state.announcement()).toContain('Zapisano');
-    expect(
-      state
-        .saved()
-        .tiles.filter((tile) => tile.id.startsWith('notion-'))
-        .every((tile) => tile.visible),
-    ).toBeTrue();
   });
   it('uses a neutral confirmation for a locally saved demo layout', () => {
     loaded();

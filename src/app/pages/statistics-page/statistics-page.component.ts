@@ -24,11 +24,9 @@ import { StatisticsLayoutService } from '../../services/statistics-layout.servic
 import { StatisticsTileId } from '../../models/statistics-layout.model';
 import { HabiticaHistoryService, HistoryRead } from '../../services/habitica-history.service';
 import { HabticiaTasksService } from '../../services/habitica-tasks.service';
-import { NotionTasksService } from '../../services/notion-tasks.service';
 import { AuthService } from '../../services/auth.service';
 import { HabiticaDaily, StatCategory } from '../../models/habitica.model';
 import { HistorySummary } from '../../interfaces/habitica-history.interface';
-import { NotionPage } from '../../models/notion-page.model';
 import { formatWarsawDateTime, warsawDate } from '../../utils/habitica-date';
 import { focusWeekStart, calendarDay } from '../../utils/focus-statistics';
 
@@ -69,7 +67,6 @@ export class StatisticsPageComponent {
   readonly layout = inject(StatisticsLayoutService);
   private tasks = inject(HabticiaTasksService);
   private historyService = inject(HabiticaHistoryService);
-  private notion = inject(NotionTasksService);
   private auth = inject(AuthService);
   private route = inject(ActivatedRoute);
   readonly temporaryFocus = signal(false);
@@ -88,7 +85,6 @@ export class StatisticsPageComponent {
   ];
   readonly formatDateTime = formatWarsawDateTime;
   private summaryRetry = new Subject<void>();
-  private notionRetry = new Subject<void>();
   private weekRetry = new Subject<void>();
   private monthRetry = new Subject<void>();
   private ready = computed(
@@ -133,9 +129,6 @@ export class StatisticsPageComponent {
           tile.id === 'daily-calendar' ||
           (tile.id === 'activity-types' && this.activityRange() === 'month'),
       ),
-  );
-  private needsNotion = computed(
-    () => this.ready() && this.tiles().some((tile) => tile.module === 'notion'),
   );
   readonly statsState = toSignal(
     toObservable(computed(() => (this.needsSummary() ? this.layout.accountEpoch() : null))).pipe(
@@ -190,24 +183,6 @@ export class StatisticsPageComponent {
       }),
     ),
     { initialValue: idle<HistorySummary>() },
-  );
-  readonly notionState = toSignal(
-    toObservable(computed(() => (this.needsNotion() ? this.layout.accountEpoch() : null))).pipe(
-      switchMap((enabled) =>
-        enabled !== null
-          ? this.notionRetry.pipe(
-              startWith(undefined),
-              switchMap(() =>
-                this.read(
-                  this.notion.getTasks([], [], []),
-                  'Nie udało się pobrać danych z Notion.',
-                ),
-              ),
-            )
-          : of(idle<NotionPage[]>()),
-      ),
-    ),
-    { initialValue: idle<NotionPage[]>() },
   );
   readonly stats = computed(() => this.statsState().data);
   readonly dailyPercentage = computed(() => this.calculatePercentage(this.stats()?.daily));
@@ -279,34 +254,6 @@ export class StatisticsPageComponent {
     colors: ['var(--color-success)', 'var(--color-error)'],
     stroke: { curve: 'smooth', width: 3 },
   }));
-  readonly notionSummary = computed(() => {
-    const tasks = this.notionState().data ?? [];
-    const status = (task: (typeof tasks)[number]) => task.properties?.['Status']?.status?.name;
-    return {
-      total: tasks.length,
-      done: tasks.filter((task) => status(task) === 'Done').length,
-      active: tasks.filter((task) => ['To Do', 'In progress'].includes(status(task))).length,
-    };
-  });
-  notionChart(id: StatisticsTileId): ApexOptions {
-    const counts = new Map<string, number>();
-    for (const task of this.notionState().data ?? []) {
-      const value =
-        id === 'notion-status'
-          ? (task.properties?.['Status']?.status?.name ?? 'Nieznany')
-          : (task.properties?.['Priority']?.select?.name ??
-            task.properties?.['Priorytet']?.select?.name ??
-            'Brak');
-      counts.set(value, (counts.get(value) ?? 0) + 1);
-    }
-    return {
-      chart: { type: 'bar', height: 280, toolbar: { show: false }, animations: { enabled: false } },
-      series: [{ name: 'Zadania', data: [...counts.values()] }],
-      xaxis: { categories: [...counts.keys()] },
-      colors: ['var(--color-highlight)'],
-    };
-  }
-
   constructor() {
     this.auth.authChanges$
       .pipe(takeUntilDestroyed())
@@ -350,9 +297,6 @@ export class StatisticsPageComponent {
     this.weekRetry.next();
     this.monthRetry.next();
   }
-  retryNotion() {
-    this.notionRetry.next();
-  }
   drop(event: CdkDragDrop<unknown>) {
     this.layout.reorder(event.previousIndex, event.currentIndex);
   }
@@ -360,12 +304,10 @@ export class StatisticsPageComponent {
     if (id === 'daily-summary' || id === 'todo-summary') return this.statsState();
     if (id === 'daily-calendar') return this.monthState();
     if (id === 'activity-types') return this.activityState();
-    if (id.startsWith('notion-')) return this.notionState();
     return this.weekState();
   }
   retryTile(id: StatisticsTileId) {
     if (id === 'daily-summary' || id === 'todo-summary') this.retryStats();
-    else if (id.startsWith('notion-')) this.retryNotion();
     else if (
       id === 'daily-calendar' ||
       (id === 'activity-types' && this.activityRange() === 'month')
