@@ -1,8 +1,8 @@
-# Task Manager
+# Work Dashboard
 
 **Od zaplanowanego zadania do mierzalnego czasu skupienia.**
 
-Task Manager łączy własną tablicę zadań, szczegóły z edytorem blokowym, sesje
+Work Dashboard łączy własną tablicę zadań, szczegóły z edytorem blokowym, sesje
 Pomodoro i raporty skupienia. Powstał, aby przejść od listy rzeczy do zrobienia
 do pracy nad konkretnym zadaniem i sprawdzenia, na co rzeczywiście poszedł czas.
 Habitica jest opcjonalnym źródłem zadań; własna tablica działa także bez integracji.
@@ -11,7 +11,7 @@ Habitica jest opcjonalnym źródłem zadań; własna tablica działa także bez 
 · [Case study techniczne](docs/portfolio/ochrona-edytowanej-karty.md)
 · [Galeria desktop i mobile](docs/portfolio/README.md)
 
-![Task Manager — tablica zadań i Pomodoro na przykładowych danych](docs/portfolio/screenshots/01-tablica-desktop.png)
+![Work Dashboard — tablica zadań i Pomodoro na przykładowych danych](docs/portfolio/screenshots/01-tablica-desktop.png)
 
 ## Co można zrobić
 
