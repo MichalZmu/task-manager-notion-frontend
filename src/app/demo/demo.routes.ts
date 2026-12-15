@@ -18,7 +18,6 @@ import { DayPlanService } from '../services/day-plan.service';
 import { ProductivityService } from '../services/productivity.service';
 import { HabticiaTasksService } from '../services/habitica-tasks.service';
 import { HabiticaHistoryService } from '../services/habitica-history.service';
-import { NotionTasksService } from '../services/notion-tasks.service';
 import type { MyTasksComponent } from '../pages/my-tasks/my-tasks.component';
 import { StatisticsLayoutService } from '../services/statistics-layout.service';
 import { RoutinesService } from '../services/routines.service';
@@ -49,7 +48,6 @@ export const demoRoutes: Routes = [
       HabiticaHistoryService,
       StatisticsLayoutService,
       RoutinesService,
-      NotionTasksService,
       provideHttpClient(),
       { provide: HttpBackend, useClass: DemoHttpBackend },
     ],

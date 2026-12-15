@@ -8,9 +8,6 @@ export const STATISTICS_TILES = [
   { id: 'activity-types', title: 'Typy akcji', module: 'habitica', wide: true },
   { id: 'daily-calendar', title: 'Kalendarz Daily', module: 'habitica', wide: true },
   { id: 'focus-report', title: 'Skupienie', module: null, wide: true },
-  { id: 'notion-summary', title: 'Podsumowanie Notion', module: 'notion', wide: false },
-  { id: 'notion-status', title: 'Statusy Notion', module: 'notion', wide: false },
-  { id: 'notion-priority', title: 'Priorytety Notion', module: 'notion', wide: false },
 ] as const;
 export type StatisticsTileId = (typeof STATISTICS_TILES)[number]['id'];
 export interface StatisticsLayout {
@@ -23,7 +20,19 @@ export const defaultStatisticsLayout = (): StatisticsLayout => ({
   version: 1,
   tiles: STATISTICS_TILES.map(({ id }) => ({ id, visible: true })),
 });
-export function normalizeStatisticsLayout(layout: StatisticsLayout): StatisticsLayout {
+// Tiles of the removed Notion module may still come from saved layouts.
+const RETIRED_STATISTICS_TILE_IDS: readonly string[] = [
+  'notion-summary',
+  'notion-status',
+  'notion-priority',
+];
+export function normalizeStatisticsLayout(stored: StatisticsLayout): StatisticsLayout {
+  const layout = Array.isArray(stored?.tiles)
+    ? {
+        ...stored,
+        tiles: stored.tiles.filter((tile) => !RETIRED_STATISTICS_TILE_IDS.includes(tile.id)),
+      }
+    : stored;
   if (
     layout?.version !== 1 ||
     !Array.isArray(layout.tiles) ||

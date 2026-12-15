@@ -9,7 +9,6 @@ import { AuthService } from '../../services/auth.service';
 import { UserService } from '../../services/user.service';
 import { HabiticaHistoryService } from '../../services/habitica-history.service';
 import { HabticiaTasksService } from '../../services/habitica-tasks.service';
-import { NotionTasksService } from '../../services/notion-tasks.service';
 import { defaultStatisticsLayout, StatisticsLayout } from '../../models/statistics-layout.model';
 
 @Component({
@@ -33,7 +32,6 @@ describe('Unified statistics', () => {
   let month: BehaviorSubject<any>;
   let week: BehaviorSubject<any>;
   let tasks: jasmine.SpyObj<HabticiaTasksService>;
-  let notion: jasmine.SpyObj<NotionTasksService>;
   let history: jasmine.SpyObj<HabiticaHistoryService>;
   let user: jasmine.SpyObj<UserService>;
   const read = (days: any[] = []) => ({
@@ -65,8 +63,6 @@ describe('Unified statistics', () => {
         todos: { done: 0, total: 0, remaining: 0 },
       }),
     );
-    notion = jasmine.createSpyObj('Notion', ['getTasks']);
-    notion.getTasks.and.returnValue(of([]));
     history = jasmine.createSpyObj('History', ['watchSummary', 'refresh'], {
       updates$: new BehaviorSubject(0),
     });
@@ -91,7 +87,6 @@ describe('Unified statistics', () => {
         { provide: UserService, useValue: user },
         { provide: HabticiaTasksService, useValue: tasks },
         { provide: HabiticaHistoryService, useValue: history },
-        { provide: NotionTasksService, useValue: notion },
         { provide: ActivatedRoute, useValue: { queryParamMap: params } },
       ],
     }).overrideComponent(StatisticsPageComponent, {
@@ -106,13 +101,12 @@ describe('Unified statistics', () => {
     fixture.detectChanges();
     return fixture;
   }
-  it('renders every available tile, shares summary calls, avoids disabled Notion and handles zero totals', async () => {
+  it('renders every available tile, shares summary calls and handles zero totals', async () => {
     const fixture = await create();
     const component = fixture.componentInstance;
     expect(fixture.nativeElement.querySelectorAll('[data-tile]').length).toBe(7);
     expect(tasks.getDailys).toHaveBeenCalledTimes(1);
     expect(history.watchSummary).toHaveBeenCalledTimes(2);
-    expect(notion.getTasks).not.toHaveBeenCalled();
     expect(component.dailyPercentage()).toBe(50);
     expect(component.todoPercentage()).toBe(0);
     expect(fixture.nativeElement.querySelectorAll('progress').length).toBe(2);

@@ -7,17 +7,14 @@ import { environment } from '../../environments/environment';
 import { MyTasksComponent } from '../pages/my-tasks/my-tasks.component';
 
 describe('Application route configuration', () => {
-  const notion = APP_MODULES.notion.enabled,
-    habitica = APP_MODULES.habitica.enabled;
+  const habitica = APP_MODULES.habitica.enabled;
   const documents = environment.publicDocumentsEnabled;
   afterEach(() => {
-    APP_MODULES.notion.enabled = notion;
     APP_MODULES.habitica.enabled = habitica;
     environment.publicDocumentsEnabled = documents;
   });
 
   it('enables and disables optional modules and resolves all lazy component entry points', async () => {
-    APP_MODULES.notion.enabled = true;
     APP_MODULES.habitica.enabled = true;
     const routes = createAppRoutes(),
       children = routes.find((route) => route.path === '')!.children!;
@@ -34,18 +31,14 @@ describe('Application route configuration', () => {
       }
     };
     await resolveLoaders(routes);
-    expect(children.some((route) => route.path === 'tasks')).toBeTrue();
+    expect(children.some((route) => route.path === 'tasks')).toBeFalse();
     expect(children.some((route) => route.path === 'habitica-tasks')).toBeTrue();
     expect(defaultAppRoute()).toBe('my-tasks');
-    expect(navigationItems().some((item) => item.link === '/tasks')).toBeTrue();
-    APP_MODULES.habitica.enabled = false;
-    expect(defaultAppRoute()).toBe('my-tasks');
-    APP_MODULES.notion.enabled = false;
+    expect(navigationItems().some((item) => item.link === '/tasks')).toBeFalse();
     APP_MODULES.habitica.enabled = false;
     expect(defaultAppRoute()).toBe('my-tasks');
     expect(navigationItems().some((item) => item.link === '/habitica-tasks')).toBeFalse();
     const disabled = createAppRoutes().find((route) => route.path === '')!.children!;
-    expect(disabled.some((route) => route.path === 'tasks')).toBeFalse();
     expect(disabled.some((route) => route.path === 'habitica-tasks')).toBeFalse();
   });
 
@@ -78,13 +71,19 @@ describe('Application route configuration', () => {
   });
 
   it('loads the public demo route tree lazily with its board entry point', async () => {
-    expect(createAppRoutes().find((route) => route.path === '__habitica-daily-preview')?.redirectTo).toBe('/demo/habitica-tasks');
+    expect(
+      createAppRoutes().find((route) => route.path === '__habitica-daily-preview')?.redirectTo,
+    ).toBe('/demo/habitica-tasks');
     const demo = createAppRoutes().find((route) => route.path === 'demo')!;
     const loaded = await (demo.loadChildren as () => Promise<import('@angular/router').Routes>)();
     expect(loaded[0].path).toBe('');
     const board = loaded[0].children?.find((route) => route.path === 'my-tasks');
     expect(board?.canDeactivate?.length).toBe(1);
-    expect((board?.canDeactivate?.[0] as (page: { saveBeforeLeaving(): boolean }) => boolean)({ saveBeforeLeaving: () => true })).toBeTrue();
+    expect(
+      (board?.canDeactivate?.[0] as (page: { saveBeforeLeaving(): boolean }) => boolean)({
+        saveBeforeLeaving: () => true,
+      }),
+    ).toBeTrue();
     expect(await (board?.loadComponent as () => Promise<unknown>)()).toBeDefined();
   });
 });

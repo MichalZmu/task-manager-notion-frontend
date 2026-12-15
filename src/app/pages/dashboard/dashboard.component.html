@@ -3,21 +3,8 @@
     <div>
       <p class="eyebrow">Podsumowanie dnia</p>
       <h1>Dashboard</h1>
-      <p class="hero-copy">
-        @if (isNotionEnabled) {
-          Jedno miejsce do szybkiego sprawdzenia, co dzieje się w Notion i Habitica.
-        } @else {
-          Sprawdź zadania Habitica, cele i ostatnią aktywność.
-        }
-      </p>
+      <p class="hero-copy">Sprawdź zadania Habitica, cele i ostatnią aktywność.</p>
     </div>
-
-    @if (isNotionEnabled) {
-      <div class="hero-score">
-        <span>Ukończone w Notion</span>
-        <strong class="metric-number">{{ completionRatio() }}%</strong>
-      </div>
-    }
   </header>
   @if (errors().length) {
     <div class="banner warning" role="alert">
@@ -52,61 +39,6 @@
       <h2 id="dashboard-priorities">Plan na dziś</h2>
     </header>
     <div class="dashboard-grid">
-      @if (isNotionEnabled) {
-        <article class="card panel">
-          <div class="panel-head">
-            <div>
-              <p class="panel-kicker">Notion board</p>
-              <h3>Przegląd statusów</h3>
-            </div>
-          </div>
-
-          <div class="status-stack">
-            <div class="status-row">
-              <span>To Do</span>
-              <strong>{{ notionCounts().todo }}</strong>
-            </div>
-            <div class="status-row">
-              <span>In progress</span>
-              <strong>{{ notionCounts().inProgress }}</strong>
-            </div>
-            <div class="status-row">
-              <span>Done</span>
-              <strong>{{ notionCounts().done }}</strong>
-            </div>
-            <div class="status-row total">
-              <span>Total</span>
-              <strong>{{ notionCounts().total }}</strong>
-            </div>
-          </div>
-        </article>
-
-        <article class="card panel">
-          <div class="panel-head">
-            <div>
-              <p class="panel-kicker">Focus list</p>
-              <h3>Zadania do przejrzenia</h3>
-            </div>
-          </div>
-
-          @if (spotlightTasks().length) {
-            <div class="list">
-              @for (task of spotlightTasks(); track task.id) {
-                <div class="list-item">
-                  <div>
-                    <strong>{{ task.title }}</strong>
-                    <p>{{ task.status }} • {{ task.priority }}</p>
-                  </div>
-                  <span>{{ task.updatedAt }}</span>
-                </div>
-              }
-            </div>
-          } @else {
-            <p class="empty-copy">Brak aktywnych zadań.</p>
-          }
-        </article>
-      }
-
       <article class="card panel">
         <div class="panel-head">
           <div>
@@ -177,8 +109,7 @@
             <ul class="focus-sessions">
               @for (session of summary.sessions; track session.id) {
                 <li>
-                  <strong>{{ session.taskName }}</strong
-                  ><span
+                  <strong>{{ session.taskName }}</strong><span
                     >{{ focusTaskLabel(session.taskType) }} ·
                     {{ formatDateTime(session.startedAt) }}</span
                   >

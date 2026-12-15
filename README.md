@@ -19,7 +19,7 @@ Habitica jest opcjonalnym źródłem zadań; własna tablica działa także bez 
 - Edytować tytuł, bloki tekstu, listy i obrazy; planować termin, priorytet, estymatę oraz tagi.
 - Uruchamiać Pomodoro przy zadaniu, wstrzymywać i wznawiać sesję oraz zapisywać czas pracy.
 - Przeglądać raporty skupienia, historię aktywności i dostosowywać układ statystyk.
-- Po połączeniu Habitiki pracować z To Do i Daily. **Moduł Notion jest obecnie wyłączony**.
+- Po połączeniu Habitiki pracować z To Do i Daily.
 
 Po rejestracji i logowaniu punktem startowym jest własna tablica. Jej pusty stan
 prowadzi do dodania pierwszej kolumny i zadania, bez konfiguracji Habitiki.
@@ -120,8 +120,8 @@ ani sekretów. Szczegóły oraz jawny wariant diagnostyczny `--memory`:
 
 - **Habitica:** opcjonalna konfiguracja własnego konta w ustawieniach pełnej aplikacji.
   Demo symuluje zadania i działania, bez połączenia z prawdziwą usługą.
-- **Notion:** moduł wyłączony w konfiguracji aplikacji; nazwa techniczna repozytorium
-  pochodzi z wcześniejszego zakresu projektu.
+- **Notion:** integracja została usunięta z frontendu. Słowo `notion` w nazwach
+  technicznych repozytorium i adresu pochodzi z wcześniejszego zakresu projektu.
 - **Google:** metoda logowania do pełnej aplikacji; demo jej nie wymaga.
 
 Pełna aplikacja korzysta z backendu określonego w plikach środowiskowych.
