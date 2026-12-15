@@ -1,4 +1,4 @@
-# Screeny do portfolio — Task Manager
+# Screeny do portfolio — Work Dashboard
 
 Zestaw przygotowany 24 listopada 2026. Otwórz `index.html`, aby przeglądać screeny i otwierać oryginały. Pliki PNG znajdują się w `screenshots/`.
 

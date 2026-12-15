@@ -1,6 +1,6 @@
 # Jak chronię edytowaną kartę przed błędem zapisu i spóźnioną odpowiedzią API
 
-W Task Manager własna tablica łączy przeciąganie kart z panelem szczegółów
+W Work Dashboard własna tablica łączy przeciąganie kart z panelem szczegółów
 i automatycznym zapisem. Te operacje mogą działać jednocześnie. Ich poprawna
 obsługa wymaga rozróżnienia tego, co użytkownik właśnie edytuje, od tego, co
 potwierdził serwer.
