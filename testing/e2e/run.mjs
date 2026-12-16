@@ -22,7 +22,7 @@ await mkdir(artifacts, { recursive: true });
 // Use a minimal child environment; do not inherit developer database URLs or tokens.
 const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => /^(PATH|HOME|TMPDIR|TEMP|TMP|SystemRoot|CHROME_BIN|AGENT_BROWSER_EXECUTABLE_PATH)$/.test(key)));
 Object.assign(env, { NODE_ENV: 'test', DOTENV_CONFIG_PATH: resolve(artifacts, 'nonexistent.env'), E2E_BACKEND_DIR: backend,
-  JWT_SECRET: randomUUID(), NOTION_KEY: 'secret_e2e_unused', NOTION_DATABASE_ID: '00000000-0000-4000-8000-000000000000',
+  JWT_SECRET: randomUUID(),
   GOOGLE_CLIENT_ID: '', PUBLIC_DOCUMENTS_ENABLED: 'false', AI_RESUMPTION_ENABLED: 'true',
   AI_RESUMPTION_MODEL: 'isolated-e2e-model', AI_RESUMPTION_ACTIVE_KEY_ID: 'e2e',
   AI_RESUMPTION_KEYRING: JSON.stringify({ e2e: randomBytes(32).toString('base64') }) });
@@ -62,7 +62,7 @@ try {
     mongo = await MongoMemoryReplSet.create({ binary: { version: '7.0.16' }, replSet: { count: 1, ip: '127.0.0.1' } });
     env.MONGO_URI = mongo.getUri('e2e');
   } else {
-    mongo = await new MongoDBContainer('mongo:7.0.16').start();
+    mongo = await new MongoDBContainer('public.ecr.aws/docker/library/mongo:7.0.16').start();
     env.MONGO_URI = `${mongo.getConnectionString()}/e2e?directConnection=true`;
   }
   interrupted.signal.throwIfAborted();
