@@ -32,8 +32,6 @@ nock('https://api.openai.com').persist().post('/v1/responses').reply(200, async 
     openItems: [], nextStep: { text: 'Sprawdź wyniki próby.', sourceRefs: [{ type: 'task' }] }, limitations: [],
   }) }] }] };
 });
-nock('https://api.notion.com').persist().post(/.*/)
-  .reply(200, { object: 'list', results: [], has_more: false, next_cursor: null });
 // OAuth is unavailable in this offline fixture; password authentication remains real.
 nock(/https:\/\/(www\.googleapis\.com|oauth2\.googleapis\.com)/).persist().get(/.*/)
   .reply(503, { error: 'OAuth unavailable in isolated E2E environment' });
